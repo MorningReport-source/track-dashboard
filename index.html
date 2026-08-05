@@ -473,7 +473,8 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
   <div class="entry">
     <h4>What the bulletin and RISC don't carry</h4>
     <div class="entry-grid">
-      <div><label for="inManager">Reporting today</label><input id="inManager" placeholder="Your name"></div>
+      <div><label for="inOnDuty">On duty today</label><input id="inOnDuty" placeholder="Who is covering"></div>
+      <div><label for="inManager">Reported by</label><input id="inManager" placeholder="Your name"></div>
     </div>
 
     <div class="ctrs">
@@ -1095,6 +1096,7 @@ async function handleGtb(file){
     DATA.report_date = whenDate(g.date+' 0000') || DATA.report_date;
     const built = buildFromGtb(g, DATA.notes);
     DATA.form_a = built.A; DATA.form_b = built.B;
+    await refreshChanges();
     const ab=(c.A||0)+(c.B||0);
     setStatus('gtbStatus','ok','<b>GTB '+esc(g.number)+'</b> \u00b7 '+esc(g.date)+' \u2014 '
       +(c.A||0)+' Form A, '+(c.B||0)+' Form B, '+(c.C||0)+' Form C, '+(c.TCM||0)+' TCM'
@@ -1141,7 +1143,9 @@ function wireDrop(zoneId, inputId, handler){
 /* ---------- the fields the spreadsheet used to carry ---------- */
 function readEntry(){
   const v=id=>document.getElementById(id).value.trim();
-  DATA.managers = v('inManager') ? [{role:'On duty', name:v('inManager'), dept:'TRK'}] : [];
+  DATA.managers = [];
+  if(v('inOnDuty'))  DATA.managers.push({role:'On duty',     name:v('inOnDuty'),  dept:'TRK'});
+  if(v('inManager')) DATA.managers.push({role:'Reported by', name:v('inManager'), dept:'TRK'});
   const plan=[]; let group=null;
   v('inPlan').split('\n').forEach(line=>{
     const t=line.trim(); if(!t) return;
@@ -1152,6 +1156,48 @@ function readEntry(){
   });
   DATA.work_plan=plan;
   renderAll();
+}
+
+/* ============================================================
+   What changed since the last report
+   ------------------------------------------------------------
+   Every published report is stored by date, so the previous one tells us which
+   restrictions are genuinely new this morning and - more useful - which ones
+   came off, since a lifted restriction appears nowhere else on the page.
+   Form B windows turn over daily by nature, so the diff is only applied to
+   Form A, where carrying over means something.
+   ============================================================ */
+let PREV = null;      // {date, formA:Set, formB:Set}
+
+async function loadPrevious(forDate){
+  if(!storeOn()) return null;
+  try{
+    const r = await fetch(SUPABASE_URL+'/rest/v1/'+STORE_TABLE
+        +'?select=report_date,payload->form_a,payload->form_b'
+        +'&order=report_date.desc&limit=6',
+      {headers:{apikey:SUPABASE_ANON, Authorization:'Bearer '+SUPABASE_ANON}});
+    const rows = await r.json();
+    if(!Array.isArray(rows)) return null;
+    const prior = rows.find(x=>x.report_date < forDate);
+    if(!prior) return null;
+    return {date: prior.report_date,
+            formA: new Set((prior.form_a||[]).map(f=>f.bulletin)),
+            formB: new Set((prior.form_b||[]).map(f=>f.bulletin))};
+  }catch(e){ return null; }
+}
+
+function markChanges(){
+  DATA.form_a.forEach(f=>{ f.is_new = PREV ? !PREV.formA.has(f.bulletin) : false; });
+  DATA.form_b.forEach(f=>{ f.is_new = PREV ? !PREV.formB.has(f.bulletin) : false; });
+  DATA.lifted = PREV
+    ? [...PREV.formA].filter(b=>!DATA.form_a.some(f=>f.bulletin===b)).sort((a,b)=>a-b)
+    : [];
+  DATA.prev_date = PREV ? PREV.date : null;
+}
+
+async function refreshChanges(){
+  PREV = await loadPrevious(DATA.report_date);
+  markChanges();
 }
 
 /* ============================================================
@@ -1338,7 +1384,8 @@ async function boot(){
     wireDrop('gtbZone','gtbFile',handleGtb);
     wireDrop('riscZone','riscFile',handleRisc);
     document.getElementById('btnPublish').addEventListener('click', publish);
-    document.getElementById('inManager').addEventListener('change', readEntry);
+    ['inOnDuty','inManager'].forEach(id=>
+      document.getElementById(id).addEventListener('change', readEntry));
     document.getElementById('inPlan').addEventListener('input', readEntry);
     bindCounters();
     document.getElementById('formA').addEventListener('blur', e=>{
@@ -1363,10 +1410,11 @@ async function boot(){
       if(DATA.weather && weatherIsToday(DATA.weather)) WEATHER = DATA.weather;
       delete DATA.weather;
       PUBLISHED = {published_by:row.published_by, published_at:row.published_at};
-      document.getElementById('inManager').value = (DATA.managers[0]||{}).name || '';
+      const mgr = r => (DATA.managers.find(m=>m.role===r)||{}).name || '';
+      document.getElementById('inOnDuty').value  = mgr('On duty');
+      document.getElementById('inManager').value = mgr('Reported by') || mgr('On duty');
       document.getElementById('inPlan').value = (DATA.work_plan||[])
         .map(g=>g.group+':\n'+g.items.map(i=>i.who+' - '+i.task).join('\n')).join('\n\n');
-      document.getElementById('inManager').value = (DATA.managers[0]||{}).name || '';
       setStatus('pubStatus','ok','Showing the report published by '
         + esc((row.published_by||'someone')) + '. Drop new files to replace it.');
       DATA.counters = await loadCounters();
@@ -1374,6 +1422,9 @@ async function boot(){
       renderAll();
     }
   }catch(e){ /* no store yet, or offline - the page still works */ }
+
+  await refreshChanges();
+  renderAll();
 
   if(!weatherIsToday(WEATHER)){
     try{
@@ -1488,6 +1539,8 @@ function series(N){
 }
 const dayKey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shortDay = iso => { const d=new Date(iso+'T12:00:00');
+  return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]; };
 const compass = d => ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW']
   [Math.round(((d%360)+360)%360/22.5)%16];
 
@@ -1769,10 +1822,24 @@ function renderMast(){
               pk.t>=m.alert_f?'bad': pk.t>=m.watch_f?'warn':''];
     })(),
     ['Call outs', overnight, 'last 24 hours', overnight>2?'warn':''],
-    ['Active slow orders', DATA.form_a.filter(f=>f.active).length,
-      DATA.form_a.filter(f=>f.active&&f.flagged).length+' flagged today', ''],
-    ['Work windows today', DATA.form_b.filter(f=>f.active).length,
-      new Set(DATA.form_b.filter(f=>f.active).map(f=>f.bulletin)).size+' bulletins', '']
+    (()=>{ const a=DATA.form_a.filter(f=>f.active);
+      const subs=new Set(a.map(f=>f.sub)).size;
+      const mi=a.reduce((n,f)=>n+Math.max(0,(+f.mp_to)-(+f.mp_from)),0);
+      const nw=a.filter(f=>f.is_new).length, lf=(DATA.lifted||[]).length;
+      let note = a.length ? subs+' subdivision'+(subs===1?'':'s')+' \u00b7 '+mi.toFixed(1)+' mi'
+                          : 'none in effect';
+      if(DATA.prev_date){
+        const chg=[]; if(nw) chg.push(nw+' new'); if(lf) chg.push(lf+' lifted');
+        note = chg.length ? chg.join(' \u00b7 ')+' since '+shortDay(DATA.prev_date)
+                          : 'unchanged since '+shortDay(DATA.prev_date);
+      }
+      return ['Form A', a.length, note, (nw||lf) ? 'warn' : ''];
+    })(),
+    (()=>{ const b=DATA.form_b.filter(f=>f.active);
+      const day=b.filter(f=>f.shift==='day').length;
+      return ['Form B', b.length,
+              b.length ? day+' day \u00b7 '+(b.length-day)+' night' : 'none today', ''];
+    })()
   ];
   document.getElementById('kpi').innerHTML = kpi.map(([k,v,sub,c])=>
     '<div class="stat '+c+'"><div class="k">'+k+'</div><div class="v">'+(v==null?'—':v)+'</div><div class="s">'+sub+'</div></div>').join('');
@@ -1875,6 +1942,7 @@ function renderFormA(){
             +'<td class="num"><b>'+esc(f.slow)+'</b></td>'
             +'<td class="num dim">'+esc(f.bulletin)+'</td>'
             +'<td class="reason" data-b="'+esc(f.bulletin)+'" contenteditable="true">'+esc(f.description)
+              +(f.is_new&&DATA.prev_date?' <span class="tag amb">new</span>':'')
               +(f.flagged?' <span class="tag red">action today</span>':'')
               +(coastal(f)?' <span class="tag tide">coastal watch</span>':'')+'</td></tr>';
         }).join('')
@@ -2279,6 +2347,12 @@ function renderChecks(){
       c.push('The bulletin header states <b>'+G.stated_ab+'</b> Form A/B items and <b>'+ab
         +'</b> were read out of the PDF. Check the tables against the bulletin before publishing.');
   }
+  if((DATA.lifted||[]).length)
+    c.push('<b>'+DATA.lifted.length+'</b> Form A restriction'+(DATA.lifted.length>1?'s were':' was')
+      +' on the '+esc(shortDay(DATA.prev_date))+' bulletin and '+(DATA.lifted.length>1?'are':'is')
+      +' gone from today\u2019s: '+DATA.lifted.map(b=>'#'+esc(b)).join(', ')
+      +'. Lifted restrictions show nowhere else, so confirm the work is actually complete.');
+
   const noReason=DATA.form_a.filter(f=>/no reason recorded/i.test(String(f.description)));
   if(noReason.length) c.push('<b>'+noReason.length+'</b> restriction'+(noReason.length>1?'s have':' has')
     +' no reason recorded: '+noReason.map(f=>'#'+esc(f.bulletin)).join(', ')
