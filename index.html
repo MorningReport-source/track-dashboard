@@ -172,6 +172,20 @@ button.reset:hover{background:var(--tide-wash)}
 .qrules table{margin-top:9px;border:1px solid var(--rule);background:var(--card)}
 .qnote{font-size:12.5px;color:var(--ink-2);margin-top:10px;max-width:86ch}
 
+/* ---------- toolbar ---------- */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px;
+  padding:10px 14px;background:var(--card);border:1px solid var(--rule)}
+.toolbar label{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;
+  font-size:11px;font-weight:600;color:var(--steel)}
+.toolbar select{font-family:var(--mono);font-size:13px;padding:5px 8px;
+  border:1px solid var(--rule);background:var(--paper);color:var(--ink);min-width:230px}
+.tool-btn{font-family:var(--disp);text-transform:uppercase;letter-spacing:.09em;font-weight:600;
+  font-size:12px;padding:6px 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);
+  cursor:pointer;margin-left:auto}
+.tool-btn:hover{background:var(--rule-2)}
+.mode-banner.archive{border-left-color:var(--tide);background:var(--tide-wash)}
+body.archived #intake{display:none}
+
 /* ---------- view vs edit ---------- */
 .mode-banner{margin-top:20px;padding:10px 15px;font-size:13.5px;background:var(--card);
   border:1px solid var(--rule);border-left:4px solid var(--clear)}
@@ -423,7 +437,7 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
 
 @media print{
   body{font-size:11pt}
-  .mode-banner,#intake,#checks{display:none}
+  .mode-banner,#intake,#checks,.toolbar{display:none}
   section{padding-top:22px}
   .expo,.quake-state,.heat-state{break-inside:avoid}
   .coastal{border-color:var(--rule)}
@@ -442,6 +456,12 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
   <div class="strip" id="kpi"></div>
   <div class="banner hide" id="liveBanner"></div>
 </header>
+
+<div class="toolbar">
+  <label for="archiveSel">Report date</label>
+  <select id="archiveSel"><option>loading…</option></select>
+  <button type="button" id="btnPdf" class="tool-btn">Save as PDF</button>
+</div>
 
 <div class="mode-banner" id="viewBanner"></div>
 
@@ -1168,6 +1188,7 @@ function readEntry(){
    Form A, where carrying over means something.
    ============================================================ */
 let PREV = null;      // {date, formA:Set, formB:Set}
+let ARCHIVE = null;   // the report_date being viewed, when it is not the newest one
 
 async function loadPrevious(forDate){
   if(!storeOn()) return null;
@@ -1325,7 +1346,8 @@ async function publish(){
       headers:{apikey:SUPABASE_ANON, Authorization:'Bearer '+SUPABASE_ANON,
                'Content-Type':'application/json', Prefer:'resolution=merge-duplicates'},
       body: JSON.stringify({report_date:DATA.report_date,
-                            payload:Object.assign(withoutConfig(DATA), {weather:WEATHER}),
+                            payload:Object.assign(withoutConfig(DATA),
+                                                  {weather:WEATHER, coastal:COASTAL}),
                             published_by:who})});
     if(!r.ok) throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120));
     PUBLISHED={published_by:who, published_at:new Date().toISOString()};
@@ -1336,10 +1358,75 @@ async function publish(){
 }
 
 /* ============================================================
+   Archive
+   ------------------------------------------------------------
+   Every published report is a row keyed by date, so any past morning can be
+   pulled back exactly as it was published. Reports published from here on also
+   carry their coastal, seismic and forecast panels, so an old day shows that
+   day's conditions rather than today's.
+   ============================================================ */
+async function loadIndex(){
+  if(!storeOn()) return [];
+  try{
+    const r = await fetch(SUPABASE_URL+'/rest/v1/'+STORE_TABLE
+        +'?select=report_date,published_by,published_at&order=report_date.desc&limit=400',
+      {headers:{apikey:SUPABASE_ANON, Authorization:'Bearer '+SUPABASE_ANON}});
+    const rows = await r.json();
+    return Array.isArray(rows) ? rows : [];
+  }catch(e){ return []; }
+}
+async function loadReport(date){
+  const r = await fetch(SUPABASE_URL+'/rest/v1/'+STORE_TABLE
+      +'?select=*&report_date=eq.'+encodeURIComponent(date)+'&limit=1',
+    {headers:{apikey:SUPABASE_ANON, Authorization:'Bearer '+SUPABASE_ANON}});
+  const rows = await r.json();
+  return (Array.isArray(rows) && rows[0]) || null;
+}
+function fillArchive(rows, selected){
+  const sel = document.getElementById('archiveSel');
+  if(!sel) return;
+  if(!rows.length){ sel.innerHTML='<option>no published reports yet</option>'; sel.disabled=true; return; }
+  sel.disabled=false;
+  sel.innerHTML = rows.map((r,i)=>{
+    const d=new Date(r.report_date+'T12:00:00');
+    const lbl=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})
+      + (i===0 ? '  (latest)' : '');
+    return '<option value="'+r.report_date+'"'
+      +(r.report_date===selected?' selected':'')+'>'+lbl+'</option>';
+  }).join('');
+}
+async function showReport(date, rows){
+  const newest = rows.length ? rows[0].report_date : null;
+  const row = await loadReport(date);
+  if(!row || !row.payload) return;
+  DATA = withConfig(Object.assign(emptyData(), row.payload));
+  WEATHER = DATA.weather || null;
+  COASTAL = DATA.coastal || null;
+  delete DATA.weather; delete DATA.coastal;
+  PUBLISHED = {published_by:row.published_by, published_at:row.published_at};
+  ARCHIVE = (date !== newest) ? date : null;
+  if(COASTAL && COASTAL.tide) NORM = normalize(COASTAL); else NORM = null;
+  await refreshChanges();
+  const mgr = r => (DATA.managers.find(m=>m.role===r)||{}).name || '';
+  const set = (id,v)=>{ const e=document.getElementById(id); if(e) e.value=v; };
+  set('inOnDuty',  mgr('On duty'));
+  set('inManager', mgr('Reported by') || mgr('On duty'));
+  set('inPlan', (DATA.work_plan||[]).map(g=>g.group+':\n'
+    + g.items.map(i=>i.who+' - '+i.task).join('\n')).join('\n\n'));
+  renderCounters(); renderAll();
+  if(NORM) renderCoastal();
+  renderSeismic(COASTAL && COASTAL.quakes);
+  history.replaceState(null,'', location.pathname
+    + (ARCHIVE ? '?date='+ARCHIVE : '')
+    + (EDIT_MODE ? (ARCHIVE?'&':'?')+'edit' : ''));
+}
+
+/* ============================================================
    Boot
    ============================================================ */
 function applyMode(){
   document.body.classList.toggle('view-only', !EDIT_MODE);
+  document.body.classList.toggle('archived', !!ARCHIVE);
   document.querySelectorAll('td.reason').forEach(td=>{
     if(EDIT_MODE) td.setAttribute('contenteditable','true');
     else td.removeAttribute('contenteditable');
@@ -1350,6 +1437,13 @@ function applyMode(){
       b.className='mode-banner edit';
       b.innerHTML='<b>Edit view.</b> Drop today\u2019s files, fill in the blanks, then publish. '
         +'Everyone on the plain link sees the published version and cannot change it.';
+    } else if(ARCHIVE){
+      b.className='mode-banner archive';
+      const d=new Date(ARCHIVE+'T12:00:00');
+      b.innerHTML='<b>Archived report \u2014 '
+        + d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})
+        + '.</b> This is that morning exactly as it was published, including its forecast and '
+        + 'coastal panels where they were saved with it. Pick the latest date to come back to today.';
     } else if(PUBLISHED){
       b.className='mode-banner';
       b.innerHTML='Published by <b>'+esc(PUBLISHED.published_by||'someone')+'</b>'
@@ -1401,6 +1495,22 @@ async function boot(){
   DATA.counters = await loadCounters();
   renderCounters();
   renderAll();
+
+  // the archive picker, and whichever report was asked for
+  const idx = await loadIndex();
+  const want = new URLSearchParams(location.search).get('date');
+  fillArchive(idx, want || (idx[0]||{}).report_date);
+  const selEl = document.getElementById('archiveSel');
+  if(selEl) selEl.addEventListener('change', e=>showReport(e.target.value, idx));
+  const pdfBtn = document.getElementById('btnPdf');
+  if(pdfBtn) pdfBtn.addEventListener('click', ()=>window.print());
+  if(want && idx.some(r=>r.report_date===want)){
+    await showReport(want, idx);
+    if(!weatherIsToday(WEATHER) && !ARCHIVE){ try{ WEATHER=await fetchWeather(); }catch(e){} }
+    renderHeat(); renderMast();
+    if(!ARCHIVE) await refresh();
+    return;
+  }
 
   // whatever the department last published
   try{
@@ -2086,8 +2196,11 @@ function renderHeat(){
   const dayMax = rows => days.map((d,i)=>Math.max(...rows.map(r=>r.tmax[i])));
   const subOrder = Object.keys(bySub).sort((a,b)=>
     Math.max(...bySub[b].map(r=>r.tmax[ti])) - Math.max(...bySub[a].map(r=>r.tmax[ti])));
-  const cell = t => { const c = t>=ALERT?'t100': t>=WATCH?'t95': t>=88?'t88':'';
-    return '<td class="num '+c+'">'+Math.round(t)+'°</td>'; };
+  // classify the number that is actually displayed, so a 99.6 shown as 100 is
+  // not coloured as if it were 99
+  const cell = t => { const v=Math.round(t);
+    const c = v>=ALERT?'t100': v>=WATCH?'t95': v>=88?'t88':'';
+    return '<td class="num '+c+'">'+v+'°</td>'; };
 
   document.getElementById('heatTbl').innerHTML =
     '<thead><tr><th>Subdivision</th><th>Hottest spot today</th>'
