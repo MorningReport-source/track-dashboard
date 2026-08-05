@@ -253,6 +253,34 @@ body.view-only td.reason:hover{background:transparent}
 .pub-btn:disabled{opacity:.5;cursor:default}
 .pub .drop-status{margin-top:0;flex:1;min-width:220px}
 
+/* ---------- coastal ---------- */
+.csub{font-family:var(--disp);text-transform:uppercase;letter-spacing:.11em;font-size:14px;
+  font-weight:700;margin:22px 0 10px;padding-bottom:5px;border-bottom:1.5px solid var(--ink)}
+.csub:first-child{margin-top:0}
+.ctoday{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px}
+.cc{background:var(--card);border:1px solid var(--rule);border-top:3px solid var(--tide);padding:12px 14px}
+.cc .k{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;font-size:11px;
+  font-weight:600;color:var(--steel);margin-bottom:6px}
+.cc .v{font-family:var(--mono);font-size:28px;font-weight:600;line-height:1.05}
+.cc .v small{font-size:14px;font-weight:400;color:var(--steel)}
+.cc .s{font-size:12px;color:var(--ink-2);margin-top:5px;line-height:1.45}
+.chip{display:inline-block;font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;
+  font-weight:700;font-size:15px;padding:4px 12px;color:#fff;line-height:1.2}
+.chip.sm{font-size:11.5px;padding:2px 9px;letter-spacing:.08em}
+.chip.n{background:var(--clear)} .chip.a{background:var(--approach)} .chip.x{background:var(--stop)}
+.cok{margin-top:12px;padding:9px 14px;background:#EDF6F1;border:1px solid var(--rule);
+  border-left:4px solid var(--clear);font-size:13px}
+.calert{margin-top:12px;padding:10px 14px;background:#FCF0EF;border:1px solid var(--rule);
+  border-left:4px solid var(--stop);font-size:13px;line-height:1.5}
+tr.lv-x td{background:#FCF0EF} tr.lv-a td{background:#FDFAF3}
+.clegend{display:flex;flex-wrap:wrap;gap:16px;font-family:var(--mono);font-size:11px;
+  color:var(--steel);margin-top:6px}
+.clegend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.cread{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--tide);
+  padding:14px 16px}
+.cread p{margin:0 0 10px;font-size:13.5px;line-height:1.6;max-width:82ch}
+.cread p:last-child{margin-bottom:0}
+
 /* ---------- heat ---------- */
 .heat-state{display:flex;flex-wrap:wrap;align-items:center;gap:16px;background:var(--card);
   border:1px solid var(--rule);border-left:5px solid var(--clear);padding:14px 17px;margin-bottom:14px}
@@ -584,26 +612,26 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
 
 <section id="coastal">
   <div class="coastal">
-    <div class="sec-head"><h2>Coastal Exposure — Orange Sub</h2>
-      <div class="count" id="coastalCount"></div></div>
+    <div class="sec-head"><h2>Coastal Exposure</h2>
+      <div class="count" id="coastCount"></div></div>
     <div class="coastal-body">
-      <div class="expo">
-        <div class="expo-chip l0" id="expoChip">—</div>
-        <div class="expo-txt" id="expoTxt">Loading tide and swell forecast…</div>
-      </div>
-      <div class="readout" id="coastalReadout"></div>
-      <div id="coastalChart"></div>
-      <div id="coastalWeek"></div>
-      <div class="cal">
-        <h4>Threshold calibration</h4>
-        <div class="cal-row">
-          <div><label for="bf">Foreshore slope β</label><input id="bf" type="number" step="0.01" min="0.02" max="0.40"></div>
-          <div><label for="t1">Watch (ft)</label><input id="t1" type="number" step="0.25"></div>
-          <div><label for="t2">Advisory (ft)</label><input id="t2" type="number" step="0.25"></div>
-          <div><label for="t3">Inspect (ft)</label><input id="t3" type="number" step="0.25"></div>
-          <button class="reset" id="resetCal">Reset defaults</button>
-        </div>
-        <p id="calNote"></p>
+      <h5 class="csub">Today</h5>
+      <div id="coastToday"></div>
+      <h5 class="csub">Next 7 days</h5>
+      <div id="coastWeek"></div>
+      <h5 class="csub">35-day tide outlook</h5>
+      <div id="coastOutlook"></div>
+      <h5 class="csub">How to read this</h5>
+      <div class="cread">
+        <p><b>Why these two numbers.</b> 67 days of event-recorder data at MP 206 show coastal
+        impacts happen when a high tide of 5.5 ft or more coincides with a south swell of 3 ft or
+        more. Either one alone does essentially nothing &mdash; the record&rsquo;s highest tide,
+        6.95 ft on 11&ndash;15 Jul 2026, arrived on a flat ocean and produced zero impact. The tide
+        raises the water to track level; the waves are what throw it onto the track.</p>
+        <p><b>What to do with a HIGH day.</b> It is a heads-up, not an emergency. Plan inspections
+        for the afternoon-low window, expect wave run-up on the riprap around the governing high
+        (usually after dark on qualifying days), and coordinate with S&amp;C &mdash; the same water
+        that erodes the shoulder also affects track circuits.</p>
       </div>
     </div>
   </div>
@@ -1405,7 +1433,6 @@ async function showReport(date, rows){
   delete DATA.weather; delete DATA.coastal;
   PUBLISHED = {published_by:row.published_by, published_at:row.published_at};
   ARCHIVE = (date !== newest) ? date : null;
-  if(COASTAL && COASTAL.tide) NORM = normalize(COASTAL); else NORM = null;
   await refreshChanges();
   const mgr = r => (DATA.managers.find(m=>m.role===r)||{}).name || '';
   const set = (id,v)=>{ const e=document.getElementById(id); if(e) e.value=v; };
@@ -1414,7 +1441,7 @@ async function showReport(date, rows){
   set('inPlan', (DATA.work_plan||[]).map(g=>g.group+':\n'
     + g.items.map(i=>i.who+' - '+i.task).join('\n')).join('\n\n'));
   renderCounters(); renderAll();
-  if(NORM) renderCoastal();
+  renderCoastal();
   renderSeismic(COASTAL && COASTAL.quakes);
   history.replaceState(null,'', location.pathname
     + (ARCHIVE ? '?date='+ARCHIVE : '')
@@ -1465,14 +1492,13 @@ function renderAll(){
   renderCounters();
   renderMast(); renderCallouts(); renderFormA(); renderFormB(); renderHeat();
   renderPlan(); renderRisc(); renderBulletins(); renderChecks(); renderFooter();
-  if(NORM) renderCoastal();
+  renderCoastal();
   renderSeismic(COASTAL && COASTAL.quakes);
   document.getElementById('intake').classList.toggle('has-gtb', !!DATA.gtb);
   applyMode();
 }
 
 async function boot(){
-  bindCal();
   applyMode();
   if(EDIT_MODE){
     wireDrop('gtbZone','gtbFile',handleGtb);
@@ -1552,227 +1578,206 @@ async function boot(){
 
 
 /* ============================================================
-   COASTAL EXPOSURE MODEL
+   COASTAL EXPOSURE — Orange Sub, Int 206 (Calafia, MP 206.0) to CP Songs
    ------------------------------------------------------------
-   Watch segment: Orange Sub, Intermediate 206 (Calafia, MP 206.00)
-   to CP Songs. Tide + swell only. No signal-system correlation.
+   Not a model. This is the documented compound trigger taken from 67 days of
+   event-recorder data at MP 206: impacts happen when a governing high tide of
+   5.5 ft or more coincides with a south swell of 3 ft or more. Either one on
+   its own does essentially nothing — the record's highest tide, 6.95 ft on
+   11–15 Jul 2026, arrived on a flat ocean and produced no impact. The tide
+   raises the water to track level; the swell is what throws it onto the track.
 
-   Total water level  TWL = predicted tide (ft MLLW) + wave runup R2%
-   Runup uses Stockdon et al. (2006) for the 2% exceedance level:
-       L0    = g·T² / 2π
-       setup = 0.35·β·√(H·L0)
-       swash = √( H·L0·(0.563·β² + 0.004) ) / 2
-       R2%   = 1.1 · (setup + swash)
-   H is the deepwater swell height reduced by a directional exposure
-   factor for island shadowing (Catalina / San Clemente Island).
+   Tide is astronomical and exact 35 days out. Swell is only forecastable about
+   5 days out, so days beyond that qualify on tide alone and are marked for
+   verification rather than being called either way.
    ============================================================ */
-const SEG = { sub:'Orange', mpFrom:206.0, mpTo:207.7,
-              label:'Int 206 (Calafia, MP 206.00) → CP Songs' };
-// MP of CP Songs is entered here, not read from a source of record — adjust if your
-// track chart says otherwise.
-
-const DEFAULTS = { bf:0.06, t1:8.5, t2:10.5, t3:12.0 };
-let CAL = Object.assign({}, DEFAULTS);
-
-const LEVELS = [
-  {n:'Clear',    cls:'l0', act:'No coastal action. Normal inspection cycle.'},
-  {n:'Watch',    cls:'l1', act:'Monitor only. No field action — re-check the afternoon run.'},
-  {n:'Advisory', cls:'l2', act:'Stage equipment. Walk the segment on the daylight high tide.'},
-  {n:'Inspect',  cls:'l3', act:'Run the high-surf inspection: ' + SEG.label + ', at each high tide.'}
-];
-
-function dirFactor(deg){
-  if(deg==null) return 0.8;
-  const d=((deg%360)+360)%360;
-  if(d>=160 && d<210) return 1.00;   // S / SSW — tropical & southern-hemi, direct into the pocket
-  if(d>=210 && d<245) return 0.85;   // SW
-  if(d>=245 && d<270) return 0.55;   // WSW / W — island shadow
-  if(d>=270 && d<300) return 0.75;   // WNW / NW — winter swell, refracts in
-  return 0.30;
-}
-function runupFt(Hft, T, bf){
-  if(!(Hft>0) || !(T>0)) return 0;
-  const H = Hft/3.28084, L0 = 9.81*T*T/(2*Math.PI), S = Math.sqrt(H*L0);
-  const setup = 0.35*bf*S;
-  const swash = Math.sqrt(S*S*(0.563*bf*bf+0.004))/2;
-  return 1.1*(setup+swash)*3.28084;
-}
-function level(twl){
-  if(twl>=CAL.t3) return 3; if(twl>=CAL.t2) return 2; if(twl>=CAL.t1) return 1; return 0;
-}
-// Cosine interpolation between successive tidal extremes
-function tideAt(preds, ms){
-  for(let i=0;i<preds.length-1;i++){
-    const a=preds[i], b=preds[i+1];
-    if(ms>=a.ms && ms<=b.ms){
-      const f=(ms-a.ms)/(b.ms-a.ms);
-      return (a.v+b.v)/2 + (a.v-b.v)/2*Math.cos(Math.PI*f);
-    }
-  }
-  return null;
-}
-
-/* ---------- data plumbing ---------- */
-const pad = n => String(n).padStart(2,'0');
-function parseLocal(s){ // "2026-08-04 13:31" or "2026-08-04T13:31"
-  const m = s.replace('T',' ').match(/(\d{4})-(\d{2})-(\d{2})[ ](\d{2}):(\d{2})/);
-  return m ? new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5]) : new Date(s);
-}
-function fmtTime(dt){
-  let h=dt.getHours(), ap=h>=12?'pm':'am'; h=h%12||12;
-  return h+':'+pad(dt.getMinutes())+' '+ap;
-}
-function normalize(coastal){
-  const preds = coastal.tide.predictions.map(p=>{
-    const d=parseLocal(p.t); return {ms:d.getTime(), dt:d, v:parseFloat(p.v), type:p.type};
-  }).sort((a,b)=>a.ms-b.ms);
-  const h = coastal.marine.hourly;
-  const hours = h.time.map((t,i)=>{
-    const d=parseLocal(t);
-    return {ms:d.getTime(), dt:d,
-      H: h.swell_wave_height[i], T: h.swell_wave_period[i], D: h.swell_wave_direction[i]};
-  });
-  const sun = {};
-  coastal.sun.daily.time.forEach((d,i)=>{
-    sun[d]={rise:parseLocal(coastal.sun.daily.sunrise[i]), set:parseLocal(coastal.sun.daily.sunset[i])};
-  });
-  return {preds, hours, sun};
-}
-function series(N){
-  return N.hours.map(h=>{
-    const tide = tideAt(N.preds, h.ms);
-    if(tide==null) return null;
-    const E = dirFactor(h.D), Heff = (h.H||0)*E;
-    const R = runupFt(Heff, h.T, CAL.bf);
-    return Object.assign({}, h, {tide, E, Heff, R, twl:tide+R});
-  }).filter(Boolean);
-}
-const dayKey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shortDay = iso => { const d=new Date(iso+'T12:00:00');
   return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]; };
-const compass = d => ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW']
-  [Math.round(((d%360)+360)%360/22.5)%16];
+const pad = n => String(n).padStart(2,'0');
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,
+  ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 
-/* ============================================================
-   RENDER — coastal
-   ============================================================ */
-let NORM=null, LIVE=false;
+const SEG = { sub:'Orange', mpFrom:206.0, mpTo:207.7,
+              label:'Int 206 (Calafia, MP 206.00) \u2192 CP Songs' };
 
+const COAST = {
+  tideTrigger : 5.5,        // ft MLLW, governing daily high
+  swellTrigger: 3.0,        // ft, south swell
+  tideHigh    : 6.3,        // ft, the upper band on the 35-day chart
+  southArc    : [150, 230], // degrees, what counts as a south swell
+  afterDark   : '19:30',    // a governing high later than this falls after dark
+  tideDays    : 35,
+  zone        : 'CAZ552',   // NWS Orange County Coastal
+  cwfZone     : 'PZZ740'    // San Mateo Point to the Mexican border
+};
+
+const EXPO = {
+  HIGH:    {cls:'x', label:'High'},
+  GUARDED: {cls:'a', label:'Guarded'},
+  LOW:     {cls:'n', label:'Low'}
+};
+
+function fmtClock(hhmm){
+  const [h,m] = hhmm.split(':').map(Number);
+  const ap = h>=12?'pm':'am';
+  return ((h%12)||12)+':'+String(m).padStart(2,'0')+' '+ap;
+}
+function afterDark(hhmm){ return hhmm > COAST.afterDark; }
+
+/* ---- shape the raw feeds into one row per day ---- */
+function coastalDays(C){
+  if(!C || !C.tide || !C.tide.predictions) return [];
+  const byDay = {};
+  C.tide.predictions.forEach(p=>{
+    const d=p.t.slice(0,10), t=p.t.slice(11,16), v=parseFloat(p.v);
+    const day = byDay[d] || (byDay[d] = {date:d, highs:[], lows:[]});
+    (p.type==='H' ? day.highs : day.lows).push({t, v});
+  });
+  const swell = C.swell || {};          // {date: {ft, period, dir, src}}
+  return Object.keys(byDay).sort().map(d=>{
+    const day = byDay[d];
+    const gh = day.highs.reduce((a,b)=> b.v>a.v ? b : a, {v:-99, t:''});
+    // the daytime low before the governing high — that is the inspection window
+    const sw   = swell[d] || null;
+    const tideQualifies = gh.v >= COAST.tideTrigger;
+    // the inspection window only means something on a day that qualifies on tide
+    const lows = tideQualifies ? day.lows.filter(l=>l.t>'06:00' && l.t<gh.t) : [];
+    const low  = lows.length ? lows.reduce((a,b)=> b.v<a.v ? b : a) : null;
+    let level, note;
+    if(!tideQualifies){
+      level='LOW';
+      note = (COAST.tideTrigger - gh.v) < 0.05
+        ? 'tide '+gh.v.toFixed(2)+' ft \u2014 just under the '+COAST.tideTrigger+' ft trigger'
+        : 'tide below '+COAST.tideTrigger+' ft';
+    } else if(!sw){
+      level='GUARDED'; note='tide qualifies; swell beyond forecast horizon \u2014 verify';
+    } else if(sw.ft >= COAST.swellTrigger){
+      level='HIGH'; note='tide '+gh.v.toFixed(1)+' ft + S swell '+sw.ft.toFixed(0)+' ft';
+    } else {
+      level='GUARDED'; note='tide qualifies; swell below '+COAST.swellTrigger+' ft';
+    }
+    return {date:d, high:gh, low, swell:sw, level, note,
+            dark: tideQualifies && afterDark(gh.t)};
+  });
+}
+
+/* ---- render ---- */
 function renderCoastal(){
-  if(!NORM) return;
-  const S = series(NORM);
-  if(!S.length) return;
-  const real = dayKey(new Date());
-  const today = S.some(p=>dayKey(p.dt)===real) ? real : dayKey(new Date(DATA.report_date+'T12:00:00'));
-  const todayS = S.filter(p=>dayKey(p.dt)===today);
-  const use = todayS.length?todayS:S.slice(0,24);
-  const peak = use.reduce((a,b)=>b.twl>a.twl?b:a);
-  const lv = level(peak.twl), L = LEVELS[lv];
-
-  const chip=document.getElementById('expoChip');
-  chip.className='expo-chip '+L.cls; chip.textContent=L.n;
-  chip.parentElement.className='expo '+L.cls;   // colours the left rule without needing :has()
-
-  const hi = NORM.preds.filter(p=>p.type==='H' && dayKey(p.dt)===today);
-  const hiTxt = hi.map(p=>fmtTime(p.dt)+' · '+p.v.toFixed(2)+' ft').join('  ·  ');
-  document.getElementById('expoTxt').innerHTML =
-    '<b>'+esc(L.act)+'</b><br>Peak total water level <b>'+peak.twl.toFixed(1)+' ft</b> at '
-    + fmtTime(peak.dt) + ' — predicted tide ' + peak.tide.toFixed(1)
-    + ' ft plus ' + peak.R.toFixed(1) + ' ft of wave runup. High tides today: ' + hiTxt + '.';
-
-  const now = use.reduce((a,b)=> Math.abs(b.ms-Date.now())<Math.abs(a.ms-Date.now())?b:a);
-  document.getElementById('coastalReadout').innerHTML = [
-    ['Peak TWL', peak.twl.toFixed(1)+'<small> ft</small>'],
-    ['At', fmtTime(peak.dt)],
-    ['Tide then', peak.tide.toFixed(2)+'<small> ft MLLW</small>'],
-    ['Runup', peak.R.toFixed(1)+'<small> ft</small>'],
-    ['Swell', (now.H||0).toFixed(1)+'<small> ft</small>'],
-    ['Period', (now.T||0).toFixed(0)+'<small> s</small>'],
-    ['From', compass(now.D)+'<small> '+Math.round(now.D)+'°</small>'],
-    ['Exposure', Math.round(now.E*100)+'<small> %</small>']
-  ].map(([k,v])=>'<div><div class="k">'+k+'</div><div class="v">'+v+'</div></div>').join('');
-
-  document.getElementById('coastalCount').innerHTML =
-    esc(SEG.label)+'<br>Watch segment MP '+SEG.mpFrom.toFixed(1)+'–'+SEG.mpTo.toFixed(1);
-
-  document.getElementById('coastalChart').innerHTML = chartToday(use, NORM, today);
-  document.getElementById('coastalWeek').innerHTML  = chartWeek(S);
-  document.getElementById('calNote').innerHTML =
-    'Foreshore slope <b>β = '+CAL.bf.toFixed(2)+'</b> — a natural-beach value for this stretch of '+
-    'coast. Raise it toward 0.10–0.15 if you want the model to reflect waves running up the riprap '+
-    'revetment rather than the beach fronting it; that roughly doubles the runup term. '+
-    '<b>The three thresholds are provisional.</b> Calibrate them against a day you already know: at '+
-    'β = 0.06 a 6 ft south swell at 16 s on a 6.8 ft spring tide lands at <b>12.6 ft</b>, which is '+
-    'why Inspect sits at 12.0. Move the lines once you have walked the segment on a day this model '+
-    'called. Until then, treat the level as a prompt to look, not a decision.';
-}
-
-function chartToday(P, N, today){
-  const W=900,H=230,L=46,R=16,T=16,B=30, iw=W-L-R, ih=H-T-B;
-  const t0=P[0].ms, t1=P[P.length-1].ms+3600000;
-  const ymax=Math.max(CAL.t3+1, Math.max(...P.map(p=>p.twl))+1.5), ymin=0;
-  const x=ms=>L+(ms-t0)/(t1-t0)*iw, y=v=>T+ih-(v-ymin)/(ymax-ymin)*ih;
-  let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;margin-top:8px" role="img" aria-label="Total water level through the day">';
-
-  // threshold bands
-  const bands=[[CAL.t1,CAL.t2,'#FDF6E9'],[CAL.t2,CAL.t3,'#FBF0EC'],[CAL.t3,ymax,'#F9E7E5']];
-  bands.forEach(([a,b,c])=>{ if(b>a) s+='<rect x="'+L+'" y="'+y(b)+'" width="'+iw+'" height="'+(y(a)-y(b))+'" fill="'+c+'"/>'; });
-
-  // daylight
-  const sun=N.sun[today];
-  if(sun){ s+='<rect x="'+x(Math.max(sun.rise.getTime(),t0))+'" y="'+T+'" width="'+
-    Math.max(0,(x(Math.min(sun.set.getTime(),t1))-x(Math.max(sun.rise.getTime(),t0))))+
-    '" height="'+ih+'" fill="#FFFFFF" opacity=".55"/>'; }
-
-  // grid + y labels
-  for(let v=0;v<=ymax;v+=2){
-    s+='<line x1="'+L+'" y1="'+y(v)+'" x2="'+(W-R)+'" y2="'+y(v)+'" stroke="#D3D5CE" stroke-width="1"/>'+
-       '<text x="'+(L-7)+'" y="'+(y(v)+4)+'" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="10" fill="#6A737C">'+v+'</text>';
+  const C = COASTAL;
+  const days = coastalDays(C);
+  const box = id => document.getElementById(id);
+  if(!days.length){
+    box('coastToday').innerHTML =
+      '<div class="empty">Tide and swell feeds are unreachable right now. '
+      + 'Everything else on this page still works.</div>';
+    box('coastWeek').innerHTML=''; box('coastOutlook').innerHTML=''; return;
   }
-  // hour ticks
-  P.forEach(p=>{ if(p.dt.getHours()%3===0){
-    s+='<line x1="'+x(p.ms)+'" y1="'+(T+ih)+'" x2="'+x(p.ms)+'" y2="'+(T+ih+4)+'" stroke="#6A737C"/>'+
-       '<text x="'+x(p.ms)+'" y="'+(T+ih+17)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#6A737C">'+pad(p.dt.getHours())+'</text>';
-  }});
-  // threshold lines
-  [[CAL.t1,'Watch','#C67E00'],[CAL.t2,'Advisory','#A6431C'],[CAL.t3,'Inspect','#B3261E']].forEach(([v,n,c])=>{
-    if(v<ymax) s+='<line x1="'+L+'" y1="'+y(v)+'" x2="'+(W-R)+'" y2="'+y(v)+'" stroke="'+c+'" stroke-width="1.2" stroke-dasharray="5 4"/>'+
-      '<text x="'+(W-R-3)+'" y="'+(y(v)-4)+'" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-size="11" letter-spacing="1" fill="'+c+'">'+n.toUpperCase()+'</text>';
-  });
-  // tide area + TWL line
-  const tideP=P.map(p=>x(p.ms)+','+y(p.tide)).join(' ');
-  s+='<polygon points="'+L+','+y(0)+' '+tideP+' '+x(P[P.length-1].ms)+','+y(0)+'" fill="#0E5E72" opacity=".16"/>';
-  s+='<polyline points="'+tideP+'" fill="none" stroke="#0E5E72" stroke-width="1.6" opacity=".65"/>';
-  s+='<polyline points="'+P.map(p=>x(p.ms)+','+y(p.twl)).join(' ')+'" fill="none" stroke="#0E5E72" stroke-width="2.8"/>';
-  // peak marker
-  const pk=P.reduce((a,b)=>b.twl>a.twl?b:a);
-  s+='<circle cx="'+x(pk.ms)+'" cy="'+y(pk.twl)+'" r="4.5" fill="#0E5E72"/>'+
-     '<text x="'+x(pk.ms)+'" y="'+(y(pk.twl)-11)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" font-weight="600" fill="#0E5E72">'+pk.twl.toFixed(1)+' ft</text>';
-  s+='<text x="'+L+'" y="'+(H-2)+'" font-family="Barlow Condensed,sans-serif" font-size="11" letter-spacing="1" fill="#6A737C">HOUR (LOCAL) — WHITE BAND IS DAYLIGHT · HEAVY LINE IS TIDE + RUNUP · LIGHT LINE IS TIDE ALONE</text>';
-  return s+'</svg>';
+
+  const today = days.find(d=>d.date===DATA.report_date) || days[0];
+  const week  = days.slice(days.indexOf(today), days.indexOf(today)+7);
+  const E = EXPO[today.level];
+
+  box('coastCount').innerHTML = esc(SEG.label)+'<br>Orange Sub MP '
+    + SEG.mpFrom.toFixed(1)+'\u2013'+SEG.mpTo.toFixed(1);
+
+  /* today */
+  box('coastToday').innerHTML =
+    '<div class="ctoday">'
+    + '<div class="cc"><div class="k">Exposure today</div>'
+      + '<div class="chip '+E.cls+'">'+E.label.toUpperCase()+'</div>'
+      + '<div class="s">'+esc(today.note)+'</div></div>'
+    + '<div class="cc"><div class="k">Governing high tide</div>'
+      + '<div class="v">'+today.high.v.toFixed(2)+' <small>ft</small></div>'
+      + '<div class="s">at '+fmtClock(today.high.t)
+      + (today.dark?' \u00b7 after dark':'')+'</div></div>'
+    + '<div class="cc"><div class="k">South swell</div>'
+      + '<div class="v">'+(today.swell? today.swell.ft.toFixed(0)+' <small>ft</small>' : '\u2014')+'</div>'
+      + '<div class="s">'+(today.swell? 'at '+today.swell.period+' s period' : 'beyond forecast')+'</div></div>'
+    + '<div class="cc"><div class="k">Afternoon low</div>'
+      + '<div class="v">'+(today.low? today.low.v.toFixed(1)+' <small>ft</small>' : '\u2014')+'</div>'
+      + '<div class="s">'+(today.low? fmtClock(today.low.t)+' \u00b7 inspection window'
+                                    : 'only shown on qualifying days')+'</div></div>'
+    + '</div>'
+    + (C.alerts && C.alerts.length
+        ? '<div class="calert">'+C.alerts.map(a=>'<b>'+esc(a.event)+'</b> \u2014 '+esc(a.headline)).join('<br>')+'</div>'
+        : '<div class="cok">No active NWS coastal advisories for Orange County right now.</div>');
+
+  /* next seven days */
+  box('coastWeek').innerHTML =
+    '<div class="tbl-scroll"><table><thead><tr><th>Day</th><th>Exposure</th>'
+    + '<th>Governing high</th><th>Afternoon low<br><span class="dim">inspection window</span></th>'
+    + '<th>South swell</th><th>Notes</th></tr></thead><tbody>'
+    + week.map(d=>{
+        const dt=new Date(d.date+'T12:00:00');
+        const x=EXPO[d.level];
+        return '<tr class="lv-'+x.cls+'">'
+          +'<td><b>'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dt.getDay()]+'</b> '
+            +(dt.getMonth()+1)+'/'+dt.getDate()+'</td>'
+          +'<td><span class="chip sm '+x.cls+'">'+x.label.toUpperCase()+'</span></td>'
+          +'<td class="num">'+d.high.v.toFixed(2)+' ft \u00b7 '+fmtClock(d.high.t)
+            +(d.dark?' <span class="dim">after dark</span>':'')+'</td>'
+          +'<td class="num">'+(d.low ? d.low.v.toFixed(1)+' ft \u00b7 '+fmtClock(d.low.t) : '\u2014')+'</td>'
+          +'<td class="num">'+(d.swell? d.swell.ft.toFixed(0)+' ft @ '+d.swell.period+' s'
+              : '<span class="dim">beyond forecast</span>')+'</td>'
+          +'<td>'+esc(d.note)+'</td></tr>';
+      }).join('')
+    + '</tbody></table></div>'
+    + '<p class="sec-note" style="margin-top:10px">Exposure uses the documented compound trigger for '
+    + 'this segment. <b>HIGH</b> means a governing high tide of '+COAST.tideTrigger+' ft or more '
+    + '<b>and</b> a south swell of '+COAST.swellTrigger+' ft or more \u2014 both are required. '
+    + '<b>GUARDED</b> means the tide qualifies but the swell is under '+COAST.swellTrigger+' ft or '
+    + 'past the forecast horizon; verify as the date gets closer. <b>LOW</b> means the tide is under '
+    + COAST.tideTrigger+' ft. "After dark" flags a governing high later than '
+    + fmtClock(COAST.afterDark)+'.</p>';
+
+  box('coastOutlook').innerHTML = tideOutlook(days);
 }
 
-function chartWeek(S){
-  const days={};
-  S.forEach(p=>{ const k=dayKey(p.dt); if(!days[k]||p.twl>days[k].twl) days[k]=p; });
-  const keys=Object.keys(days).sort();
-  const max=Math.max(CAL.t3+1, ...keys.map(k=>days[k].twl));
-  let h='<div style="display:grid;grid-template-columns:repeat('+keys.length+',1fr);gap:6px;margin-top:16px">';
-  keys.forEach(k=>{
-    const p=days[k], lv=level(p.twl), c=['#1E6E4B','#C67E00','#A6431C','#B3261E'][lv];
-    const pct=Math.max(6,p.twl/max*100);
-    const d=p.dt;
-    h+='<div style="text-align:center">'
-      +'<div style="font-family:var(--mono);font-size:11px;font-weight:600;color:'+c+'">'+p.twl.toFixed(1)+'</div>'
-      +'<div style="height:56px;display:flex;align-items:flex-end;justify-content:center;background:#fff;border:1px solid var(--rule-2)">'
-      +'<div style="width:60%;height:'+pct+'%;background:'+c+'"></div></div>'
-      +'<div style="font-family:var(--disp);font-size:11px;letter-spacing:.04em;text-transform:uppercase;margin-top:3px;white-space:nowrap">'
-      +['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' '+(d.getMonth()+1)+'/'+d.getDate()+'</div>'
-      +'<div style="font-family:var(--mono);font-size:10px;color:var(--steel)">'+fmtTime(p.dt)+'</div>'
-      +'</div>';
+/* ---- 35-day tide outlook: astronomical, so it is exact well past the swell horizon ---- */
+function tideOutlook(days){
+  const W=980, H=210, L=34, R=12, T=14, B=34, iw=W-L-R, ih=H-T-B;
+  const d = days.slice(0, COAST.tideDays);
+  if(!d.length) return '';
+  const max = Math.max(COAST.tideHigh+0.6, ...d.map(x=>x.high.v));
+  const min = Math.min(2.5, ...d.map(x=>x.high.v)) - 0.3;
+  const bw = iw/d.length;
+  const y = v => T+ih-((v-min)/(max-min))*ih;
+  const swellHorizon = d.filter(x=>x.swell).length;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img" '
+    + 'aria-label="Governing daily high tide for the next '+d.length+' days">';
+  if(swellHorizon < d.length)
+    s+='<rect x="'+(L+swellHorizon*bw)+'" y="'+T+'" width="'+(iw-swellHorizon*bw)+'" height="'+ih
+      +'" fill="#6A737C" opacity=".07"/>'
+      +'<text x="'+(L+swellHorizon*bw+7)+'" y="'+(T+13)+'" font-family="IBM Plex Mono,monospace" '
+      +'font-size="10" fill="#6A737C">swell forecast ends \u00b7 tide only beyond</text>';
+  for(let v=Math.ceil(min); v<=max; v++){
+    s+='<line x1="'+L+'" y1="'+y(v)+'" x2="'+(W-R)+'" y2="'+y(v)+'" stroke="#E4E6E0"/>'
+      +'<text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-family="IBM Plex Mono,monospace" '
+      +'font-size="10" fill="#6A737C">'+v+'</text>';
+  }
+  d.forEach((x,i)=>{
+    const v=x.high.v;
+    const c = v>=COAST.tideHigh ? '#B3261E' : v>=COAST.tideTrigger ? '#C67E00' : '#3E93A8';
+    const top=y(v);
+    s+='<rect x="'+(L+i*bw+bw*0.16)+'" y="'+top+'" width="'+(bw*0.68)+'" height="'+(T+ih-top)+'" fill="'+c+'"/>';
+    const dt=new Date(x.date+'T12:00:00');
+    if(i%2===0)
+      s+='<text x="'+(L+i*bw+bw/2)+'" y="'+(T+ih+15)+'" text-anchor="middle" '
+        +'font-family="IBM Plex Mono,monospace" font-size="9.5" fill="#6A737C">'+dt.getDate()+'</text>';
   });
-  return h+'</div><div style="font-family:var(--mono);font-size:10.5px;color:var(--steel);margin-top:6px">Peak total water level by day (ft above MLLW), with the hour it occurs.</div>';
+  s+='<line x1="'+L+'" y1="'+y(COAST.tideTrigger)+'" x2="'+(W-R)+'" y2="'+y(COAST.tideTrigger)
+    +'" stroke="#B3261E" stroke-width="1.2" stroke-dasharray="5 4"/>';
+  s+='</svg>'
+    +'<div class="clegend"><span><i style="background:#B3261E"></i>'+COAST.tideHigh+' ft and up</span>'
+    +'<span><i style="background:#C67E00"></i>'+COAST.tideTrigger+'\u2013'
+      +(COAST.tideHigh-0.1).toFixed(1)+' ft \u2014 qualifies on tide</span>'
+    +'<span><i style="background:#3E93A8"></i>below '+COAST.tideTrigger+' ft</span>'
+    +'<span>dashed line = '+COAST.tideTrigger+' ft trigger</span></div>'
+    +'<p class="sec-note" style="margin-top:8px">Tides are astronomical and exact this far out; swell '
+    +'is only forecastable about five days ahead, which is where the shading starts. Amber days '
+    +'qualify on tide and become HIGH only if a south swell of '+COAST.swellTrigger+' ft or more '
+    +'shows up \u2014 tropical outlooks and this page normally give three to four days of warning.</p>';
+  return s;
 }
 
 /* ============================================================
@@ -2513,8 +2518,13 @@ function renderFooter(){
     +'<b>Seismic</b> — USGS FDSN event feed, refreshed live on each page load, filtered to the '
     +'system area. Distance to track and milepost are computed against route anchor points and are '
     +'approximate; response levels are provisional until SCRRA\u2019s earthquake instruction replaces them.<br>'
-    +'<b>Coastal model</b> — predicted tide plus Stockdon et al. (2006) 2% wave runup, reduced for island shadowing by swell direction. '
-    +'Tide and swell only, with no signal-system correlation. Thresholds are provisional and set in the calibration panel above.<br>'
+    +'<b>Coastal</b> — tide predictions from NOAA CO-OPS station TWC0419 San Clemente '
+    +'(subordinate; astronomical, so no surge or wave setup \u2014 observed water can run about '
+    +'0.3 ft higher during events). South swell and advisories from the NWS San Diego coastal '
+    +'waters forecast '+esc(COAST.cwfZone)+' and active alerts for '+esc(COAST.zone)+'. '
+    +'Exposure uses the documented compound trigger for this segment, not a model. '
+    +'Forecast conditions only \u2014 not an operating instruction, and no substitute for '
+    +'inspection or dispatcher authority.<br>'
     +'<b>Notes carried from the workbook</b> — '+ (DATA.legacy_notes||[]).map(esc).join(' ');
 }
 
@@ -2524,55 +2534,91 @@ function renderFooter(){
 async function refresh(){
   const banner=document.getElementById('liveBanner');
   if(!COASTAL) COASTAL={};
-  const day = DATA.report_date.replace(/-/g,'');
-  const end = (()=>{ const d=new Date(DATA.report_date+'T12:00:00'); d.setDate(d.getDate()+7);
-    return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate()); })();
+  const d0 = DATA.report_date.replace(/-/g,'');
+  const d1 = (()=>{ const d=new Date(DATA.report_date+'T12:00:00');
+    d.setDate(d.getDate()+COAST.tideDays); return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate()); })();
+
+  // tide first - it is the half of the trigger that is exact, and it never fails quietly
+  try{
+    const tide = await fetch('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter'
+      +'?product=predictions&application=HerzogTrack&begin_date='+d0+'&end_date='+d1
+      +'&datum=MLLW&station=TWC0419&time_zone=lst_ldt&units=english&interval=hilo&format=json')
+      .then(r=>r.json());
+    if(!tide.predictions) throw new Error('no tide predictions');
+    COASTAL.tide = tide;
+    banner.className='banner hide';
+  }catch(e){
+    banner.className='banner';
+    banner.innerHTML='The NOAA tide feed is unreachable, so the coastal section is blank. '
+      +'Everything else on this page still works.';
+  }
+
+  // south swell, straight out of the NWS coastal waters forecast the crews already read
+  try{ COASTAL.swell = await nwsSwell(); }catch(e){ COASTAL.swell = COASTAL.swell || {}; }
+  try{ COASTAL.alerts = await nwsAlerts(); }catch(e){ COASTAL.alerts = COASTAL.alerts || []; }
+  renderCoastal();
+
   try{
     const qStart = (()=>{ const d=new Date(); d.setDate(d.getDate()-7);
       return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); })();
-    const [tide,marine,sun] = await Promise.all([
-      fetch('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=HerzogTrack&begin_date='+day+'&end_date='+end+'&datum=MLLW&station=TWC0419&time_zone=lst_ldt&units=english&interval=hilo&format=json').then(r=>r.json()),
-      fetch('https://marine-api.open-meteo.com/v1/marine?latitude=33.40&longitude=-117.60&hourly=swell_wave_height,swell_wave_period,swell_wave_direction,wave_height&length_unit=imperial&timezone=America%2FLos_Angeles&forecast_days=7').then(r=>r.json()),
-      fetch('https://api.open-meteo.com/v1/forecast?latitude=33.40&longitude=-117.60&daily=sunrise,sunset&timezone=America%2FLos_Angeles&forecast_days=7').then(r=>r.json())
-    ]);
-    if(!tide.predictions || !marine.hourly) throw new Error('incomplete response');
-    NORM = normalize({tide, marine, sun}); LIVE = true;
-    banner.className='banner hide';
-    try{
-      const j = await fetch('https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson'
-        +'&starttime='+qStart+'&minmagnitude='+(COASTAL.quakes?COASTAL.quakes.min_mag:2.5)
-        +'&orderby=time&minlatitude=32.3&maxlatitude=35.6&minlongitude=-120.0&maxlongitude=-115.5')
-        .then(r=>r.json());
-      const evs=(j.features||[]).filter(f=>f.properties && f.properties.mag!=null).map(f=>({
-        id:f.id, mag:Math.round(f.properties.mag*10)/10, place:f.properties.place||'',
-        time:f.properties.time, depth_km:f.geometry.coordinates[2],
-        lat:f.geometry.coordinates[1], lon:f.geometry.coordinates[0],
-        mmi:f.properties.mmi, url:f.properties.url}));
-      COASTAL.quakes={events:evs, min_mag:2.5, days:7};
-      renderSeismic(COASTAL.quakes);
-    }catch(e){ /* keep the snapshot already on screen */ }
-  }catch(e){
-    LIVE=false;
-    banner.className='banner';
-    banner.innerHTML='The tide and swell feeds are unreachable right now, so the coastal section '
-      + 'is blank. Everything else on this page still works. Try a refresh in a minute.';
-  }
-  if(NORM) renderCoastal();
+    const j = await fetch('https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson'
+      +'&starttime='+qStart+'&minmagnitude=2.5'
+      +'&orderby=time&minlatitude=32.3&maxlatitude=35.6&minlongitude=-120.0&maxlongitude=-115.5')
+      .then(r=>r.json());
+    const evs=(j.features||[]).filter(f=>f.properties && f.properties.mag!=null).map(f=>({
+      id:f.id, mag:Math.round(f.properties.mag*10)/10, place:f.properties.place||'',
+      time:f.properties.time, depth_km:f.geometry.coordinates[2],
+      lat:f.geometry.coordinates[1], lon:f.geometry.coordinates[0],
+      mmi:f.properties.mmi, url:f.properties.url}));
+    COASTAL.quakes={events:evs, min_mag:2.5, days:7};
+    renderSeismic(COASTAL.quakes);
+  }catch(e){ /* leave whatever is on screen */ }
 }
 
-/* ---------- calibration controls ---------- */
-function bindCal(){
-  const map={bf:'bf',t1:'t1',t2:'t2',t3:'t3'};
-  Object.entries(map).forEach(([id,key])=>{
-    const el=document.getElementById(id); el.value=CAL[key];
-    el.addEventListener('input',()=>{ const v=parseFloat(el.value); if(!isNaN(v)){ CAL[key]=v; renderCoastal(); } });
+/* ---- NWS coastal waters forecast: the south swell component, by day ---- */
+const NWS_SWELL = /\b(S|SSW|SW|SSE|SE)\s+(\d+(?:\.\d+)?)\s*ft at (\d+)\s*second/ig;
+async function nwsSwell(){
+  const H={'User-Agent':'HerzogTrackDashboard'};
+  const list = await fetch('https://api.weather.gov/products/types/CWF/locations/SGX',{headers:H})
+    .then(r=>r.json());
+  const id = (list['@graph']||[])[0] && list['@graph'][0].id;
+  if(!id) return {};
+  const txt = (await fetch('https://api.weather.gov/products/'+id,{headers:H}).then(r=>r.json())).productText||'';
+  let blk = txt.slice(txt.indexOf(COAST.cwfZone));
+  const stop = blk.indexOf('$$'); if(stop>0) blk = blk.slice(0, stop);
+  const parts = blk.split(/\n\.([A-Z][A-Z \.]*?)\.\.\./);
+  const names = parts.slice(1).filter((_,i)=>i%2===0);
+  const bodies = parts.slice(2).filter((_,i)=>i%2===0);
+  const DAYS=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const out={}; const base=new Date(DATA.report_date+'T12:00:00');
+  names.forEach((nm,i)=>{
+    if(/NIGHT/.test(nm)) return;                       // the daytime period governs
+    NWS_SWELL.lastIndex=0;
+    let m, best=null;
+    while((m = NWS_SWELL.exec(bodies[i]||''))){
+      const ft=parseFloat(m[2]);
+      if(!best || ft>best.ft) best={dir:m[1], ft, period:parseInt(m[3])};
+    }
+    if(!best) return;
+    let date;
+    if(/TODAY|REST OF TODAY|THIS AFTERNOON/.test(nm)) date=new Date(base);
+    else {
+      const k=DAYS.indexOf(nm.trim().slice(0,3));
+      if(k<0) return;
+      date=new Date(base);
+      while(date.getDay()!==k) date.setDate(date.getDate()+1);
+    }
+    const key=date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate());
+    if(!out[key] || best.ft>out[key].ft) out[key]=Object.assign({src:'NWS '+COAST.cwfZone}, best);
   });
-  document.getElementById('resetCal').addEventListener('click',()=>{
-    CAL=Object.assign({},DEFAULTS);
-    Object.entries(map).forEach(([id,key])=>document.getElementById(id).value=CAL[key]);
-    renderCoastal();
-  });
+  return out;
 }
+async function nwsAlerts(){
+  const j = await fetch('https://api.weather.gov/alerts/active?zone='+COAST.zone,
+    {headers:{'User-Agent':'HerzogTrackDashboard'}}).then(r=>r.json());
+  return (j.features||[]).map(f=>({event:f.properties.event, headline:f.properties.headline||''}));
+}
+
 
 boot();
 </script>
