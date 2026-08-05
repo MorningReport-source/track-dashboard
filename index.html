@@ -257,12 +257,16 @@ body.view-only td.reason:hover{background:transparent}
 .hcond.l2 .lv{color:var(--stop)}
 .hcond .lm{font-size:13.5px} .hcond .lm b{font-weight:600}
 .hcond .hr{font-family:var(--mono);font-size:12px;color:var(--ink-2);white-space:nowrap}
-tbody.subgrp{border-top:2px solid var(--ink)}
-tr.subhdr td{background:var(--paper);font-family:var(--disp);text-transform:uppercase;
-  letter-spacing:.08em;font-size:13px}
-tr.subhdr td.num{font-family:var(--mono);font-size:13.5px;font-weight:700;letter-spacing:0}
+#heatDetail{margin-top:10px}
+#heatDetail summary{font-family:var(--disp);text-transform:uppercase;letter-spacing:.09em;
+  font-size:12px;color:var(--steel);cursor:pointer;font-weight:600}
+#heatDetail table{margin-top:8px}
 td.t100{color:#fff;background:var(--stop);font-weight:700}
 td.t95{color:var(--heat);font-weight:700;background:#FBF0EC}
+#heatDetail{margin-top:10px}
+#heatDetail summary{font-family:var(--disp);text-transform:uppercase;letter-spacing:.09em;
+  font-size:12px;color:var(--steel);cursor:pointer;font-weight:600}
+#heatDetail table{margin-top:8px}
 td.t88{color:var(--approach);font-weight:600}
 
 /* ---------- general track bulletin ---------- */
@@ -347,6 +351,84 @@ footer b{color:var(--ink-2);font-weight:600}
 @media (prefers-reduced-motion:no-preference){
   section{animation:rise .4s ease both} @keyframes rise{from{opacity:0;transform:translateY(6px)}}
 }
+
+/* ---------- refinements ---------- */
+
+/* rhythm: one spacing scale, one rule weight */
+section{padding-top:44px}
+.sec-head{align-items:baseline;padding-bottom:7px;margin-bottom:16px;
+  border-bottom:1.5px solid var(--ink)}
+.sec-head h2{font-size:21px;letter-spacing:.11em}
+.sec-head .count{font-size:11.5px;line-height:1.6;color:var(--steel)}
+.sec-note{font-size:13px;color:var(--ink-2);margin:-4px 0 16px;max-width:78ch;line-height:1.6}
+
+/* status: coastal, seismic and heat now read as the same component */
+.expo, .quake-state, .heat-state{
+  display:flex;flex-wrap:wrap;align-items:center;gap:18px;
+  background:var(--card);border:1px solid var(--rule);border-left:5px solid var(--clear);
+  padding:15px 18px;margin:0 0 14px}
+.expo-chip, .quake-state .qs, .heat-state .hs{
+  font-family:var(--disp);text-transform:uppercase;letter-spacing:.11em;font-weight:700;
+  font-size:23px;line-height:1;white-space:nowrap;
+  border:none;background:none;padding:0}
+.expo-txt, .quake-state .qd, .heat-state .hd{
+  font-size:13.5px;color:var(--ink-2);max-width:64ch;line-height:1.55;flex:1;min-width:260px}
+.expo-chip.l0{color:var(--clear)} .expo-chip.l1{color:var(--approach)}
+.expo-chip.l2{color:var(--heat)}  .expo-chip.l3{color:var(--stop)}
+.expo.l1,.quake-state.l1,.heat-state.w{border-left-color:var(--approach)}
+.expo.l2,.quake-state.l2,.heat-state.a{border-left-color:var(--heat)}
+.expo.l3,.quake-state.l3,.heat-state.x{border-left-color:var(--stop)}
+
+/* coastal sits with the rest instead of shouting over it */
+.coastal{border:1px solid var(--rule);border-top:3px solid var(--tide);background:var(--card)}
+.coastal .sec-head{border-bottom:1.5px solid var(--ink);padding:14px 18px 7px}
+.coastal .sec-head h2{color:var(--ink)}
+.coastal-body{padding:16px 18px 18px}
+.readout{margin:14px 0 6px}
+.readout .v{font-size:18px}
+.cal{border:1px solid var(--rule);border-left:3px solid var(--tide-2);background:var(--paper)}
+
+/* one card weight everywhere */
+.card,.bul,.qrow,.hcond,.gtb,.grp,.checks,.risc-open,.entry,.ctrs,.mps{border-radius:0}
+.gtb{border:1px solid var(--rule);border-top:3px solid var(--ink)}
+.gtb-head{border-bottom:1px solid var(--rule);padding:12px 16px}
+.grp{border:1px solid var(--rule);border-top:2px solid var(--ink)}
+.checks{border-top:3px solid var(--approach)}
+
+/* tables: quieter headers, tighter rows, numbers that line up */
+th{font-size:11px;letter-spacing:.11em;padding:9px 11px;border-bottom:1.5px solid var(--ink);
+  color:var(--ink-2);background:var(--card)}
+td{padding:8px 11px;font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+tbody tr:hover{background:#F4F5F2}
+.tbl-scroll{border:1px solid var(--rule)}
+.grp .tbl-scroll{border:none}
+
+/* intake reads as one panel, not three stacked boxes */
+.drop{border-width:1.5px;padding:26px 18px}
+.entry{border:1px solid var(--rule);border-top:3px solid var(--steel);padding:16px 18px;margin-top:16px}
+.ctrs{border:1px solid var(--rule);border-top:3px solid var(--clear);background:var(--card)}
+.ctr{background:var(--paper)}
+.mode-banner{margin-top:22px;border-left-width:5px;padding:12px 17px}
+
+/* KPI band */
+.strip{margin-top:22px}
+.stat{padding:13px 16px 12px}
+.stat .k{font-size:11px;letter-spacing:.12em}
+.stat .v{font-size:27px}
+.stat .s{font-size:11.5px;color:var(--steel)}
+
+/* footer */
+footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
+
+@media print{
+  body{font-size:11pt}
+  .mode-banner,#intake,#checks{display:none}
+  section{padding-top:22px}
+  .expo,.quake-state,.heat-state{break-inside:avoid}
+  .coastal{border-color:var(--rule)}
+  details{display:none}
+}
 </style>
 </head>
 <body>
@@ -391,8 +473,7 @@ footer b{color:var(--ink-2);font-weight:600}
   <div class="entry">
     <h4>What the bulletin and RISC don't carry</h4>
     <div class="entry-grid">
-      <div><label for="inDelays">Track caused delays (from RISC)</label><input id="inDelays" inputmode="numeric"></div>
-      <div class="wide"><label for="inManager">Reporting today</label><input id="inManager" placeholder="Your name"></div>
+      <div><label for="inManager">Reporting today</label><input id="inManager" placeholder="Your name"></div>
     </div>
 
     <div class="ctrs">
@@ -477,6 +558,7 @@ footer b{color:var(--ink-2);font-weight:600}
   <div id="heatConditions"></div>
   <p class="sec-note" id="heatNote"></p>
   <div class="tbl-scroll"><table id="heatTbl"></table></div>
+  <div id="heatDetail"></div>
 </section>
 
 <section id="coastal">
@@ -951,17 +1033,28 @@ async function fetchWeather(){
   const j = await fetch('https://api.open-meteo.com/v1/forecast'
     +'?latitude='+flat.map(p=>p.lat).join(',')
     +'&longitude='+flat.map(p=>p.lon).join(',')
-    +'&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit'
+    +'&daily=temperature_2m_max&temperature_unit=fahrenheit'
     +'&timezone=America%2FLos_Angeles&forecast_days='+HEAT_DAYS).then(r=>r.json());
   const rows = Array.isArray(j) ? j : [j];
+  if(!rows.length || !rows[0] || !rows[0].daily)
+    throw new Error((rows[0] && rows[0].reason) || 'the weather service returned no forecast');
   const out={};
   flat.forEach((p,i)=>{
     const r=rows[i]; if(!r || !r.daily) return;
     out[p.sub+' MP '+p.mp] = {sub:p.sub, mp:p.mp, days:r.daily.time,
-      tmax:r.daily.temperature_2m_max, tmin:r.daily.temperature_2m_min};
+      tmax:r.daily.temperature_2m_max};
   });
-  out._meta={source:'Open-Meteo', alert_f:HEAT_ALERT_F, watch_f:HEAT_WATCH_F, points:flat.length};
+  out._meta={source:'Open-Meteo', alert_f:HEAT_ALERT_F, watch_f:HEAT_WATCH_F,
+             points:flat.length, fetched:todayISO(), live:true};
   return out;
+}
+
+/* The forecast covers 35 points, which is a real load on the weather service if
+   every viewer triggers it. So the person publishing fetches it once and it
+   travels with the report; viewers only go to the network if the published
+   snapshot is missing or from a previous day. */
+function weatherIsToday(W){
+  return !!(W && W._meta && W._meta.fetched === todayISO());
 }
 
 /* ============================================================
@@ -1011,7 +1104,6 @@ async function handleRisc(file){
     const trk = r.tickets.filter(t=>t.type==='TRACK');
     const mins = trk.reduce((n,t)=>n+t.mins,0);
     DATA.safety.track_caused_delays = String(mins);
-    document.getElementById('inDelays').value = mins;
     const open = r.tickets.filter(t=>t.status==='OPEN').length;
     setStatus('riscStatus','ok','<b>'+esc(r.file)+'</b> \u2014 tickets reported on <b>'
       + esc(r.reported_for||'\u2014')+'</b>: '+r.tickets.length+' total, <b>'+trk.length
@@ -1035,7 +1127,6 @@ function wireDrop(zoneId, inputId, handler){
 /* ---------- the fields the spreadsheet used to carry ---------- */
 function readEntry(){
   const v=id=>document.getElementById(id).value.trim();
-  DATA.safety.track_caused_delays = v('inDelays') || null;   // RISC fills this in
   DATA.managers = v('inManager') ? [{role:'On duty', name:v('inManager'), dept:'TRK'}] : [];
   const plan=[]; let group=null;
   v('inPlan').split('\n').forEach(line=>{
@@ -1173,7 +1264,9 @@ async function publish(){
       method:'POST',
       headers:{apikey:SUPABASE_ANON, Authorization:'Bearer '+SUPABASE_ANON,
                'Content-Type':'application/json', Prefer:'resolution=merge-duplicates'},
-      body: JSON.stringify({report_date:DATA.report_date, payload:DATA, published_by:who})});
+      body: JSON.stringify({report_date:DATA.report_date,
+                            payload:Object.assign({}, DATA, {weather:WEATHER}),
+                            published_by:who})});
     if(!r.ok) throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120));
     PUBLISHED={published_by:who, published_at:new Date().toISOString()};
     setStatus('pubStatus','ok','Published. Everyone opening this page now sees this report.');
@@ -1231,8 +1324,7 @@ async function boot(){
     wireDrop('gtbZone','gtbFile',handleGtb);
     wireDrop('riscZone','riscFile',handleRisc);
     document.getElementById('btnPublish').addEventListener('click', publish);
-    ['inDelays','inManager'].forEach(id=>
-      document.getElementById(id).addEventListener('change', readEntry));
+    document.getElementById('inManager').addEventListener('change', readEntry);
     document.getElementById('inPlan').addEventListener('input', readEntry);
     bindCounters();
     document.getElementById('formA').addEventListener('blur', e=>{
@@ -1254,8 +1346,9 @@ async function boot(){
     const row = await loadPublished();
     if(row && row.payload){
       DATA = Object.assign(emptyData(), row.payload);
+      if(DATA.weather && weatherIsToday(DATA.weather)) WEATHER = DATA.weather;
+      delete DATA.weather;
       PUBLISHED = {published_by:row.published_by, published_at:row.published_at};
-      document.getElementById('inDelays').value = DATA.safety.track_caused_delays || '';
       document.getElementById('inManager').value = (DATA.managers[0]||{}).name || '';
       document.getElementById('inPlan').value = (DATA.work_plan||[])
         .map(g=>g.group+':\n'+g.items.map(i=>i.who+' - '+i.task).join('\n')).join('\n\n');
@@ -1268,7 +1361,16 @@ async function boot(){
     }
   }catch(e){ /* no store yet, or offline - the page still works */ }
 
-  try{ WEATHER = await fetchWeather(); }catch(e){ WEATHER = null; }
+  if(!weatherIsToday(WEATHER)){
+    try{
+      WEATHER = await fetchWeather();
+    }catch(e){
+      WEATHER = null;
+      window.__weatherError = e.message || String(e);
+    }
+  } else if(WEATHER && WEATHER._meta){
+    WEATHER._meta.live = false;
+  }
   renderHeat(); renderMast();
   await refresh();                      // tide, swell, sun, earthquakes
 }
@@ -1393,6 +1495,7 @@ function renderCoastal(){
 
   const chip=document.getElementById('expoChip');
   chip.className='expo-chip '+L.cls; chip.textContent=L.n;
+  chip.parentElement.className='expo '+L.cls;   // colours the left rule without needing :has()
 
   const hi = NORM.preds.filter(p=>p.type==='H' && dayKey(p.dt)===today);
   const hiTxt = hi.map(p=>fmtTime(p.dt)+' · '+p.v.toFixed(2)+' ft').join('  ·  ');
@@ -1637,20 +1740,21 @@ function renderMast(){
   const kpi=[
     ['Injury free days', s.injury_free_days, 'consecutive', 'good'],
     ['Rule violation free', s.rule_violation_free_days, 'consecutive', 'good'],
-    ['Track caused delays', s.track_caused_delays, 'yesterday', s.track_caused_delays>0?'bad':'good'],
+    (()=>{ const W=WEATHER||{}, m=W._meta||{alert_f:100,watch_f:95};
+      const ns=Object.keys(W).filter(k=>k!=='_meta');
+      if(!ns.length) return ['Peak temp today','\u2014','',''];
+      const i=Math.max(0, W[ns[0]].days.indexOf(DATA.report_date));
+      const pk=ns.reduce((a,n)=> W[n].tmax[i]>a.t?{t:W[n].tmax[i], sub:W[n].sub, mp:W[n].mp}:a,
+                         {t:-99, sub:'', mp:0});
+      return ['Peak temp today', Math.round(pk.t)+'\u00b0',
+              pk.sub+' MP '+pk.mp.toFixed(0),
+              pk.t>=m.alert_f?'bad': pk.t>=m.watch_f?'warn':''];
+    })(),
     ['Call outs', overnight, 'last 24 hours', overnight>2?'warn':''],
     ['Active slow orders', DATA.form_a.filter(f=>f.active).length,
       DATA.form_a.filter(f=>f.active&&f.flagged).length+' flagged today', ''],
     ['Work windows today', DATA.form_b.filter(f=>f.active).length,
-      new Set(DATA.form_b.filter(f=>f.active).map(f=>f.bulletin)).size+' bulletins', ''],
-    (()=>{ const W=WEATHER||{}, m=W._meta||{alert_f:100,watch_f:95};
-      const ns=Object.keys(W).filter(k=>k!=='_meta');
-      if(!ns.length) return ['Peak temp','\u2014','',''];
-      const i=Math.max(0, W[ns[0]].days.indexOf(DATA.report_date));
-      const pk=ns.reduce((a,n)=> W[n].tmax[i]>a.t?{n,t:W[n].tmax[i]}:a, {n:'',t:-99});
-      return ['Peak temp today', Math.round(pk.t)+'\u00b0', pk.n,
-              pk.t>=m.alert_f?'bad': pk.t>=m.watch_f?'warn':''];
-    })()
+      new Set(DATA.form_b.filter(f=>f.active).map(f=>f.bulletin)).size+' bulletins', '']
   ];
   document.getElementById('kpi').innerHTML = kpi.map(([k,v,sub,c])=>
     '<div class="stat '+c+'"><div class="k">'+k+'</div><div class="v">'+(v==null?'—':v)+'</div><div class="s">'+sub+'</div></div>').join('');
@@ -1811,7 +1915,24 @@ function renderHeat(){
   const meta = W._meta || {source:'Open-Meteo', alert_f:100, watch_f:95};
   const ALERT = meta.alert_f, WATCH = meta.watch_f;
   const names = Object.keys(W).filter(k=>k!=='_meta');
-  if(!names.length){ document.getElementById('heat').style.display='none'; return; }
+  const sec=document.getElementById('heat');
+  sec.style.display='';                       // never leave it hidden once data arrives
+  if(!names.length){
+    document.getElementById('heatCount').textContent='waiting on the forecast';
+    document.getElementById('heatState').className='heat-state n';
+    document.getElementById('heatState').innerHTML=
+      (window.__weatherError
+        ? '<div class="hs">Forecast unavailable</div><div class="hd">The weather service did not '
+          +'answer: <b>'+esc(window.__weatherError)+'</b>. Everything else on this page still '
+          +'works. If it mentions a request limit, the free forecast quota for this network is '
+          +'spent for the day and it clears overnight.</div>'
+        : '<div class="hs">Loading</div><div class="hd">Fetching the temperature forecast for every '
+          +'milepost point on the system.</div>');
+    document.getElementById('heatConditions').innerHTML='';
+    document.getElementById('heatNote').textContent='';
+    document.getElementById('heatTbl').innerHTML='';
+    return;
+  }
   const days = W[names[0]].days;
   const today = DATA.report_date;
   const ti = Math.max(0, days.indexOf(today));
@@ -1873,33 +1994,38 @@ function renderHeat(){
       +'per the bulletin</b>, shown above. ' : '')
     + 'Forecast air temperature from <b>'+esc(meta.source)+'</b> at <b>'+(meta.points||names.length)
     + '</b> points along the right of way, about every 12 miles, using the milepost coordinates '
-    + 'from the PTC subdivision KMLs. '
+    + 'from the PTC subdivision KMLs'
+    + (meta.live===false ? ', fetched when this report was published' : ', fetched just now') + '. '
     + 'Rail runs well above air temperature in direct sun \u2014 this is a planning aid, not a rail-temp reading.';
 
   const bySub={};
-  names.forEach(n=>{ const v=W[n]; (bySub[v.sub]=bySub[v.sub]||[]).push(Object.assign({key:n}, v)); });
-  const subOrder=Object.keys(bySub).sort((a,b)=>
-    Math.max(...bySub[b].map(x=>Math.max(...x.tmax))) - Math.max(...bySub[a].map(x=>Math.max(...x.tmax))));
+  names.forEach(n=>{ const v=W[n]; (bySub[v.sub]=bySub[v.sub]||[]).push(v); });
+  const dayMax = rows => days.map((d,i)=>Math.max(...rows.map(r=>r.tmax[i])));
+  const subOrder = Object.keys(bySub).sort((a,b)=>
+    Math.max(...bySub[b].map(r=>r.tmax[ti])) - Math.max(...bySub[a].map(r=>r.tmax[ti])));
+  const cell = t => { const c = t>=ALERT?'t100': t>=WATCH?'t95': t>=88?'t88':'';
+    return '<td class="num '+c+'">'+Math.round(t)+'°</td>'; };
+
   document.getElementById('heatTbl').innerHTML =
-    '<thead><tr><th>Subdivision</th><th>MP</th>'
-    + days.map(d=>'<th>'+dayName(d)+'</th>').join('')+'</tr></thead>'
+    '<thead><tr><th>Subdivision</th><th>Hottest spot today</th>'
+    + days.map(d=>'<th>'+dayName(d)+'</th>').join('')+'</tr></thead><tbody>'
     + subOrder.map(sb=>{
-        const rows=bySub[sb].slice().sort((a,b)=>a.mp-b.mp);
-        const hotHere=rows.filter(r=>r.tmax[ti]>=ALERT).length;
-        return '<tbody class="subgrp"><tr class="subhdr"><td colspan="2"><b>'+esc(sb)+'</b>'
-          + (hotHere?' <span class="tag red">'+hotHere+' over '+ALERT+'\u00b0 today</span>':'')
-          + '</td>'
-          + days.map((d,i)=>{ const mx=Math.max(...rows.map(r=>r.tmax[i]));
-              const c = mx>=ALERT?'t100': mx>=WATCH?'t95': mx>=88?'t88':'';
-              return '<td class="num '+c+'">'+Math.round(mx)+'\u00b0</td>'; }).join('')
-          + '</tr>'
-          + rows.map(r=>'<tr><td class="dim" style="padding-left:22px">'+esc(sb)+'</td>'
-              +'<td class="num dim">'+r.mp.toFixed(0)+'</td>'
-              + r.tmax.map(t=>{ const c=t>=ALERT?'t100': t>=WATCH?'t95': t>=88?'t88':'';
-                  return '<td class="num '+c+'">'+Math.round(t)+'\u00b0</td>'; }).join('')
-              +'</tr>').join('')
-          + '</tbody>';
-      }).join('');
+        const rows=bySub[sb];
+        const hot=rows.reduce((a,r)=> r.tmax[ti]>a.tmax[ti] ? r : a);
+        return '<tr><td><b>'+esc(sb)+'</b></td>'
+          + '<td class="num'+(hot.tmax[ti]>=ALERT?' t100':'')+'">MP '+hot.mp.toFixed(0)+'</td>'
+          + dayMax(rows).map(cell).join('') + '</tr>';
+      }).join('')
+    + '</tbody>';
+
+  document.getElementById('heatDetail').innerHTML =
+    '<details><summary>Every forecast point, milepost by milepost</summary>'
+    + '<div class="tbl-scroll"><table><thead><tr><th>Subdivision</th><th>MP</th>'
+    + days.map(d=>'<th>'+dayName(d)+'</th>').join('')+'</tr></thead><tbody>'
+    + subOrder.map(sb=>bySub[sb].slice().sort((a,b)=>a.mp-b.mp)
+        .map(r=>'<tr><td class="dim">'+esc(sb)+'</td><td class="num dim">'+r.mp.toFixed(0)+'</td>'
+          + r.tmax.map(cell).join('')+'</tr>').join('')).join('')
+    + '</tbody></table></div></details>';
 }
 
 function renderPlan(){
