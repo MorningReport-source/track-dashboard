@@ -1,0 +1,7 @@
+{
+  "_comment": "Safety counters for the Track Morning Dashboard. Stored as the date each streak started, not as a number, so the dashboard counts the days itself and nobody has to update this daily. Only edit when a streak actually resets - set that field to the date it happened. The page's Reset buttons write to Supabase instead, which overrides this file.",
+  "injury_free_since": "2026-06-02",
+  "rule_violation_free_since": "2026-06-02",
+  "updated_by": "Andy Ahumada",
+  "updated_at": "2026-08-04"
+}

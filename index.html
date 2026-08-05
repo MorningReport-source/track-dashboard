@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track Morning Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EDEEE9; --card:#FBFBF9; --ink:#15181A; --ink-2:#3D444A;
+  --steel:#6A737C; --rule:#D3D5CE; --rule-2:#E4E6E0;
+  --stop:#B3261E; --approach:#C67E00; --clear:#1E6E4B;
+  --tide:#0E5E72; --tide-2:#3E93A8; --tide-wash:#DCEAEE;
+  --heat:#A6431C;
+  --disp:"Barlow Condensed",'Arial Narrow',sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 72px}
+a{color:var(--tide)}
+
+/* ---------- masthead ---------- */
+.mast{padding:34px 0 20px;border-bottom:3px solid var(--ink)}
+.mast-top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;justify-content:space-between}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,5vw,46px);
+  letter-spacing:.005em;line-height:.95;margin:0;text-transform:uppercase}
+h1 span{display:block;font-size:.45em;font-weight:600;letter-spacing:.16em;
+  color:var(--steel);margin-bottom:6px}
+.mast-meta{font-family:var(--mono);font-size:12px;color:var(--ink-2);text-align:right;line-height:1.7}
+.mast-meta b{font-weight:600;color:var(--ink)}
+
+/* ---------- section furniture ---------- */
+section{padding-top:38px}
+.sec-head{display:flex;align-items:baseline;gap:14px;
+  border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:18px}
+.sec-head h2{font-family:var(--disp);text-transform:uppercase;font-weight:700;
+  font-size:22px;letter-spacing:.09em;margin:0}
+.sec-head .count{font-family:var(--mono);font-size:12px;color:var(--steel);
+  margin-left:auto;letter-spacing:.03em;text-align:right}
+.sec-note{font-size:13px;color:var(--ink-2);margin:-8px 0 16px;max-width:74ch}
+
+/* ---------- status strip ---------- */
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:20px}
+.stat{background:var(--card);padding:14px 16px 13px}
+.stat .k{font-family:var(--disp);text-transform:uppercase;letter-spacing:.11em;
+  font-size:12px;font-weight:600;color:var(--steel)}
+.stat .v{font-family:var(--mono);font-size:30px;font-weight:600;line-height:1.1;margin-top:4px}
+.stat .s{font-size:12px;color:var(--ink-2);margin-top:2px}
+.stat.good .v{color:var(--clear)} .stat.warn .v{color:var(--approach)} .stat.bad .v{color:var(--stop)}
+
+/* ---------- cards & tables ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--steel);padding:14px 16px}
+.card.sev{border-left-color:var(--stop)}
+.card .ch{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.card .cause{font-family:var(--disp);text-transform:uppercase;letter-spacing:.06em;
+  font-weight:700;font-size:17px}
+.card p{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+  padding:2px 7px;border:1px solid var(--rule);border-radius:2px;color:var(--ink-2);
+  background:#fff;white-space:nowrap}
+.tag.sub{border-color:var(--ink);color:var(--ink);font-weight:600}
+.tag.red{border-color:var(--stop);color:var(--stop);background:#FCF0EF}
+.tag.amb{border-color:var(--approach);color:var(--approach);background:#FDF6E9}
+.tag.grn{border-color:var(--clear);color:var(--clear);background:#EDF6F1}
+.tag.tide{border-color:var(--tide);color:var(--tide);background:var(--tide-wash)}
+
+.tbl-scroll{overflow-x:auto;border:1px solid var(--rule);background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-family:var(--disp);text-transform:uppercase;letter-spacing:.09em;font-size:12px;
+  font-weight:600;text-align:left;padding:8px 10px;border-bottom:1.5px solid var(--ink);
+  white-space:nowrap;background:var(--card);position:sticky;top:0}
+td{padding:7px 10px;border-bottom:1px solid var(--rule-2);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#F2F4F1}
+.num{font-family:var(--mono);white-space:nowrap;font-size:12.5px}
+.dim{color:var(--steel)}
+tr.flag td{background:#FCF3F2}
+tr.flag td:first-child{box-shadow:inset 3px 0 0 var(--stop)}
+tr.coastal td{background:var(--tide-wash)}
+tr.coastal td:first-child{box-shadow:inset 3px 0 0 var(--tide)}
+
+td.reason{cursor:text;border-bottom:1px dotted var(--rule)}
+td.reason:hover{background:#F2F4F1}
+td.reason:focus{outline:2px solid var(--tide);outline-offset:-2px;background:#fff}
+
+/* ---------- grouped restriction tables ---------- */
+.grp{background:var(--card);border:1px solid var(--rule);border-top:2.5px solid var(--ink);
+  margin-bottom:14px;overflow:hidden}
+.grp-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:9px 14px;
+  border-bottom:1px solid var(--rule)}
+.grp-head h3{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;font-size:17px;
+  font-weight:700;margin:0}
+.grp-head .sum{font-family:var(--mono);font-size:11.5px;color:var(--steel);margin-left:auto;
+  text-align:right;letter-spacing:.02em}
+.grp-head .worst{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--stop)}
+.grp table{border:none}
+.grp th{border-bottom:1px solid var(--rule);background:var(--paper)}
+.drop{font-family:var(--mono);font-weight:600;white-space:nowrap}
+.drop.hi{color:var(--stop)} .drop.mid{color:var(--approach)} .drop.lo{color:var(--steel)}
+.bar{display:inline-block;height:8px;vertical-align:middle;margin-left:6px;background:var(--stop);opacity:.75}
+.bar.mid{background:var(--approach)} .bar.lo{background:var(--steel)}
+
+/* ---------- coastal ---------- */
+.coastal{border:2px solid var(--tide);background:linear-gradient(180deg,var(--tide-wash),var(--card) 180px)}
+.coastal .sec-head{border-bottom-color:var(--tide);padding:16px 18px 8px;margin:0}
+.coastal .sec-head h2{color:var(--tide)}
+.coastal-body{padding:16px 18px 20px}
+.expo{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:6px}
+.expo-chip{font-family:var(--disp);text-transform:uppercase;letter-spacing:.12em;font-weight:700;
+  font-size:26px;padding:8px 18px;border:2.5px solid;line-height:1}
+.expo-chip.l0{color:var(--clear);border-color:var(--clear);background:#EDF6F1}
+.expo-chip.l1{color:var(--approach);border-color:var(--approach);background:#FDF6E9}
+.expo-chip.l2{color:var(--heat);border-color:var(--heat);background:#FBF0EC}
+.expo-chip.l3{color:#fff;border-color:var(--stop);background:var(--stop)}
+.expo-txt{font-size:14px;max-width:60ch}
+.expo-txt b{font-weight:600}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:1px;
+  background:var(--rule);border:1px solid var(--rule);margin:14px 0}
+.readout div{background:var(--card);padding:9px 11px}
+.readout .k{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;font-size:11px;
+  color:var(--steel);font-weight:600}
+.readout .v{font-family:var(--mono);font-size:19px;font-weight:600}
+.readout .v small{font-size:11px;font-weight:400;color:var(--steel)}
+
+.cal{margin-top:16px;border:1px dashed var(--tide-2);background:#fff;padding:12px 14px}
+.cal h4{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;font-size:12.5px;
+  margin:0 0 8px;color:var(--tide)}
+.cal-row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.cal label{font-size:11px;font-family:var(--disp);text-transform:uppercase;letter-spacing:.08em;
+  color:var(--steel);display:block;font-weight:600}
+.cal input{font-family:var(--mono);font-size:14px;width:76px;padding:4px 6px;
+  border:1px solid var(--rule);background:var(--paper);color:var(--ink)}
+.cal p{font-size:12px;color:var(--ink-2);margin:10px 0 0;max-width:82ch}
+button.reset{font-family:var(--disp);text-transform:uppercase;letter-spacing:.08em;font-size:12px;
+  font-weight:600;padding:6px 12px;border:1px solid var(--tide);background:#fff;color:var(--tide);
+  cursor:pointer;border-radius:2px}
+button.reset:hover{background:var(--tide-wash)}
+
+/* ---------- seismic ---------- */
+.quake-state{display:flex;flex-wrap:wrap;align-items:center;gap:16px;background:var(--card);
+  border:1px solid var(--rule);border-left:5px solid var(--clear);padding:14px 17px;margin-bottom:14px}
+.quake-state.l1{border-left-color:var(--approach)} .quake-state.l2{border-left-color:var(--heat)}
+.quake-state.l3{border-left-color:var(--stop)}
+.quake-state .qs{font-family:var(--disp);text-transform:uppercase;letter-spacing:.11em;
+  font-weight:700;font-size:22px;line-height:1}
+.quake-state.l0 .qs{color:var(--clear)} .quake-state.l1 .qs{color:var(--approach)}
+.quake-state.l2 .qs{color:var(--heat)}  .quake-state.l3 .qs{color:var(--stop)}
+.quake-state .qd{font-size:13.5px;color:var(--ink-2);max-width:62ch}
+.qrow{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;
+  background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--rule);
+  padding:9px 14px;margin-bottom:6px}
+.qrow.t1{border-left-color:var(--approach);background:#FDFAF3}
+.qrow.t2{border-left-color:var(--heat);background:#FCF5F2}
+.qrow.t3{border-left-color:var(--stop);background:#FCF0EF}
+.qmag{font-family:var(--mono);font-size:23px;font-weight:600;text-align:center;line-height:1}
+.qmag small{display:block;font-size:9.5px;font-weight:500;letter-spacing:.1em;color:var(--steel);
+  font-family:var(--disp);text-transform:uppercase}
+.qwhere{font-size:13.5px}
+.qnear{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);margin-top:2px}
+.qwhen{font-family:var(--mono);font-size:11.5px;color:var(--steel);text-align:right;white-space:nowrap}
+.qrules{margin-top:12px}
+.qrules summary{font-family:var(--disp);text-transform:uppercase;letter-spacing:.09em;font-size:12px;
+  color:var(--steel);cursor:pointer;font-weight:600}
+.qrules table{margin-top:9px;border:1px solid var(--rule);background:var(--card)}
+.qnote{font-size:12.5px;color:var(--ink-2);margin-top:10px;max-width:86ch}
+
+/* ---------- safety counters ---------- */
+.ctrs{margin-top:14px;border:1px solid var(--rule);border-top:3px solid var(--clear);
+  background:var(--paper);padding:12px 14px}
+.ctrs-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:10px}
+.ctrs-head h4{margin:0}
+.ctrs-src{font-size:12px;color:var(--steel)}
+.ctr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.ctr{background:var(--card);border:1px solid var(--rule);padding:11px 14px}
+.ctr .cl{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;font-size:11px;
+  font-weight:600;color:var(--steel)}
+.ctr .cv{font-family:var(--mono);font-size:34px;font-weight:600;line-height:1.05;color:var(--clear)}
+.ctr .cs{font-size:11.5px;color:var(--ink-2);margin-top:4px;display:flex;align-items:center;gap:6px}
+.ctr .cs input{font-family:var(--mono);font-size:12px;padding:3px 6px;border:1px solid var(--rule);
+  background:var(--paper);color:var(--ink)}
+.ctr-reset{margin-top:9px;font-family:var(--disp);text-transform:uppercase;letter-spacing:.08em;
+  font-size:11.5px;font-weight:600;padding:5px 11px;border:1px solid var(--stop);background:#fff;
+  color:var(--stop);cursor:pointer;border-radius:2px}
+.ctr-reset:hover{background:#FCF0EF}
+.ctr-foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:11px}
+.ctr-save{font-family:var(--disp);text-transform:uppercase;letter-spacing:.08em;font-size:12px;
+  font-weight:600;padding:6px 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.ctr-save:hover{background:var(--rule-2)}
+.ctr-foot .drop-status{margin-top:0;flex:1;min-width:220px}
+
+/* ---------- intake ---------- */
+.drops{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.drop{border:2px dashed var(--steel);background:var(--card);padding:22px 18px;text-align:center;
+  cursor:pointer;transition:background .15s,border-color .15s}
+.drop:hover,.drop.over,.drop:focus-visible{border-color:var(--tide);background:var(--tide-wash);outline:none}
+.drop .dt{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;font-weight:700;font-size:16px}
+.drop .dh{font-size:12.5px;color:var(--steel);margin-top:4px}
+.drop-status{font-size:12.5px;color:var(--ink-2);margin-top:8px;padding:7px 11px;
+  background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--rule);line-height:1.6}
+.drop-status.busy{border-left-color:var(--tide);background:var(--tide-wash)}
+.drop-status.ok{border-left-color:var(--clear)}
+.drop-status.bad{border-left-color:var(--stop);background:#FCF0EF;color:#7A1B15}
+.warn-txt{color:var(--heat);font-weight:600}
+.intake-done .drop{padding:12px 16px}
+
+.entry{margin-top:16px;background:var(--card);border:1px solid var(--rule);padding:14px 16px}
+.entry h4{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;font-size:13px;
+  margin:0 0 10px;color:var(--steel)}
+.entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.entry label{display:block;font-family:var(--disp);text-transform:uppercase;letter-spacing:.08em;
+  font-size:11px;font-weight:600;color:var(--steel);margin-bottom:3px}
+.entry input,.entry textarea{width:100%;font-family:var(--mono);font-size:13px;padding:6px 8px;
+  border:1px solid var(--rule);background:var(--paper);color:var(--ink)}
+.entry textarea{font-size:12.5px;line-height:1.6;resize:vertical}
+.entry .wide{grid-column:span 2}
+.pub{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:14px;
+  border-top:1px solid var(--rule);padding-top:12px}
+.pub-btn{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;font-weight:700;
+  font-size:14px;padding:9px 20px;border:2px solid var(--ink);background:var(--ink);color:#fff;
+  cursor:pointer}
+.pub-btn:hover{background:var(--tide);border-color:var(--tide)}
+.pub-btn:disabled{opacity:.5;cursor:default}
+.pub .drop-status{margin-top:0;flex:1;min-width:220px}
+
+/* ---------- heat ---------- */
+.heat-state{display:flex;flex-wrap:wrap;align-items:center;gap:16px;background:var(--card);
+  border:1px solid var(--rule);border-left:5px solid var(--clear);padding:14px 17px;margin-bottom:14px}
+.heat-state.w{border-left-color:var(--approach)} .heat-state.a{border-left-color:var(--heat)}
+.heat-state.x{border-left-color:var(--stop)}
+.heat-state .hs{font-family:var(--disp);text-transform:uppercase;letter-spacing:.11em;
+  font-weight:700;font-size:22px;line-height:1}
+.heat-state.n .hs{color:var(--clear)} .heat-state.w .hs{color:var(--approach)}
+.heat-state.a .hs{color:var(--heat)}  .heat-state.x .hs{color:var(--stop)}
+.heat-state .hd{font-size:13.5px;color:var(--ink-2);max-width:64ch}
+.hcond{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--heat);
+  padding:10px 14px;margin-bottom:7px;display:grid;grid-template-columns:88px 1fr auto;gap:14px;align-items:center}
+.hcond.l2{border-left-color:var(--stop)}
+.hcond .lv{font-family:var(--disp);text-transform:uppercase;letter-spacing:.08em;font-weight:700;
+  font-size:14px;color:var(--heat)}
+.hcond.l2 .lv{color:var(--stop)}
+.hcond .lm{font-size:13.5px} .hcond .lm b{font-weight:600}
+.hcond .hr{font-family:var(--mono);font-size:12px;color:var(--ink-2);white-space:nowrap}
+td.t100{color:#fff;background:var(--stop);font-weight:700}
+td.t95{color:var(--heat);font-weight:700;background:#FBF0EC}
+td.t88{color:var(--approach);font-weight:600}
+
+/* ---------- general track bulletin ---------- */
+.gtb{border:2px solid var(--ink);background:var(--card);margin-bottom:14px}
+.gtb-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;padding:11px 15px;
+  border-bottom:2px solid var(--ink)}
+.gtb-head h3{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;font-size:19px;margin:0}
+.gtb-head .n{font-family:var(--mono);font-size:20px;font-weight:600}
+.gtb-head .meta{font-family:var(--mono);font-size:11.5px;color:var(--steel);margin-left:auto;text-align:right}
+.gtb h5{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;font-size:12.5px;
+  margin:0;padding:9px 15px 4px;color:var(--steel)}
+.miss td{background:#FCF0EF;box-shadow:inset 3px 0 0 var(--stop)}
+
+/* ---------- RISC ---------- */
+.risc-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:1px;
+  background:var(--rule);border:1px solid var(--rule);margin-bottom:12px}
+.risc-strip>div{background:var(--card);padding:9px 11px}
+.risc-strip>div.mine{background:var(--tide-wash);box-shadow:inset 0 -3px 0 var(--tide)}
+.risc-strip .k{font-family:var(--disp);text-transform:uppercase;letter-spacing:.09em;font-size:11px;
+  color:var(--steel);font-weight:600}
+.risc-strip .v{font-family:var(--mono);font-size:22px;font-weight:600;line-height:1.1}
+.risc-strip .s{font-size:11px;color:var(--ink-2)}
+.risc-open{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--stop);
+  padding:10px 14px;margin-bottom:12px}
+.risc-open h5{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;font-size:12px;
+  margin:0 0 7px;color:var(--stop)}
+.orow{font-size:13px;padding:5px 0;border-bottom:1px dotted var(--rule)}
+.orow:last-child{border-bottom:none}
+.orow .dim{font-size:12px;margin-top:2px}
+.risc-all{margin-top:4px}
+.risc-all summary{font-family:var(--disp);text-transform:uppercase;letter-spacing:.09em;font-size:12px;
+  color:var(--steel);cursor:pointer;font-weight:600;margin-bottom:8px}
+tr.mine td{background:var(--tide-wash)}
+
+/* ---------- bulletins ---------- */
+.bul{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--tide);
+  padding:12px 15px;margin-bottom:10px}
+.bul.unread{border-left-color:var(--approach)}
+.bul .bh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.bul .fn{font-family:var(--mono);font-size:13.5px;font-weight:600;word-break:break-all}
+.bul .nums{font-family:var(--mono);font-size:12px;color:var(--ink-2);margin-top:6px}
+.bul .nums b{color:var(--tide)}
+.bul details{margin-top:8px}
+.bul summary{font-family:var(--disp);text-transform:uppercase;letter-spacing:.08em;font-size:11.5px;
+  color:var(--steel);cursor:pointer;font-weight:600}
+.bul pre{font-family:var(--mono);font-size:11px;white-space:pre-wrap;background:var(--paper);
+  border:1px solid var(--rule-2);padding:9px 11px;margin:7px 0 0;max-height:230px;overflow:auto;line-height:1.5}
+.empty{background:var(--card);border:1px dashed var(--steel);padding:18px 20px;color:var(--ink-2);font-size:13.5px}
+.empty b{font-family:var(--mono);font-size:13px;color:var(--ink)}
+
+/* ---------- checks ---------- */
+.checks{background:#fff;border:1px solid var(--rule);border-top:3px solid var(--approach);padding:14px 16px}
+.checks ul{margin:0;padding-left:18px}
+.checks li{font-size:13.5px;margin-bottom:6px}
+.checks li b{font-family:var(--mono);font-size:12.5px;font-weight:600}
+.checks .ok{color:var(--clear)}
+
+/* ---------- work plan ---------- */
+.plan{columns:2;column-gap:22px}
+.pgroup{break-inside:avoid;margin-bottom:16px;border-top:1.5px solid var(--ink);padding-top:8px}
+.pgroup h4{font-family:var(--disp);text-transform:uppercase;letter-spacing:.09em;font-size:14px;margin:0 0 6px}
+.pgroup .row{display:grid;grid-template-columns:150px 1fr;gap:10px;font-size:13px;padding:4px 0;
+  border-bottom:1px dotted var(--rule)}
+.pgroup .row:last-child{border-bottom:none}
+.pgroup .who{font-weight:600;font-size:12.5px}
+.pgroup .who em{display:block;font-family:var(--mono);font-size:10.5px;color:var(--steel);font-style:normal}
+.pgroup .task{color:var(--ink-2)}
+.vacant .who{color:var(--stop)}
+
+footer{margin-top:46px;border-top:1px solid var(--rule);padding-top:16px;
+  font-size:12px;color:var(--steel);line-height:1.7}
+footer b{color:var(--ink-2);font-weight:600}
+.banner{background:#FDF6E9;border:1px solid var(--approach);color:#6B4700;
+  padding:9px 13px;font-size:13px;margin-top:12px}
+.banner.hide{display:none}
+
+@media (max-width:820px){ .plan{columns:1} .mast-meta{text-align:left} }
+@media print{
+  body{background:#fff} .cal,.reset{display:none}
+  section{page-break-inside:avoid} .coastal{border-color:#000}
+}
+@media (prefers-reduced-motion:no-preference){
+  section{animation:rise .4s ease both} @keyframes rise{from{opacity:0;transform:translateY(6px)}}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <div class="mast-top">
+    <h1><span>Herzog · SCRRA MS289-22</span>Track Department<br>Morning Dashboard</h1>
+    <div class="mast-meta" id="mastMeta"></div>
+  </div>
+  <div class="strip" id="kpi"></div>
+  <div class="banner hide" id="liveBanner"></div>
+</header>
+
+<section id="intake">
+  <div class="sec-head"><h2>Today's Files</h2>
+    <div class="count">drop the two PDFs, then publish</div></div>
+
+  <div class="drops">
+    <div>
+      <div class="drop" id="gtbZone" tabindex="0" role="button"
+           aria-label="Drop the General Track Bulletin PDF">
+        <div class="dt">General Track Bulletin</div>
+        <div class="dh">Drop the PDF here, or click to choose</div>
+      </div>
+      <input type="file" id="gtbFile" accept="application/pdf" hidden>
+      <div class="drop-status" id="gtbStatus">No bulletin loaded. Form A and Form B come from this file.</div>
+    </div>
+    <div>
+      <div class="drop" id="riscZone" tabindex="0" role="button"
+           aria-label="Drop the RISC trouble ticket PDF">
+        <div class="dt">RISC Trouble Tickets</div>
+        <div class="dh">Drop the PDF here, or click to choose</div>
+      </div>
+      <input type="file" id="riscFile" accept="application/pdf" hidden>
+      <div class="drop-status" id="riscStatus">No RISC report loaded. Yesterday's tickets come from this file.</div>
+    </div>
+  </div>
+
+  <div class="entry">
+    <h4>What the bulletin and RISC don't carry</h4>
+    <div class="entry-grid">
+      <div><label for="inDelays">Track caused delays (from RISC)</label><input id="inDelays" inputmode="numeric"></div>
+      <div class="wide"><label for="inManager">Reporting today</label><input id="inManager" placeholder="Your name"></div>
+    </div>
+
+    <div class="ctrs">
+      <div class="ctrs-head">
+        <h4>Safety counters</h4>
+        <span class="ctrs-src">Counting from a start date, so they add a day on their own
+          &mdash; <span id="ctrSource">not set yet</span>.</span>
+      </div>
+      <div class="ctr-grid">
+        <div class="ctr">
+          <div class="cl">Injury free days</div>
+          <div class="cv" id="ctr-injury-val">&mdash;</div>
+          <div class="cs">since <input type="date" id="ctr-injury-date"></div>
+          <button type="button" class="ctr-reset" id="ctr-injury-reset">Reset to zero today</button>
+        </div>
+        <div class="ctr">
+          <div class="cl">Rule violation free days</div>
+          <div class="cv" id="ctr-rule-val">&mdash;</div>
+          <div class="cs">since <input type="date" id="ctr-rule-date"></div>
+          <button type="button" class="ctr-reset" id="ctr-rule-reset">Reset to zero today</button>
+        </div>
+      </div>
+      <div class="ctr-foot">
+        <button type="button" class="ctr-save" id="ctrSave">Save counters</button>
+        <div class="drop-status" id="ctrStatus">Set the start dates once. After that they look
+          after themselves &mdash; only touch them when a streak actually breaks.</div>
+      </div>
+    </div>
+
+    <label for="inPlan" style="margin-top:12px">Daily work plan &mdash; a line per person, group headings end with a colon</label>
+    <textarea id="inPlan" rows="7" placeholder="Orange:&#10;Juan Sanchez - Hi-rail all sidings&#10;Julian Romero - Switch inspection at CP Crown&#10;&#10;Valley:&#10;Fernando Mercado Jr. - Heat inspections"></textarea>
+    <div class="pub">
+      <button id="btnPublish" class="pub-btn">Publish for the department</button>
+      <div class="drop-status" id="pubStatus">Nothing published yet from this browser.</div>
+    </div>
+  </div>
+</section>
+
+<section id="overnight">
+  <div class="sec-head"><h2>Overnight</h2><div class="count" id="coCount"></div></div>
+  <div class="cards" id="callouts"></div>
+  <div id="staleCallouts"></div>
+</section>
+
+<section>
+  <div class="coastal">
+    <div class="sec-head"><h2>Coastal Exposure — Orange Sub</h2>
+      <div class="count" id="coastalCount"></div></div>
+    <div class="coastal-body">
+      <div class="expo">
+        <div class="expo-chip l0" id="expoChip">—</div>
+        <div class="expo-txt" id="expoTxt">Loading tide and swell forecast…</div>
+      </div>
+      <div class="readout" id="coastalReadout"></div>
+      <div id="coastalChart"></div>
+      <div id="coastalWeek"></div>
+      <div class="cal">
+        <h4>Threshold calibration</h4>
+        <div class="cal-row">
+          <div><label for="bf">Foreshore slope β</label><input id="bf" type="number" step="0.01" min="0.02" max="0.40"></div>
+          <div><label for="t1">Watch (ft)</label><input id="t1" type="number" step="0.25"></div>
+          <div><label for="t2">Advisory (ft)</label><input id="t2" type="number" step="0.25"></div>
+          <div><label for="t3">Inspect (ft)</label><input id="t3" type="number" step="0.25"></div>
+          <button class="reset" id="resetCal">Reset defaults</button>
+        </div>
+        <p id="calNote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="seismic">
+  <div class="sec-head"><h2>Seismic</h2><div class="count" id="qCount"></div></div>
+  <div class="quake-state" id="qState"></div>
+  <div id="qList"></div>
+  <details class="qrules"><summary>Response levels used here</summary><div id="qRules"></div></details>
+</section>
+
+<section id="restrictions">
+  <div class="sec-head"><h2>Speed Restrictions · Form A</h2><div class="count" id="faCount"></div></div>
+  <p class="sec-note" id="faNote">Everything in effect as of this report, grouped by subdivision.
+  <b>Drop</b> is how much speed the restriction costs; <b>days</b> is how long it has been up.</p>
+  <div id="formA"></div>
+</section>
+
+<section id="windows">
+  <div class="sec-head"><h2>Work Windows · Form B</h2><div class="count" id="fbCount"></div></div>
+  <p class="sec-note">Only windows dated for this report, grouped by subdivision and ordered by
+  start time. Night windows are those starting at or after 17:00 or running past midnight.</p>
+  <div id="formB"></div>
+</section>
+
+<section id="heat">
+  <div class="sec-head"><h2>Heat</h2><div class="count" id="heatCount"></div></div>
+  <div class="heat-state" id="heatState"></div>
+  <div id="heatConditions"></div>
+  <p class="sec-note" id="heatNote"></p>
+  <div class="tbl-scroll"><table id="heatTbl"></table></div>
+</section>
+
+<section id="assignments">
+  <div class="sec-head"><h2>Today's Assignments</h2><div class="count" id="planCount"></div></div>
+  <div class="plan" id="plan"></div>
+</section>
+
+<section id="risc">
+  <div class="sec-head"><h2>Trouble Tickets · RISC</h2><div class="count" id="riscCount"></div></div>
+  <p class="sec-note">Files dropped in the <b>RISC Tickets</b> folder. Delay minutes found here are
+  checked against the Track Caused Delays figure on the workbook.</p>
+  <div id="riscList"></div>
+</section>
+
+<section id="bulletins">
+  <div class="sec-head"><h2>Track Bulletins</h2><div class="count" id="bulCount"></div></div>
+  <p class="sec-note" id="bulNote">Files dropped in the <b>Track Bulletins</b> folder.</p>
+  <div id="gtbPanel"></div>
+  <div id="bulList"></div>
+</section>
+
+<section id="checks">
+  <div class="sec-head"><h2>Check Before You Send</h2></div>
+  <p class="sec-note">Automatic consistency checks against the source workbook. These are
+  flags, not corrections — nothing is changed on your behalf.</p>
+  <div class="checks"><ul id="checkList"></ul></div>
+</section>
+
+<footer id="foot"></footer>
+</div>
+
+<script>
+/* ============================================================
+   DATA — injected by build_track_dashboard.py
+   ============================================================ */
+/* ============================================================
+   TRACK MORNING DASHBOARD — hosted app layer
+   ------------------------------------------------------------
+   Everything happens in the browser. Whoever is on rotation drops
+   the two PDFs, the page parses them, and Publish makes that the
+   version the rest of the department sees.
+   ============================================================ */
+
+/* ---------- shared store -------------------------------------------------
+   Fill these two in to turn on the shared page. Until then the dashboard
+   works fine, it just is not shared — each person sees their own drop.
+   Supabase: create a table `track_reports` with columns
+       report_date  text primary key
+       payload      jsonb
+       published_by text
+       published_at timestamptz default now()
+   and an RLS policy allowing select and upsert for the anon role.
+------------------------------------------------------------------------- */
+const SUPABASE_URL  = "https://mphsompvkyznpyhuyvkv.supabase.co";
+const SUPABASE_ANON = "sb_publishable_F_9KpEcPvjzwThBI2Uqj8Q_jOVyj_yA";
+const STORE_TABLE   = "track_reports";
+const COUNTER_TABLE = "track_counters";
+
+/* ---------- static configuration (was injected by the Python) ---------- */
+const ROUTE = {
+  Ventura: [["LA Union Station",34.0561,-118.2365,482.5],["Glendale",34.1466,-118.2549,476.0],
+    ["Burbank Airport",34.1972,-118.3565,469.0],["Van Nuys",34.1866,-118.4487,464.0],
+    ["Northridge",34.2360,-118.5340,457.0],["Chatsworth",34.2528,-118.6018,445.4],
+    ["Simi Valley",34.2707,-118.7327,439.0],["Moorpark",34.2857,-118.8815,431.6],
+    ["Camarillo",34.2160,-119.0378,424.0],["Oxnard",34.1975,-119.1771,417.0]],
+  Montalvo: [["Montalvo",34.2647,-119.2260,404.0]],
+  Valley: [["Burbank Junction",34.1900,-118.3500,0.5],["Downtown Burbank",34.1680,-118.3200,3.0],
+    ["Sun Valley",34.2192,-118.3699,8.0],["Sylmar / San Fernando",34.3105,-118.4266,17.5],
+    ["Newhall",34.3798,-118.5326,27.0],["Santa Clarita",34.4159,-118.4884,33.0],
+    ["Via Princessa",34.4127,-118.4504,37.7],["Vincent Grade / Acton",34.4930,-118.1866,55.0],
+    ["Palmdale",34.5794,-118.1116,65.6],["Lancaster",34.6975,-118.1367,76.3]],
+  "San Gabriel": [["El Monte",34.0793,-118.0361,19.8],["Baldwin Park",34.0857,-117.9720,22.5],
+    ["Covina",34.0805,-117.8909,27.0],["Pomona North",34.0679,-117.7500,31.9],
+    ["Claremont",34.0968,-117.7196,34.5],["Montclair",34.0768,-117.6979,36.5],
+    ["Upland",34.0967,-117.6478,38.5],["Rancho Cucamonga",34.1063,-117.5670,43.0],
+    ["Fontana",34.0993,-117.4589,48.0],["Rialto",34.1064,-117.3789,52.8],
+    ["San Bernardino",34.1053,-117.3053,56.3]],
+  Orange: [["Fullerton",33.8705,-117.9243,166.5],["Anaheim ARTIC",33.8073,-117.8834,170.7],
+    ["Orange",33.7876,-117.8687,172.6],["Santa Ana",33.7515,-117.8595,177.2],
+    ["Tustin",33.7069,-117.8180,180.0],["Irvine",33.6532,-117.7350,185.5],
+    ["Laguna Niguel / Mission Viejo",33.5312,-117.6754,192.5],
+    ["San Juan Capistrano",33.5010,-117.6633,197.7],["San Clemente",33.4211,-117.6197,203.6],
+    ["San Clemente Pier",33.4179,-117.6205,204.6],["Int 206 / Calafia",33.4048,-117.6011,206.0],
+    ["CP Songs",33.3800,-117.5600,207.7]],
+  Olive: [["La Palma Ave, Anaheim",33.8400,-117.8700,1.2]],
+  PVL: [["Riverside Hunter Park",33.9702,-117.3560,70.5],
+    ["Moreno Valley / March Field",33.8892,-117.2612,73.5],
+    ["Perris Downtown",33.7830,-117.2270,81.6],["South Perris",33.7480,-117.2200,85.2]],
+  River: [["CP Dayton / LAUS throat",34.0600,-118.2300,143.5],
+    ["Redondo Junction",34.0290,-118.2230,140.9],["Commerce",33.9950,-118.1600,138.0]],
+  Pasadena: [["Pasadena",34.1478,-118.1445,110.6]]
+};
+const SUB_RANGE_CFG = {Valley:[0,80],Ventura:[418,490],Orange:[164,210],"San Gabriel":[15,60],
+  PVL:[65,90],Olive:[0,4],River:[0,150],Montalvo:[398,410],"River West Bank":[0,10]};
+const QUAKE_TRIGGER = 5.0;
+const QUAKE_RULES_CFG = [
+  {min_mag:7.0,radius_mi:200,level:3,action:"Stop trains. Inspect every affected subdivision before movement."},
+  {min_mag:6.0,radius_mi:100,level:3,action:"Stop trains. Inspect every affected subdivision before movement."},
+  {min_mag:5.0,radius_mi:50, level:2,action:"Inspect every affected subdivision."}
+];
+const CORRIDORS = {
+  "Lancaster":[34.6975,-118.1367,"Valley",76.3], "Palmdale":[34.5794,-118.1116,"Valley",65.6],
+  "Vincent Grade/Acton":[34.4930,-118.1866,"Valley",55.0], "Santa Clarita":[34.4159,-118.4884,"Valley",33.0],
+  "Sylmar":[34.3105,-118.4266,"Valley",17.5], "Chatsworth":[34.2528,-118.6018,"Ventura",445.4],
+  "Simi Valley":[34.2707,-118.7327,"Ventura",439.0], "Camarillo":[34.2160,-119.0378,"Ventura",424.0],
+  "Pasadena":[34.1478,-118.1445,"Pasadena",110.6], "Rancho Cucamonga":[34.1063,-117.5670,"San Gabriel",43.0],
+  "Rialto":[34.1064,-117.3789,"San Gabriel",52.8], "San Bernardino":[34.1053,-117.3053,"San Gabriel",56.3],
+  "Riverside":[33.9702,-117.3560,"PVL",70.5], "Perris":[33.7830,-117.2270,"PVL",81.6],
+  "Anaheim":[33.8073,-117.8834,"Orange",170.7], "Irvine":[33.6532,-117.7350,"Orange",185.5],
+  "San Clemente":[33.4211,-117.6197,"Orange",203.6], "LA Union Station":[34.0561,-118.2365,"River",143.5]
+};
+const HEAT_ALERT_F = 100, HEAT_WATCH_F = 95, HEAT_DAYS = 5;
+
+/* ---------- live state ---------- */
+const todayISO = (d=new Date()) =>
+  d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+
+function emptyData(){
+  return {report_date: todayISO(), source_file: null,
+    safety:{injury_free_days:null, rule_violation_free_days:null, track_caused_delays:null},
+    managers:[], stated_counts:{}, call_outs:[], form_a:[], form_b:[], work_plan:[],
+    bulletins:[], risc:[], bulletin_checks:[], gtb:null, heat_conditions:[],
+    legacy_notes:[], notes:{}, counters:null,
+    route:ROUTE, sub_range:SUB_RANGE_CFG, quake_rules:QUAKE_RULES_CFG,
+    quake_trigger_mag:QUAKE_TRIGGER};
+}
+let DATA = emptyData();
+let COASTAL = null, WEATHER = null, BUILT_AT = '';
+let PUBLISHED = null;              // metadata for whatever is currently on screen
+
+/* ============================================================
+   PDF text — try the text layer first, OCR only if there isn't one
+   ============================================================ */
+const CDN = {
+  pdfjs:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+  pdfw :'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+  tess :'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js'
+};
+function loadScript(src){
+  return new Promise((ok,err)=>{
+    if(document.querySelector('script[src="'+src+'"]')) return ok();
+    const s=document.createElement('script'); s.src=src; s.onload=ok;
+    s.onerror=()=>err(new Error('could not load '+src)); document.head.appendChild(s);
+  });
+}
+async function pdfDoc(file){
+  await loadScript(CDN.pdfjs);
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = CDN.pdfw;
+  const buf = await file.arrayBuffer();
+  return window.pdfjsLib.getDocument({data:buf}).promise;
+}
+async function textLayer(doc){
+  let out='';
+  for(let i=1;i<=doc.numPages;i++){
+    const c = await (await doc.getPage(i)).getTextContent();
+    // group items into lines by their y position so the parsers see real rows
+    const rows={};
+    c.items.forEach(it=>{ const y=Math.round(it.transform[5]);
+      (rows[y]=rows[y]||[]).push([it.transform[4], it.str]); });
+    Object.keys(rows).sort((a,b)=>b-a).forEach(y=>{
+      out += rows[y].sort((a,b)=>a[0]-b[0]).map(r=>r[1]).join(' ').replace(/\s+/g,' ').trim()+'\n';
+    });
+  }
+  return out;
+}
+async function pdfPages(doc){
+  const out=[];
+  for(let i=1;i<=doc.numPages;i++){
+    const page = await doc.getPage(i);
+    const vp = page.getViewport({scale:1});
+    const c = await page.getTextContent();
+    out.push({width:vp.width, height:vp.height,
+      items:c.items.filter(it=>it.str.trim()).map(it=>({
+        x:it.transform[4], top:vp.height-it.transform[5], str:it.str.trim()}))});
+  }
+  return out;
+}
+
+async function ocr(doc, onProgress){
+  await loadScript(CDN.tess);
+  const worker = await window.Tesseract.createWorker('eng');
+  let out='';
+  for(let i=1;i<=doc.numPages;i++){
+    onProgress && onProgress(i, doc.numPages);
+    const page = await doc.getPage(i);
+    const vp = page.getViewport({scale: 300/72});
+    const cv = document.createElement('canvas');
+    cv.width = vp.width; cv.height = vp.height;
+    await page.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise;
+    const r = await worker.recognize(cv, {}, {text:true});
+    out += r.data.text + '\n';
+  }
+  await worker.terminate();
+  return out;
+}
+async function readPdf(file, onProgress){
+  const doc = await pdfDoc(file);
+  onProgress && onProgress(0, doc.numPages, 'reading');
+  let text = await textLayer(doc);
+  if(text.replace(/\s/g,'').length > 400) return {text, ocr:false, pages:doc.numPages};
+  onProgress && onProgress(0, doc.numPages, 'ocr');
+  text = await ocr(doc, (i,n)=>onProgress && onProgress(i, n, 'ocr'));
+  return {text, ocr:true, pages:doc.numPages};
+}
+
+/* ============================================================
+   General Track Bulletin parser (same rules as the Python)
+   ============================================================ */
+const G_HDR   = /Restrictions for (.+?) Subdivision \(MP ([\d.]+) TO MP ([\d.]+)\)/i;
+const G_NONE  = /THERE ARE NO BULLETINS ASSIGNED FOR (.+?) Subdivision/i;
+const G_ITEM  = /^[^\dA-Za-z]*(?:([\d|lI]{1,2})\s+)?(\d{2,4})\s+(A|B|C|TCM)\b(.*)$/;
+const G_LIMA  = /^([\d.]{3,})\s+([\d.]{3,})\s+(\d{1,3})\s+[^\dA-Za-z]*\s*(\d{1,3})\s+(.+)$/;
+const G_LIMB  = /^([\d.]{3,})\s+([\d.]{3,})\s+([A-Z][A-Z0-9 &/#.-]+)$/;
+const G_FROM  = /^FROM\s+([A-Z]+\s+\d{1,2},\s*\d{4})\s+(\d{3,4})/i;
+const G_UNTIL = /^UNTIL\s+([A-Z]+\s+\d{1,2},\s*\d{4})\s+(\d{3,4})/i;
+const G_RWIC  = /^RWIC\s+(\S+)\s*\(([^)]*)\)/i;
+const G_TOTAL = /(\d+)\s+Form A\/B Bulletin Restriction/i;
+const G_NO    = /^NO\.\s*(\d+)\s+([A-Z][a-z]+ \d{1,2}, \d{4})/;
+const G_HEAT  = /LEVEL\s+(\d)\s+HEAT CONDITION/i;
+const G_HOURS = /HOURS OF\s+(\d{3,4})\s+AND\s*(\d{3,4})/i;
+
+function parseGtb(text){
+  const out={number:null, date:null, stated_ab:null, items:[], empty_subs:[]};
+  let cur=null, sub=null;
+  for(const raw of text.split('\n')){
+    const l = raw.trim(); if(!l) continue;
+    let m = G_NO.exec(l);    if(m){ out.number=m[1]; out.date=m[2]; }
+    m = G_TOTAL.exec(l);     if(m) out.stated_ab = parseInt(m[1]);
+    m = G_NONE.exec(l);      if(m){ out.empty_subs.push(m[1].trim()); continue; }
+    m = G_HDR.exec(l);       if(m){ sub=m[1].trim(); cur=null; continue; }
+    m = G_ITEM.exec(l);
+    if(m && m[4].indexOf('MP')>=0){
+      cur={sub, item:parseInt(String(m[1]||'0').replace(/[|lI]/g,'1')), bulletin:m[2], form:m[3],
+           mp_from:null, mp_to:null, track:null, frt:null, psgr:null,
+           from:null, until:null, rwic:null, rwic_name:null, notes:[]};
+      out.items.push(cur); continue;
+    }
+    if(!cur) continue;
+    if(cur.mp_from===null){
+      m = G_LIMA.exec(l);
+      if(m && cur.form==='A'){ cur.mp_from=+m[1]; cur.mp_to=+m[2]; cur.frt=+m[3];
+        cur.psgr=+m[4]; cur.track=m[5].trim(); continue; }
+      m = G_LIMB.exec(l);
+      if(m){ cur.mp_from=+m[1]; cur.mp_to=+m[2]; cur.track=m[3].trim(); continue; }
+    }
+    m = G_FROM.exec(l);  if(m){ cur.from = m[1]+' '+m[2]; continue; }
+    m = G_UNTIL.exec(l); if(m){ cur.until = m[1]+' '+m[2]; continue; }
+    m = G_RWIC.exec(l);  if(m){ cur.rwic = m[1].toUpperCase().replace(/^MLS(\d)/,'ML$1');
+                                cur.rwic_name = m[2]; continue; }
+    if(/^=+/.test(l) || /^Void\s+Item/i.test(l) || /^No\.\s+Number/i.test(l)
+       || /^Page \d+ of \d+/i.test(l) || /^general track bulletin/i.test(l)) continue;
+    cur.notes.push(l.slice(0,160));
+  }
+  return out;
+}
+function heatConditions(gtb){
+  const out=[];
+  (gtb&&gtb.items||[]).forEach(it=>{
+    const blob=(it.notes||[]).join(' ');
+    const m=G_HEAT.exec(blob); if(!m) return;
+    const h=G_HOURS.exec(blob);
+    out.push({level:+m[1], sub:it.sub, bulletin:it.bulletin, mp_from:it.mp_from,
+              mp_to:it.mp_to, hours:h?h[1]+'-'+h[2]:null, text:blob.slice(0,300)});
+  });
+  return out.sort((a,b)=>b.level-a.level);
+}
+
+/* ---------- turn bulletin items into the Form A / Form B tables ---------- */
+const SUB_ALIAS = {"PERRIS VALLEY":"PVL","MONTALVO-EL":"Montalvo","MONTALVO-WL":"Montalvo",
+  "SHORT WAY":"Short Way","SAN GABRIEL":"San Gabriel","RIVER":"River","VENTURA":"Ventura",
+  "VALLEY":"Valley","ORANGE":"Orange","OLIVE":"Olive","PASADENA":"Pasadena"};
+const niceSub = s => SUB_ALIAS[String(s).toUpperCase()] || s;
+
+function hhmm(s){ const m=/(\d{3,4})$/.exec(s||''); if(!m) return null;
+  const v=m[1].padStart(4,'0'); return v.slice(0,2)+':'+v.slice(2); }
+function whenDate(s){ const m=/^([A-Z]+)\s+(\d{1,2}),\s*(\d{4})/i.exec(s||''); if(!m) return null;
+  const mo=['january','february','march','april','may','june','july','august','september',
+            'october','november','december'].indexOf(m[1].toLowerCase());
+  return mo<0?null:m[3]+'-'+String(mo+1).padStart(2,'0')+'-'+String(+m[2]).padStart(2,'0'); }
+
+function buildFromGtb(gtb, notes){
+  const A=[], B=[];
+  (gtb.items||[]).forEach(it=>{
+    const n = (notes||{})[it.bulletin] || {};
+    if(it.form==='A'){
+      const posted = n.posted || '';
+      const pv = parseFloat(String(posted).split('/')[0]);
+      A.push({bulletin:it.bulletin, sub:niceSub(it.sub), mp_from:it.mp_from, mp_to:it.mp_to,
+        track:it.track||'', posted:posted,
+        slow: it.psgr==null ? '' : it.psgr+'/'+it.frt,
+        reduction_mph: (pv && it.psgr!=null) ? Math.round(pv-it.psgr) : null,
+        age_days: n.first_seen ? Math.round((Date.parse(DATA.report_date)-Date.parse(n.first_seen))/864e5) : 0,
+        start: n.first_seen || null, work_type: n.work_type || '',
+        description: n.note || (it.notes||[]).join(' ').slice(0,90) || '(no reason recorded)',
+        flagged:false, active:true, on_gtb:true});
+    } else if(it.form==='B'){
+      const st=hhmm(it.from), en=hhmm(it.until);
+      const sh=st?+st.slice(0,2):0, eh=en?+en.slice(0,2):0;
+      B.push({bulletin:it.bulletin, bulletin_new:true, date:whenDate(it.from)||DATA.report_date,
+        sub:niceSub(it.sub), mp_from:it.mp_from, mp_to:it.mp_to, tracks:it.track||'',
+        rwic:(it.rwic||'')+(it.rwic_name?' ('+it.rwic_name+')':''), company:n.company||'\u2014',
+        start:st, end:en, shift:(sh>=17||(en&&eh<sh))?'night':'day',
+        project: n.project || (it.notes||[]).join(' ').slice(0,70) || '(not stated)',
+        active:true, on_gtb:true});
+    }
+  });
+  return {A, B};
+}
+
+/* ============================================================
+   RISC parser
+   ============================================================ */
+/* ---- Daily RISC Incident Report -------------------------------------------
+   Real text layer and a fixed column grid, so records are read by x position.
+   Bands are fractions of page width, measured off the actual report.
+--------------------------------------------------------------------------- */
+const RISC_COLS = [["type",0,.101],["sub_mp",.101,.259],["body",.259,.511],
+  ["opened",.511,.606],["reason",.606,.669],["occurred",.669,.730],["closed",.730,.789],
+  ["hazmat",.789,.823],["trains",.823,.853],["mins",.853,.877],["status",.877,1.001]];
+const R_DT     = /(\d{2}\/\d{2}\/\d{2})\s+(\d{2}:\d{2})/;
+const R_TICKET = /\b(\d{9,12})\b/;
+const R_REPORT = /Reported On\s+(\d{1,2})\/(\d{1,2})\/(\d{2})/i;
+const R_INC_MP = /\b(?:MP|M\.P\.|MILEPOST)\s*(\d+(?:\.\d+)?)/i;
+
+function riscCol(x, w){
+  const f=x/w;
+  for(const [n,a,b] of RISC_COLS) if(f>=a && f<b) return n;
+  return 'status';
+}
+function parseRiscPdf(pages){
+  const tickets=[]; let reported=null;
+  pages.forEach((pg, pi)=>{
+    const all = pg.items.map(i=>i.str).join(' ');
+    if(!reported){ const m=R_REPORT.exec(all);
+      if(m) reported='20'+m[3]+'-'+String(+m[1]).padStart(2,'0')+'-'+String(+m[2]).padStart(2,'0'); }
+    if(pi===0) return;                                   // page 1 is the summary table
+    const minTop = pg.height*0.155;
+    const starts=[...new Set(pg.items.filter(i=>riscCol(i.x,pg.width)==='type' && i.top>minTop)
+      .map(i=>Math.round(i.top*10)/10))].sort((a,b)=>a-b);
+    starts.forEach((top,i)=>{
+      const end = (i+1<starts.length) ? starts[i+1] : 1e9;
+      const cells={};
+      pg.items.forEach(it=>{ if(it.top>=top-1 && it.top<end-1)
+        (cells[riscCol(it.x,pg.width)]=cells[riscCol(it.x,pg.width)]||[]).push(it); });
+      if(!cells.type) return;
+      const joined = k => (cells[k]||[]).slice()
+        .sort((a,b)=>(Math.round(a.top*10)-Math.round(b.top*10))||(a.x-b.x))
+        .map(w=>w.str).join(' ').replace(/\s+/g,' ').trim();
+      const body=joined('body');
+      const cut=body.indexOf('CLOSEOUT:');
+      const inc = (cut>=0?body.slice(0,cut):body).replace(/^INCIDENT:\s*/,'').trim();
+      const clo = cut>=0?body.slice(cut+9).trim():'';
+      const sm=joined('sub_mp'); const mm=/^(.*?)\s+(\d+(?:\.\d+)?)\s*(.*)$/.exec(sm);
+      const occ=R_DT.exec(joined('occurred')), cls=R_DT.exec(joined('closed'));
+      const stx=joined('status'), tno=R_TICKET.exec(stx), mn=/\d+/.exec(joined('mins'));
+      const op=joined('opened').split(' ');
+      const im=R_INC_MP.exec(inc);
+      const mp = mm?parseFloat(mm[2]):null;
+      tickets.push({type:joined('type'), sub:(mm?mm[1].trim():sm), mp,
+        asset:(mm?mm[3].trim():''), incident:inc, closeout:clo,
+        opened_by:op[0]||'', maintainer:op.slice(1).join(' ').trim(),
+        reason:joined('reason'),
+        occurred: occ?occ[1]+' '+occ[2]:null, closed: cls?cls[1]+' '+cls[2]:null,
+        hazmat:joined('hazmat'), trains:joined('trains').split(' ').filter(Boolean),
+        mins: mn?parseInt(mn[0]):0,
+        status: /OPEN/i.test(stx)?'OPEN':'CLOSED', ticket: tno?tno[1]:null,
+        incident_mp: im?parseFloat(im[1]):mp});
+    });
+  });
+  return {reported_for:reported, tickets};
+}
+
+const SUB_TITLE = s => String(s||'').toLowerCase()
+  .replace(/\b\w/g, c=>c.toUpperCase()).replace(/\bPvl\b/,'PVL');
+
+function calloutsFromRisc(risc, reportDate){
+  return (risc.tickets||[]).filter(t=>t.type==='TRACK').map(t=>({
+    date: risc.reported_for || reportDate,
+    age_days: 1, overnight: true,
+    sub: SUB_TITLE(t.sub),
+    responder: t.maintainer || t.opened_by || '\u2014',
+    cause: t.reason || 'Track',
+    description: t.incident + (t.closeout ? ' \u2014 ' + t.closeout : ''),
+    mp: t.incident_mp, ticket: t.ticket, status: t.status,
+    occurred: t.occurred, closed: t.closed, mins: t.mins
+  }));
+}
+
+/* ============================================================
+   Live feeds
+   ============================================================ */
+async function fetchWeather(){
+  const out={}, names=Object.keys(CORRIDORS);
+  await Promise.all(names.map(async n=>{
+    const [la,lo,sub,mp]=CORRIDORS[n];
+    const j = await fetch('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo
+      +'&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit'
+      +'&timezone=America%2FLos_Angeles&forecast_days='+HEAT_DAYS).then(r=>r.json());
+    out[n]={days:j.daily.time, sub, mp, tmax:j.daily.temperature_2m_max,
+            tmin:j.daily.temperature_2m_min, phrase:[]};
+  }));
+  out._meta={source:'Open-Meteo', alert_f:HEAT_ALERT_F, watch_f:HEAT_WATCH_F};
+  return out;
+}
+
+/* ============================================================
+   Intake UI
+   ============================================================ */
+function setStatus(id, cls, msg){
+  const el=document.getElementById(id);
+  el.className='drop-status '+cls; el.innerHTML=msg;
+}
+async function handleGtb(file){
+  setStatus('gtbStatus','busy','Opening '+esc(file.name)+'\u2026');
+  try{
+    const {text, ocr:used, pages} = await readPdf(file, (i,n,mode)=>
+      setStatus('gtbStatus','busy', mode==='ocr'
+        ? 'Reading text from the scan \u2014 page '+(i||1)+' of '+n+'. This takes about a minute.'
+        : 'Reading '+n+' pages\u2026'));
+    const g = parseGtb(text);
+    if(!g.items.length) throw new Error('no bulletin items found in this file');
+    g.file = file.name;
+    const c = {}; g.items.forEach(i=>c[i.form]=(c[i.form]||0)+1);
+    g.counts = c;
+    DATA.gtb = g;
+    DATA.heat_conditions = heatConditions(g);
+    DATA.report_date = whenDate(g.date+' 0000') || DATA.report_date;
+    const built = buildFromGtb(g, DATA.notes);
+    DATA.form_a = built.A; DATA.form_b = built.B;
+    const ab=(c.A||0)+(c.B||0);
+    setStatus('gtbStatus','ok','<b>GTB '+esc(g.number)+'</b> \u00b7 '+esc(g.date)+' \u2014 '
+      +(c.A||0)+' Form A, '+(c.B||0)+' Form B, '+(c.C||0)+' Form C, '+(c.TCM||0)+' TCM'
+      +(used?' <span class="dim">(read by OCR from '+pages+' pages)</span>':'')
+      +(g.stated_ab!=null && ab!==g.stated_ab
+        ? '<br><span class="warn-txt">The bulletin header says '+g.stated_ab
+          +' Form A/B items and '+ab+' were read \u2014 check the tables against the PDF.</span>':''));
+    renderAll();
+  }catch(e){ setStatus('gtbStatus','bad','Could not read that file: '+esc(e.message)); }
+}
+async function handleRisc(file){
+  setStatus('riscStatus','busy','Opening '+esc(file.name)+'\u2026');
+  try{
+    const doc = await pdfDoc(file);
+    setStatus('riscStatus','busy','Reading '+doc.numPages+' pages\u2026');
+    const r = parseRiscPdf(await pdfPages(doc));
+    if(!r.tickets.length) throw new Error('no ticket rows found \u2014 is this the Daily RISC Incident Report?');
+    r.file = file.name;
+    DATA.risc = r;
+    DATA.call_outs = calloutsFromRisc(r, DATA.report_date);
+    const trk = r.tickets.filter(t=>t.type==='TRACK');
+    const mins = trk.reduce((n,t)=>n+t.mins,0);
+    DATA.safety.track_caused_delays = String(mins);
+    document.getElementById('inDelays').value = mins;
+    const open = r.tickets.filter(t=>t.status==='OPEN').length;
+    setStatus('riscStatus','ok','<b>'+esc(r.file)+'</b> \u2014 tickets reported on <b>'
+      + esc(r.reported_for||'\u2014')+'</b>: '+r.tickets.length+' total, <b>'+trk.length
+      +' Track</b>, '+open+' still open. Track caused delays '+mins+' min.');
+    renderAll();
+  }catch(e){ setStatus('riscStatus','bad','Could not read that file: '+esc(e.message)); }
+}
+
+function wireDrop(zoneId, inputId, handler){
+  const z=document.getElementById(zoneId), i=document.getElementById(inputId);
+  z.addEventListener('click',()=>i.click());
+  z.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); i.click(); }});
+  i.addEventListener('change',()=>{ if(i.files[0]) handler(i.files[0]); });
+  ['dragenter','dragover'].forEach(ev=>z.addEventListener(ev,e=>{
+    e.preventDefault(); z.classList.add('over'); }));
+  ['dragleave','drop'].forEach(ev=>z.addEventListener(ev,e=>{
+    e.preventDefault(); z.classList.remove('over'); }));
+  z.addEventListener('drop',e=>{ const f=e.dataTransfer.files[0]; if(f) handler(f); });
+}
+
+/* ---------- the fields the spreadsheet used to carry ---------- */
+function readEntry(){
+  const v=id=>document.getElementById(id).value.trim();
+  DATA.safety.track_caused_delays = v('inDelays') || null;   // RISC fills this in
+  DATA.managers = v('inManager') ? [{role:'On duty', name:v('inManager'), dept:'TRK'}] : [];
+  const plan=[]; let group=null;
+  v('inPlan').split('\n').forEach(line=>{
+    const t=line.trim(); if(!t) return;
+    if(t.endsWith(':')){ group={group:t.slice(0,-1), items:[]}; plan.push(group); return; }
+    if(!group){ group={group:'Assignments', items:[]}; plan.push(group); }
+    const p=t.split(/\s+[-\u2013]\s+/);
+    group.items.push({who:p[0], days:null, task:p.slice(1).join(' - ')||'(not stated)'});
+  });
+  DATA.work_plan=plan;
+  renderAll();
+}
+
+/* ============================================================
+   Safety counters
+   ------------------------------------------------------------
+   Stored as the date each streak started, not as a number, so they count
+   themselves up every day with nobody touching them. Set once, then only
+   when something resets a streak.
+   Order of precedence: the Supabase row, then counters.json in the repo.
+   ============================================================ */
+const COUNTER_KEYS = [
+  {id:'injury', field:'injury_free_since',          label:'Injury free days'},
+  {id:'rule',   field:'rule_violation_free_since',  label:'Rule violation free days'}
+];
+function daysSince(iso, asOf){
+  if(!iso) return null;
+  const a = Date.parse(iso+'T12:00:00'), b = Date.parse((asOf||todayISO())+'T12:00:00');
+  if(isNaN(a)||isNaN(b)) return null;
+  return Math.max(0, Math.round((b-a)/864e5));
+}
+async function loadCounters(){
+  if(storeOn()){
+    try{
+      const r = await fetch(SUPABASE_URL+'/rest/v1/'+COUNTER_TABLE+'?select=*&limit=1',
+        {headers:{apikey:SUPABASE_ANON, Authorization:'Bearer '+SUPABASE_ANON}});
+      const rows = await r.json();
+      if(Array.isArray(rows) && rows[0]) return Object.assign({source:'shared'}, rows[0]);
+    }catch(e){ /* fall through to the file */ }
+  }
+  try{
+    const j = await fetch('counters.json?t='+Date.now()).then(r=>r.json());
+    return Object.assign({source:'counters.json'}, j);
+  }catch(e){ return null; }
+}
+async function saveCounters(){
+  if(!storeOn()){
+    setStatus('ctrStatus','ok','No shared store yet \u2014 edit counters.json in the repo to make '
+      +'this stick for everyone.');
+    return;
+  }
+  const who = document.getElementById('inManager').value.trim() || 'unnamed';
+  setStatus('ctrStatus','busy','Saving\u2026');
+  try{
+    const body = {id:1, updated_by:who, updated_at:new Date().toISOString()};
+    COUNTER_KEYS.forEach(k=>body[k.field]=DATA.counters[k.field]||null);
+    const r = await fetch(SUPABASE_URL+'/rest/v1/'+COUNTER_TABLE, {
+      method:'POST',
+      headers:{apikey:SUPABASE_ANON, Authorization:'Bearer '+SUPABASE_ANON,
+               'Content-Type':'application/json', Prefer:'resolution=merge-duplicates'},
+      body: JSON.stringify(body)});
+    if(!r.ok) throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,110));
+    DATA.counters.source='shared';
+    setStatus('ctrStatus','ok','Saved. Everyone sees these counters from now on.');
+    renderCounters();
+  }catch(e){ setStatus('ctrStatus','bad','Could not save: '+esc(e.message)); }
+}
+function renderCounters(){
+  const C = DATA.counters || {};
+  COUNTER_KEYS.forEach(k=>{
+    const n = daysSince(C[k.field], DATA.report_date);
+    document.getElementById('ctr-'+k.id+'-val').textContent = (n==null ? '\u2014' : n);
+    const inp = document.getElementById('ctr-'+k.id+'-date');
+    if(document.activeElement !== inp) inp.value = C[k.field] || '';
+  });
+  DATA.safety.injury_free_days =
+    daysSince(C.injury_free_since, DATA.report_date);
+  DATA.safety.rule_violation_free_days =
+    daysSince(C.rule_violation_free_since, DATA.report_date);
+  const src = document.getElementById('ctrSource');
+  if(src) src.textContent = C.source
+    ? (C.source==='shared'
+        ? 'from the shared store' + (C.updated_by?', last set by '+C.updated_by:'')
+        : 'from counters.json in the repo')
+    : 'not set yet';
+}
+function bindCounters(){
+  COUNTER_KEYS.forEach(k=>{
+    document.getElementById('ctr-'+k.id+'-date').addEventListener('change', e=>{
+      DATA.counters = DATA.counters || {};
+      DATA.counters[k.field] = e.target.value || null;
+      renderCounters(); renderMast();
+    });
+    document.getElementById('ctr-'+k.id+'-reset').addEventListener('click', ()=>{
+      const n = daysSince((DATA.counters||{})[k.field], DATA.report_date);
+      if(n!=null && n>0 &&
+         !confirm('Reset '+k.label.toLowerCase()+' to zero?\n\nThe streak stands at '+n
+                  +' days. This starts it again from '+DATA.report_date+'.')) return;
+      DATA.counters = DATA.counters || {};
+      DATA.counters[k.field] = DATA.report_date;
+      renderCounters(); renderMast(); saveCounters();
+    });
+  });
+  document.getElementById('ctrSave').addEventListener('click', saveCounters);
+}
+
+/* ============================================================
+   Shared store
+   ============================================================ */
+const storeOn = () => !!(SUPABASE_URL && SUPABASE_ANON);
+async function loadPublished(){
+  if(!storeOn()) return null;
+  const r = await fetch(SUPABASE_URL+'/rest/v1/'+STORE_TABLE
+      +'?select=*&order=report_date.desc&limit=1',
+    {headers:{apikey:SUPABASE_ANON, Authorization:'Bearer '+SUPABASE_ANON}});
+  const rows = await r.json();
+  return (rows && rows[0]) || null;
+}
+async function publish(){
+  const who = (document.getElementById('inManager').value.trim() || 'unnamed');
+  const btn = document.getElementById('btnPublish');
+  if(!storeOn()){
+    // no store configured yet — hand back a file instead so nothing is lost
+    const blob=new Blob([JSON.stringify({data:DATA, published_by:who}, null, 1)],
+      {type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='track-report-'+DATA.report_date+'.json'; a.click();
+    setStatus('pubStatus','ok','Saved to a file. Add your Supabase details at the top of this '
+      +'page to publish to the shared view instead.');
+    return;
+  }
+  btn.disabled=true; setStatus('pubStatus','busy','Publishing\u2026');
+  try{
+    const r = await fetch(SUPABASE_URL+'/rest/v1/'+STORE_TABLE, {
+      method:'POST',
+      headers:{apikey:SUPABASE_ANON, Authorization:'Bearer '+SUPABASE_ANON,
+               'Content-Type':'application/json', Prefer:'resolution=merge-duplicates'},
+      body: JSON.stringify({report_date:DATA.report_date, payload:DATA, published_by:who})});
+    if(!r.ok) throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120));
+    PUBLISHED={published_by:who, published_at:new Date().toISOString()};
+    setStatus('pubStatus','ok','Published. Everyone opening this page now sees this report.');
+    renderMast();
+  }catch(e){ setStatus('pubStatus','bad','Publish failed: '+esc(e.message)); }
+  btn.disabled=false;
+}
+
+/* ============================================================
+   Boot
+   ============================================================ */
+function renderAll(){
+  DATA.bulletin_checks = [];
+  BUILT_AT = new Date().toLocaleString('en-US',
+    {month:'short', day:'2-digit', year:'numeric', hour:'numeric', minute:'2-digit'});
+  renderCounters();
+  renderMast(); renderCallouts(); renderFormA(); renderFormB(); renderHeat();
+  renderPlan(); renderRisc(); renderBulletins(); renderChecks(); renderFooter();
+  if(NORM) renderCoastal();
+  renderSeismic(COASTAL && COASTAL.quakes);
+  document.getElementById('intake').classList.toggle('has-gtb', !!DATA.gtb);
+}
+
+async function boot(){
+  bindCal();
+  wireDrop('gtbZone','gtbFile',handleGtb);
+  wireDrop('riscZone','riscFile',handleRisc);
+  document.getElementById('btnPublish').addEventListener('click', publish);
+  document.getElementById('formA').addEventListener('blur', e=>{
+    const td=e.target.closest && e.target.closest('td.reason'); if(!td) return;
+    const b=td.dataset.b, txt=td.textContent.trim();
+    const prev=DATA.notes[b]||{};
+    DATA.notes[b]=Object.assign({}, prev, {note:txt, first_seen: prev.first_seen||DATA.report_date});
+    const row=DATA.form_a.find(f=>f.bulletin===b); if(row) row.description=txt||'(no reason recorded)';
+    renderChecks();
+  }, true);
+  ['inDelays','inManager','inPlan'].forEach(id=>
+    document.getElementById(id).addEventListener('change', readEntry));
+  bindCounters();
+
+  DATA.counters = await loadCounters();
+  renderCounters();
+  renderAll();
+
+  // whatever the department last published
+  try{
+    const row = await loadPublished();
+    if(row && row.payload){
+      DATA = Object.assign(emptyData(), row.payload);
+      PUBLISHED = {published_by:row.published_by, published_at:row.published_at};
+      document.getElementById('inDelays').value = DATA.safety.track_caused_delays || '';
+      document.getElementById('inManager').value = (DATA.managers[0]||{}).name || '';
+      setStatus('pubStatus','ok','Showing the report published by '
+        + esc((row.published_by||'someone')) + '. Drop new files to replace it.');
+      DATA.counters = await loadCounters();
+      renderCounters();
+      renderAll();
+    }
+  }catch(e){ /* no store yet, or offline - the page still works */ }
+
+  try{ WEATHER = await fetchWeather(); }catch(e){ WEATHER = null; }
+  renderHeat(); renderMast();
+  await refresh();                      // tide, swell, sun, earthquakes
+}
+
+
+/* ============================================================
+   COASTAL EXPOSURE MODEL
+   ------------------------------------------------------------
+   Watch segment: Orange Sub, Intermediate 206 (Calafia, MP 206.00)
+   to CP Songs. Tide + swell only. No signal-system correlation.
+
+   Total water level  TWL = predicted tide (ft MLLW) + wave runup R2%
+   Runup uses Stockdon et al. (2006) for the 2% exceedance level:
+       L0    = g·T² / 2π
+       setup = 0.35·β·√(H·L0)
+       swash = √( H·L0·(0.563·β² + 0.004) ) / 2
+       R2%   = 1.1 · (setup + swash)
+   H is the deepwater swell height reduced by a directional exposure
+   factor for island shadowing (Catalina / San Clemente Island).
+   ============================================================ */
+const SEG = { sub:'Orange', mpFrom:206.0, mpTo:207.7,
+              label:'Int 206 (Calafia, MP 206.00) → CP Songs' };
+// MP of CP Songs is entered here, not read from a source of record — adjust if your
+// track chart says otherwise.
+
+const DEFAULTS = { bf:0.06, t1:8.5, t2:10.5, t3:12.0 };
+let CAL = Object.assign({}, DEFAULTS);
+
+const LEVELS = [
+  {n:'Clear',    cls:'l0', act:'No coastal action. Normal inspection cycle.'},
+  {n:'Watch',    cls:'l1', act:'Monitor only. No field action — re-check the afternoon run.'},
+  {n:'Advisory', cls:'l2', act:'Stage equipment. Walk the segment on the daylight high tide.'},
+  {n:'Inspect',  cls:'l3', act:'Run the high-surf inspection: ' + SEG.label + ', at each high tide.'}
+];
+
+function dirFactor(deg){
+  if(deg==null) return 0.8;
+  const d=((deg%360)+360)%360;
+  if(d>=160 && d<210) return 1.00;   // S / SSW — tropical & southern-hemi, direct into the pocket
+  if(d>=210 && d<245) return 0.85;   // SW
+  if(d>=245 && d<270) return 0.55;   // WSW / W — island shadow
+  if(d>=270 && d<300) return 0.75;   // WNW / NW — winter swell, refracts in
+  return 0.30;
+}
+function runupFt(Hft, T, bf){
+  if(!(Hft>0) || !(T>0)) return 0;
+  const H = Hft/3.28084, L0 = 9.81*T*T/(2*Math.PI), S = Math.sqrt(H*L0);
+  const setup = 0.35*bf*S;
+  const swash = Math.sqrt(S*S*(0.563*bf*bf+0.004))/2;
+  return 1.1*(setup+swash)*3.28084;
+}
+function level(twl){
+  if(twl>=CAL.t3) return 3; if(twl>=CAL.t2) return 2; if(twl>=CAL.t1) return 1; return 0;
+}
+// Cosine interpolation between successive tidal extremes
+function tideAt(preds, ms){
+  for(let i=0;i<preds.length-1;i++){
+    const a=preds[i], b=preds[i+1];
+    if(ms>=a.ms && ms<=b.ms){
+      const f=(ms-a.ms)/(b.ms-a.ms);
+      return (a.v+b.v)/2 + (a.v-b.v)/2*Math.cos(Math.PI*f);
+    }
+  }
+  return null;
+}
+
+/* ---------- data plumbing ---------- */
+const pad = n => String(n).padStart(2,'0');
+function parseLocal(s){ // "2026-08-04 13:31" or "2026-08-04T13:31"
+  const m = s.replace('T',' ').match(/(\d{4})-(\d{2})-(\d{2})[ ](\d{2}):(\d{2})/);
+  return m ? new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5]) : new Date(s);
+}
+function fmtTime(dt){
+  let h=dt.getHours(), ap=h>=12?'pm':'am'; h=h%12||12;
+  return h+':'+pad(dt.getMinutes())+' '+ap;
+}
+function normalize(coastal){
+  const preds = coastal.tide.predictions.map(p=>{
+    const d=parseLocal(p.t); return {ms:d.getTime(), dt:d, v:parseFloat(p.v), type:p.type};
+  }).sort((a,b)=>a.ms-b.ms);
+  const h = coastal.marine.hourly;
+  const hours = h.time.map((t,i)=>{
+    const d=parseLocal(t);
+    return {ms:d.getTime(), dt:d,
+      H: h.swell_wave_height[i], T: h.swell_wave_period[i], D: h.swell_wave_direction[i]};
+  });
+  const sun = {};
+  coastal.sun.daily.time.forEach((d,i)=>{
+    sun[d]={rise:parseLocal(coastal.sun.daily.sunrise[i]), set:parseLocal(coastal.sun.daily.sunset[i])};
+  });
+  return {preds, hours, sun};
+}
+function series(N){
+  return N.hours.map(h=>{
+    const tide = tideAt(N.preds, h.ms);
+    if(tide==null) return null;
+    const E = dirFactor(h.D), Heff = (h.H||0)*E;
+    const R = runupFt(Heff, h.T, CAL.bf);
+    return Object.assign({}, h, {tide, E, Heff, R, twl:tide+R});
+  }).filter(Boolean);
+}
+const dayKey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const compass = d => ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW']
+  [Math.round(((d%360)+360)%360/22.5)%16];
+
+/* ============================================================
+   RENDER — coastal
+   ============================================================ */
+let NORM=null, LIVE=false;
+
+function renderCoastal(){
+  if(!NORM) return;
+  const S = series(NORM);
+  if(!S.length) return;
+  const real = dayKey(new Date());
+  const today = S.some(p=>dayKey(p.dt)===real) ? real : dayKey(new Date(DATA.report_date+'T12:00:00'));
+  const todayS = S.filter(p=>dayKey(p.dt)===today);
+  const use = todayS.length?todayS:S.slice(0,24);
+  const peak = use.reduce((a,b)=>b.twl>a.twl?b:a);
+  const lv = level(peak.twl), L = LEVELS[lv];
+
+  const chip=document.getElementById('expoChip');
+  chip.className='expo-chip '+L.cls; chip.textContent=L.n;
+
+  const hi = NORM.preds.filter(p=>p.type==='H' && dayKey(p.dt)===today);
+  const hiTxt = hi.map(p=>fmtTime(p.dt)+' · '+p.v.toFixed(2)+' ft').join('  ·  ');
+  document.getElementById('expoTxt').innerHTML =
+    '<b>'+esc(L.act)+'</b><br>Peak total water level <b>'+peak.twl.toFixed(1)+' ft</b> at '
+    + fmtTime(peak.dt) + ' — predicted tide ' + peak.tide.toFixed(1)
+    + ' ft plus ' + peak.R.toFixed(1) + ' ft of wave runup. High tides today: ' + hiTxt + '.';
+
+  const now = use.reduce((a,b)=> Math.abs(b.ms-Date.now())<Math.abs(a.ms-Date.now())?b:a);
+  document.getElementById('coastalReadout').innerHTML = [
+    ['Peak TWL', peak.twl.toFixed(1)+'<small> ft</small>'],
+    ['At', fmtTime(peak.dt)],
+    ['Tide then', peak.tide.toFixed(2)+'<small> ft MLLW</small>'],
+    ['Runup', peak.R.toFixed(1)+'<small> ft</small>'],
+    ['Swell', (now.H||0).toFixed(1)+'<small> ft</small>'],
+    ['Period', (now.T||0).toFixed(0)+'<small> s</small>'],
+    ['From', compass(now.D)+'<small> '+Math.round(now.D)+'°</small>'],
+    ['Exposure', Math.round(now.E*100)+'<small> %</small>']
+  ].map(([k,v])=>'<div><div class="k">'+k+'</div><div class="v">'+v+'</div></div>').join('');
+
+  document.getElementById('coastalCount').innerHTML =
+    esc(SEG.label)+'<br>Watch segment MP '+SEG.mpFrom.toFixed(1)+'–'+SEG.mpTo.toFixed(1);
+
+  document.getElementById('coastalChart').innerHTML = chartToday(use, NORM, today);
+  document.getElementById('coastalWeek').innerHTML  = chartWeek(S);
+  document.getElementById('calNote').innerHTML =
+    'Foreshore slope <b>β = '+CAL.bf.toFixed(2)+'</b> — a natural-beach value for this stretch of '+
+    'coast. Raise it toward 0.10–0.15 if you want the model to reflect waves running up the riprap '+
+    'revetment rather than the beach fronting it; that roughly doubles the runup term. '+
+    '<b>The three thresholds are provisional.</b> Calibrate them against a day you already know: at '+
+    'β = 0.06 a 6 ft south swell at 16 s on a 6.8 ft spring tide lands at <b>12.6 ft</b>, which is '+
+    'why Inspect sits at 12.0. Move the lines once you have walked the segment on a day this model '+
+    'called. Until then, treat the level as a prompt to look, not a decision.';
+}
+
+function chartToday(P, N, today){
+  const W=900,H=230,L=46,R=16,T=16,B=30, iw=W-L-R, ih=H-T-B;
+  const t0=P[0].ms, t1=P[P.length-1].ms+3600000;
+  const ymax=Math.max(CAL.t3+1, Math.max(...P.map(p=>p.twl))+1.5), ymin=0;
+  const x=ms=>L+(ms-t0)/(t1-t0)*iw, y=v=>T+ih-(v-ymin)/(ymax-ymin)*ih;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;margin-top:8px" role="img" aria-label="Total water level through the day">';
+
+  // threshold bands
+  const bands=[[CAL.t1,CAL.t2,'#FDF6E9'],[CAL.t2,CAL.t3,'#FBF0EC'],[CAL.t3,ymax,'#F9E7E5']];
+  bands.forEach(([a,b,c])=>{ if(b>a) s+='<rect x="'+L+'" y="'+y(b)+'" width="'+iw+'" height="'+(y(a)-y(b))+'" fill="'+c+'"/>'; });
+
+  // daylight
+  const sun=N.sun[today];
+  if(sun){ s+='<rect x="'+x(Math.max(sun.rise.getTime(),t0))+'" y="'+T+'" width="'+
+    Math.max(0,(x(Math.min(sun.set.getTime(),t1))-x(Math.max(sun.rise.getTime(),t0))))+
+    '" height="'+ih+'" fill="#FFFFFF" opacity=".55"/>'; }
+
+  // grid + y labels
+  for(let v=0;v<=ymax;v+=2){
+    s+='<line x1="'+L+'" y1="'+y(v)+'" x2="'+(W-R)+'" y2="'+y(v)+'" stroke="#D3D5CE" stroke-width="1"/>'+
+       '<text x="'+(L-7)+'" y="'+(y(v)+4)+'" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="10" fill="#6A737C">'+v+'</text>';
+  }
+  // hour ticks
+  P.forEach(p=>{ if(p.dt.getHours()%3===0){
+    s+='<line x1="'+x(p.ms)+'" y1="'+(T+ih)+'" x2="'+x(p.ms)+'" y2="'+(T+ih+4)+'" stroke="#6A737C"/>'+
+       '<text x="'+x(p.ms)+'" y="'+(T+ih+17)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#6A737C">'+pad(p.dt.getHours())+'</text>';
+  }});
+  // threshold lines
+  [[CAL.t1,'Watch','#C67E00'],[CAL.t2,'Advisory','#A6431C'],[CAL.t3,'Inspect','#B3261E']].forEach(([v,n,c])=>{
+    if(v<ymax) s+='<line x1="'+L+'" y1="'+y(v)+'" x2="'+(W-R)+'" y2="'+y(v)+'" stroke="'+c+'" stroke-width="1.2" stroke-dasharray="5 4"/>'+
+      '<text x="'+(W-R-3)+'" y="'+(y(v)-4)+'" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-size="11" letter-spacing="1" fill="'+c+'">'+n.toUpperCase()+'</text>';
+  });
+  // tide area + TWL line
+  const tideP=P.map(p=>x(p.ms)+','+y(p.tide)).join(' ');
+  s+='<polygon points="'+L+','+y(0)+' '+tideP+' '+x(P[P.length-1].ms)+','+y(0)+'" fill="#0E5E72" opacity=".16"/>';
+  s+='<polyline points="'+tideP+'" fill="none" stroke="#0E5E72" stroke-width="1.6" opacity=".65"/>';
+  s+='<polyline points="'+P.map(p=>x(p.ms)+','+y(p.twl)).join(' ')+'" fill="none" stroke="#0E5E72" stroke-width="2.8"/>';
+  // peak marker
+  const pk=P.reduce((a,b)=>b.twl>a.twl?b:a);
+  s+='<circle cx="'+x(pk.ms)+'" cy="'+y(pk.twl)+'" r="4.5" fill="#0E5E72"/>'+
+     '<text x="'+x(pk.ms)+'" y="'+(y(pk.twl)-11)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" font-weight="600" fill="#0E5E72">'+pk.twl.toFixed(1)+' ft</text>';
+  s+='<text x="'+L+'" y="'+(H-2)+'" font-family="Barlow Condensed,sans-serif" font-size="11" letter-spacing="1" fill="#6A737C">HOUR (LOCAL) — WHITE BAND IS DAYLIGHT · HEAVY LINE IS TIDE + RUNUP · LIGHT LINE IS TIDE ALONE</text>';
+  return s+'</svg>';
+}
+
+function chartWeek(S){
+  const days={};
+  S.forEach(p=>{ const k=dayKey(p.dt); if(!days[k]||p.twl>days[k].twl) days[k]=p; });
+  const keys=Object.keys(days).sort();
+  const max=Math.max(CAL.t3+1, ...keys.map(k=>days[k].twl));
+  let h='<div style="display:grid;grid-template-columns:repeat('+keys.length+',1fr);gap:6px;margin-top:16px">';
+  keys.forEach(k=>{
+    const p=days[k], lv=level(p.twl), c=['#1E6E4B','#C67E00','#A6431C','#B3261E'][lv];
+    const pct=Math.max(6,p.twl/max*100);
+    const d=p.dt;
+    h+='<div style="text-align:center">'
+      +'<div style="font-family:var(--mono);font-size:11px;font-weight:600;color:'+c+'">'+p.twl.toFixed(1)+'</div>'
+      +'<div style="height:56px;display:flex;align-items:flex-end;justify-content:center;background:#fff;border:1px solid var(--rule-2)">'
+      +'<div style="width:60%;height:'+pct+'%;background:'+c+'"></div></div>'
+      +'<div style="font-family:var(--disp);font-size:11px;letter-spacing:.04em;text-transform:uppercase;margin-top:3px;white-space:nowrap">'
+      +['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' '+(d.getMonth()+1)+'/'+d.getDate()+'</div>'
+      +'<div style="font-family:var(--mono);font-size:10px;color:var(--steel)">'+fmtTime(p.dt)+'</div>'
+      +'</div>';
+  });
+  return h+'</div><div style="font-family:var(--mono);font-size:10.5px;color:var(--steel);margin-top:6px">Peak total water level by day (ft above MLLW), with the hour it occurs.</div>';
+}
+
+/* ============================================================
+   SEISMIC
+   ------------------------------------------------------------
+   Every event is projected onto each subdivision's chain of route anchors,
+   which gives both a distance to track and an approximate milepost. Response
+   level comes from the magnitude/radius table in the build script.
+   ============================================================ */
+const MI_PER_DEG = 69.0;
+function projDist(qlat, qlon, a, b){          // point to segment; flat earth is fine at this scale
+  const k = Math.cos(qlat*Math.PI/180);
+  const ax=(a[2]-qlon)*MI_PER_DEG*k, ay=(a[1]-qlat)*MI_PER_DEG;
+  const bx=(b[2]-qlon)*MI_PER_DEG*k, by=(b[1]-qlat)*MI_PER_DEG;
+  const dx=bx-ax, dy=by-ay, len2=dx*dx+dy*dy;
+  let t = len2 ? -(ax*dx+ay*dy)/len2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  const px=ax+t*dx, py=ay+t*dy;
+  return {dist:Math.sqrt(px*px+py*py), mp:a[3]+t*(b[3]-a[3]), t};
+}
+// Closest approach to EVERY subdivision, not just the nearest one - an event at
+// or above the trigger magnitude calls for inspection on each sub inside the radius.
+function subDistances(q){
+  const R = DATA.route || {}; const out=[];
+  for(const [sub,pts] of Object.entries(R)){
+    if(!pts || !pts.length) continue;
+    let best=null;
+    if(pts.length===1){
+      const k=Math.cos(q.lat*Math.PI/180);
+      const dx=(pts[0][2]-q.lon)*MI_PER_DEG*k, dy=(pts[0][1]-q.lat)*MI_PER_DEG;
+      best={dist:Math.sqrt(dx*dx+dy*dy), mp:pts[0][3], near:pts[0][0]};
+    } else {
+      for(let i=0;i<pts.length-1;i++){
+        const r=projDist(q.lat,q.lon,pts[i],pts[i+1]);
+        if(!best||r.dist<best.dist)
+          best={dist:r.dist, mp:r.mp, near:(r.t<0.5?pts[i][0]:pts[i+1][0])};
+      }
+    }
+    out.push(Object.assign({sub}, best));
+  }
+  return out.sort((a,b)=>a.dist-b.dist);
+}
+function quakeRule(mag){
+  for(const r of (DATA.quake_rules||[])) if(mag>=r.min_mag) return r;
+  return null;                                   // below the trigger magnitude
+}
+function ago(ms){
+  const h=(Date.now()-ms)/3600000;
+  if(h<1) return Math.max(1,Math.round(h*60))+' min ago';
+  if(h<48) return Math.round(h)+' hr ago';
+  return Math.round(h/24)+' days ago';
+}
+
+function renderSeismic(Q){
+  const TRIG = DATA.quake_trigger_mag || 5.0;
+  const evs=(Q&&Q.events)||[];
+  const scored = evs.map(q=>{
+    const dists = subDistances(q);
+    const rule  = quakeRule(q.mag);
+    const hit   = rule ? dists.filter(d=>d.dist<=rule.radius_mi) : [];
+    return Object.assign({}, q, {dists, near:dists[0], rule, hit});
+  }).sort((a,b)=> b.hit.length-a.hit.length || b.mag-a.mag || b.time-a.time);
+
+  const triggered = scored.filter(q=>q.hit.length);
+  const top = triggered[0] || null;
+
+  document.getElementById('qCount').innerHTML =
+    evs.length+' events M'+(Q?Q.min_mag:'')+'+ in '+(Q?Q.days:7)+' days<br>'
+    +'inspection trigger M'+TRIG.toFixed(1)+'+';
+
+  const st=document.getElementById('qState');
+  st.className='quake-state l'+(top?top.rule.level:0);
+  if(top){
+    st.innerHTML = '<div class="qs">Inspect \u2014 '
+      + top.hit.map(h=>esc(h.sub)).join(', ')+'</div>'
+      +'<div class="qd"><b>M'+top.mag.toFixed(1)+'</b> '+esc(top.place)+', '+ago(top.time)+'. '
+      + esc(top.rule.action)+' Affected subdivisions inside '+top.rule.radius_mi+' mi:<br>'
+      + top.hit.map(h=>'<b>'+esc(h.sub)+'</b> \u2014 closest MP '+h.mp.toFixed(1)
+          +' near '+esc(h.near)+', '+h.dist.toFixed(0)+' mi from the epicenter').join('<br>')
+      +'</div>';
+  } else {
+    const big = scored.length ? scored.reduce((a,b)=>b.mag>a.mag?b:a) : null;
+    st.innerHTML = '<div class="qs">No inspection triggered</div><div class="qd">'
+      +'Nothing at or above <b>M'+TRIG.toFixed(1)+'</b> in the last '+(Q?Q.days:7)+' days. '
+      + (big ? 'Largest was <b>M'+big.mag.toFixed(1)+'</b> '+esc(big.place)
+              + (big.near ? ', '+big.near.dist.toFixed(0)+' mi from the '+esc(big.near.sub)+' Sub' : '')
+              + ' ('+ago(big.time)+').'
+            : 'No events recorded.')+'</div>';
+  }
+
+  const show = scored.slice(0, 12);
+  document.getElementById('qList').innerHTML = show.length ? show.map(q=>{
+    const t = q.hit.length ? q.rule.level : 0;
+    const where = q.hit.length
+      ? '<b>'+q.hit.map(h=>esc(h.sub)+' MP '+h.mp.toFixed(1)+' ('+h.dist.toFixed(0)+' mi)').join(' \u00b7 ')+'</b>'
+      : (q.near ? 'closest track: '+esc(q.near.sub)+' Sub MP '+q.near.mp.toFixed(1)
+                  +' \u00b7 '+q.near.dist.toFixed(0)+' mi \u2014 below trigger' : 'outside the mapped route');
+    return '<div class="qrow t'+t+'">'
+      +'<div class="qmag">'+q.mag.toFixed(1)+'<small>mag</small></div>'
+      +'<div><div class="qwhere">'+esc(q.place)
+        +(q.depth_km!=null?' <span class="dim">\u00b7 '+Math.round(q.depth_km*10)/10+' km deep</span>':'')
+        +(q.hit.length?' <span class="tag red">'+esc(q.rule.action)+'</span>':'')+'</div>'
+        +'<div class="qnear">'+where+'</div></div>'
+      +'<div class="qwhen">'+ago(q.time)+'</div></div>';
+  }).join('')
+    : '<div class="empty">No recorded events above M'+(Q?Q.min_mag:2.5)
+      +' in the system area over the last '+(Q?Q.days:7)+' days.</div>';
+
+  document.getElementById('qRules').innerHTML =
+    '<table><thead><tr><th>Magnitude</th><th>Radius from track</th><th>Action</th></tr></thead><tbody>'
+    + (DATA.quake_rules||[]).map(r=>'<tr><td class="num">M '+r.min_mag.toFixed(1)+' and up</td>'
+      +'<td class="num">'+r.radius_mi+' mi</td><td>'+esc(r.action)+'</td></tr>').join('')
+    + '<tr><td class="num dim">below M'+TRIG.toFixed(1)+'</td><td class="num dim">\u2014</td>'
+    + '<td class="dim">Informational. No inspection required.</td></tr>'
+    + '</tbody></table><p class="qnote">Inspection triggers at <b>M'+TRIG.toFixed(1)+'</b> and calls '
+    + '<b>every</b> Metrolink subdivision inside the radius, not just the closest. Change the trigger '
+    + 'or the radii in <b>refresh_track_dashboard.py</b> (QUAKE_TRIGGER_MAG, QUAKE_RULES). '
+    + 'Distance and milepost come from '+Object.values(DATA.route||{}).reduce((n,v)=>n+v.length,0)
+    + ' route anchor points and are good to roughly a mile. Drop your crossing export '
+    + '(columns sub, mp, lat, lon) into <b>Track Geometry</b> to make it exact.</p>';
+}
+
+/* ============================================================
+   RENDER — report
+   ============================================================ */
+function renderMast(){
+  const d=new Date(DATA.report_date+'T12:00:00');
+  const mgr=DATA.managers.filter(m=>(m.dept||'').toUpperCase()!=='SIG');
+  document.getElementById('mastMeta').innerHTML =
+    '<b>'+d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+'</b><br>'
+    + (mgr.length ? mgr.map(m=>esc(m.role)+': <b>'+esc(m.name)+'</b>').join('<br>')+'<br>' : '')
+    + (PUBLISHED
+        ? 'Published by <b>'+esc(PUBLISHED.published_by||'someone')+'</b><br>'
+          + new Date(PUBLISHED.published_at).toLocaleString('en-US',
+              {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
+        : 'Not published yet')
+    + '<br>Built '+esc(BUILT_AT);
+
+  const s=DATA.safety, overnight=DATA.call_outs.filter(c=>c.overnight).length;
+  const kpi=[
+    ['Injury free days', s.injury_free_days, 'consecutive', 'good'],
+    ['Rule violation free', s.rule_violation_free_days, 'consecutive', 'good'],
+    ['Track caused delays', s.track_caused_delays, 'yesterday', s.track_caused_delays>0?'bad':'good'],
+    ['Call outs', overnight, 'last 24 hours', overnight>2?'warn':''],
+    ['Active slow orders', DATA.form_a.filter(f=>f.active).length,
+      DATA.form_a.filter(f=>f.active&&f.flagged).length+' flagged today', ''],
+    ['Work windows today', DATA.form_b.filter(f=>f.active).length,
+      new Set(DATA.form_b.filter(f=>f.active).map(f=>f.bulletin)).size+' bulletins', ''],
+    (()=>{ const W=WEATHER||{}, m=W._meta||{alert_f:100,watch_f:95};
+      const ns=Object.keys(W).filter(k=>k!=='_meta');
+      if(!ns.length) return ['Peak temp','\u2014','',''];
+      const i=Math.max(0, W[ns[0]].days.indexOf(DATA.report_date));
+      const pk=ns.reduce((a,n)=> W[n].tmax[i]>a.t?{n,t:W[n].tmax[i]}:a, {n:'',t:-99});
+      return ['Peak temp today', Math.round(pk.t)+'\u00b0', pk.n,
+              pk.t>=m.alert_f?'bad': pk.t>=m.watch_f?'warn':''];
+    })()
+  ];
+  document.getElementById('kpi').innerHTML = kpi.map(([k,v,sub,c])=>
+    '<div class="stat '+c+'"><div class="k">'+k+'</div><div class="v">'+(v==null?'—':v)+'</div><div class="s">'+sub+'</div></div>').join('');
+}
+
+function renderCallouts(){
+  const on=DATA.call_outs.filter(c=>c.overnight), old=DATA.call_outs.filter(c=>!c.overnight);
+  const severe=/strike|fatal|derail|fire|collision/i;
+  document.getElementById('coCount').textContent = on.length+' in last 24 hours';
+  document.getElementById('callouts').innerHTML = on.length? on.map(c=>
+    '<div class="card'+(severe.test(c.cause||'')?' sev':'')+'">'
+    +'<div class="ch"><span class="cause">'+esc(c.cause)+'</span>'
+    +'<span class="tag sub">'+esc(c.sub)+(c.mp!=null?' MP '+esc(c.mp):'')+'</span>'
+    +'<span class="tag">'+esc(c.responder)+'</span>'
+    +(c.occurred?'<span class="tag">'+esc(String(c.occurred).slice(9))
+       +(c.closed?'\u2013'+esc(String(c.closed).slice(9)):'')+'</span>':'')
+    +(c.status==='OPEN'?'<span class="tag red">still open</span>':'')
+    +(c.ticket?'<span class="tag">#'+esc(c.ticket)+'</span>':'')+'</div>'
+    +'<p>'+esc(c.description)+'</p></div>').join('')
+    : '<div class="card"><div class="ch"><span class="cause">No call outs</span></div><p>Nothing reported in the last 24 hours.</p></div>';
+
+  document.getElementById('staleCallouts').innerHTML = old.length?
+    '<div class="banner" style="display:block">'+old.length+' call-out row'+(old.length>1?'s':'')
+    +' in the workbook predate this report by '+old.map(c=>c.age_days).join(' and ')
+    +' days ('+old.map(c=>esc(c.date)+' '+esc(c.sub)).join('; ')
+    +'). They are excluded above — clear them from the source sheet.</div>' : '';
+}
+
+const SUB_RANGE = DATA.sub_range || {};
+
+function subTotals(rows){
+  const miles = rows.reduce((n,f)=>n+Math.max(0,(+f.mp_to)-(+f.mp_from)),0);
+  const worst = rows.reduce((n,f)=>Math.max(n, f.reduction_mph||0),0);
+  return {miles, worst};
+}
+function dropCell(f, maxDrop){
+  const d=f.reduction_mph;
+  if(d==null) return '<td class="drop lo">\u2014</td>';
+  const cls = d>=25?'hi': d>=10?'mid':'lo';
+  const w = maxDrop? Math.max(3, Math.round(d/maxDrop*44)) : 3;
+  return '<td class="drop '+cls+'">\u2212'+d
+    +'<span class="bar '+cls+'" style="width:'+w+'px"></span></td>';
+}
+
+function renderFormA(){
+  const rows = DATA.form_a.filter(f=>f.active);
+  if(!DATA.gtb){
+    document.getElementById('faCount').textContent='waiting on the bulletin';
+    document.getElementById('faNote').innerHTML=
+      'Speed restrictions come straight off the General Track Bulletin. Drop today\u2019s PDF above.';
+    document.getElementById('formA').innerHTML=
+      '<div class="empty">No bulletin loaded yet.</div>';
+    return;
+  }
+  const groups={};
+  rows.forEach(f=>(groups[f.sub]=groups[f.sub]||[]).push(f));
+  const order=Object.keys(groups).sort((a,b)=>groups[b].length-groups[a].length||a.localeCompare(b));
+  const maxDrop = rows.reduce((n,f)=>Math.max(n,f.reduction_mph||0),0);
+  const totals = subTotals(rows);
+  const coastal = f => f.sub===SEG.sub && +f.mp_to>=SEG.mpFrom && +f.mp_from<=SEG.mpTo;
+
+  const G=DATA.gtb;
+  if(G && G.number){
+    const off=DATA.form_a.filter(f=>f.on_gtb===false);
+    document.getElementById('faNote').innerHTML =
+      'Verified against <b>General Track Bulletin '+esc(G.number)+'</b> \u2014 only restrictions '
+      +'listed on today\u2019s bulletin are shown. '
+      + (off.length
+          ? '<b>'+off.length+'</b> more sit in the workbook but are not on it, so they are not in '
+            +'effect. <details style="display:inline"><summary style="display:inline;cursor:pointer;'
+            +'color:var(--tide)">Show them</summary><div style="margin-top:6px;font-family:var(--mono);'
+            +'font-size:11.5px;line-height:1.7">'
+            + off.sort((a,b)=>parseInt(a.bulletin)-parseInt(b.bulletin))
+                .map(f=>'#'+esc(f.bulletin)+'  '+esc(f.sub)+' MP '+esc(f.mp_from)+'\u2013'+esc(f.mp_to)
+                  +'  \u00b7 '+f.age_days+'d \u00b7 '+esc(f.description)).join('<br>')
+            + '</div></details>'
+          : 'Every workbook entry is on the bulletin.');
+  }
+  const slow = rows.reduce((n,f)=>{ const v=parseFloat(String(f.slow).split('/')[0]);
+    return (v && v<n) ? v : n; }, 999);
+  document.getElementById('faCount').innerHTML =
+    rows.length+' active across '+order.length+' subdivisions<br>'
+    + totals.miles.toFixed(1)+' route miles restricted'
+    + (slow<999 ? ' \u00b7 slowest '+slow+' mph' : '');
+
+  document.getElementById('formA').innerHTML = order.map(sub=>{
+    const g = groups[sub].slice().sort((a,b)=>(+a.mp_from)-(+b.mp_from));
+    const t = subTotals(g);
+    const slowest = g.reduce((n,f)=>{ const v=parseFloat(String(f.slow).split('/')[0]);
+      return (v && v<n) ? v : n; }, 999);
+    return '<div class="grp"><div class="grp-head"><h3>'+esc(sub)+'</h3>'
+      +(slowest<999?'<span class="worst">'+slowest+' mph slowest</span>':'')
+      +'<span class="sum">'+g.length+' restriction'+(g.length===1?'':'s')
+      +' \u00b7 '+t.miles.toFixed(1)+' mi</span></div>'
+      +'<div class="tbl-scroll"><table><thead><tr>'
+      +'<th>From MP</th><th>To MP</th><th>Miles</th><th>Track</th>'
+      +'<th>Psgr / Frt</th><th>Days</th><th>Bull.</th><th>Reason \u2014 click to edit</th>'
+      +'</tr></thead><tbody>'
+      + g.map(f=>{
+          const len=Math.max(0,(+f.mp_to)-(+f.mp_from));
+          const ageCol = f.age_days>180?'var(--stop)': f.age_days>90?'var(--approach)':'var(--steel)';
+          return '<tr class="'+[f.flagged?'flag':'',coastal(f)?'coastal':''].filter(Boolean).join(' ')+'">'
+            +'<td class="num">'+esc(f.mp_from)+'</td><td class="num">'+esc(f.mp_to)+'</td>'
+            +'<td class="num dim">'+len.toFixed(2)+'</td>'
+            +'<td>'+esc(f.track)+'</td>'
+            +'<td class="num"><b>'+esc(f.slow)+'</b></td>'
+            +'<td class="num" style="color:'+ageCol+'">'+(f.age_days||0)+'</td>'
+            +'<td class="num dim">'+esc(f.bulletin)+'</td>'
+            +'<td class="reason" data-b="'+esc(f.bulletin)+'" contenteditable="true">'+esc(f.description)
+              +(f.flagged?' <span class="tag red">action today</span>':'')
+              +(coastal(f)?' <span class="tag tide">coastal watch</span>':'')+'</td></tr>';
+        }).join('')
+      +'</tbody></table></div></div>';
+  }).join('');
+}
+
+function renderFormB(){
+  const rows = DATA.form_b.filter(f=>f.active);
+  if(!DATA.gtb){
+    document.getElementById('fbCount').textContent='waiting on the bulletin';
+    document.getElementById('formB').innerHTML=
+      '<div class="empty">No bulletin loaded yet.</div>';
+    return;
+  }
+  const groups={};
+  rows.forEach(f=>(groups[f.sub]=groups[f.sub]||[]).push(f));
+  const order=Object.keys(groups).sort((a,b)=>groups[b].length-groups[a].length||a.localeCompare(b));
+  const day=rows.filter(r=>r.shift==='day').length;
+  const coastal = f => f.sub===SEG.sub && +f.mp_to>=SEG.mpFrom-4 && +f.mp_from<=SEG.mpTo;
+
+  document.getElementById('fbCount').innerHTML =
+    rows.length+' windows today across '+order.length+' subdivisions<br>'
+    + day+' day \u00b7 '+(rows.length-day)+' night';
+
+  document.getElementById('formB').innerHTML = order.map(sub=>{
+    const g = groups[sub].slice().sort((a,b)=>String(a.start||'').localeCompare(String(b.start||'')));
+    const d = g.filter(x=>x.shift==='day').length;
+    return '<div class="grp"><div class="grp-head"><h3>'+esc(sub)+'</h3>'
+      +'<span class="sum">'+g.length+' window'+(g.length===1?'':'s')
+      +' \u00b7 '+d+' day / '+(g.length-d)+' night</span></div>'
+      +'<div class="tbl-scroll"><table><thead><tr>'
+      +'<th>Start</th><th>End</th><th>Shift</th><th>From MP</th><th>To MP</th>'
+      +'<th>Tracks</th><th>RWIC</th><th>Bull.</th><th>Notes from the bulletin</th>'
+      +'</tr></thead><tbody>'
+      + g.map(f=>'<tr class="'+(coastal(f)?'coastal':'')+'">'
+          +'<td class="num"><b>'+esc(f.start)+'</b></td><td class="num">'+esc(f.end)+'</td>'
+          +'<td>'+(f.shift==='night'?'<span class="tag">night</span>':'<span class="tag grn">day</span>')+'</td>'
+          +'<td class="num">'+esc(f.mp_from)+'</td><td class="num">'+esc(f.mp_to)+'</td>'
+          +'<td>'+esc(f.tracks)+'</td>'
+          +'<td class="num" style="font-size:11.5px">'+esc(f.rwic)+'</td>'
+          +'<td class="num dim">'+esc(f.bulletin)+'</td>'
+          +'<td>'+esc(f.project)+(coastal(f)?' <span class="tag tide">coastal watch</span>':'')+'</td></tr>').join('')
+      +'</tbody></table></div></div>';
+  }).join('');
+}
+
+function renderHeat(){
+  const W = WEATHER || {};
+  const meta = W._meta || {source:'Open-Meteo', alert_f:100, watch_f:95};
+  const ALERT = meta.alert_f, WATCH = meta.watch_f;
+  const names = Object.keys(W).filter(k=>k!=='_meta');
+  if(!names.length){ document.getElementById('heat').style.display='none'; return; }
+  const days = W[names[0]].days;
+  const today = DATA.report_date;
+  const ti = Math.max(0, days.indexOf(today));
+
+  // everything at or above the alert line, across the whole forecast
+  const hot=[];
+  names.forEach(n=>W[n].tmax.forEach((t,i)=>{ if(t>=ALERT) hot.push({n, sub:W[n].sub, mp:W[n].mp, d:days[i], t, i}); }));
+  const hotToday = hot.filter(h=>h.i===ti).sort((a,b)=>b.t-a.t);
+  const peakToday = names.reduce((a,n)=> W[n].tmax[ti]>a.t ? {n, t:W[n].tmax[ti], sub:W[n].sub, mp:W[n].mp} : a,
+                                  {n:'', t:-99, sub:'', mp:0});
+
+  const cls = hotToday.length ? (hotToday.length>2?'x':'a') : (peakToday.t>=WATCH?'w':'n');
+  const st = document.getElementById('heatState');
+  st.className='heat-state '+cls;
+  const dayName = d => { const x=new Date(d+'T12:00:00');
+    return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][x.getDay()]+' '+(x.getMonth()+1)+'/'+x.getDate(); };
+
+  if(hotToday.length){
+    st.innerHTML = '<div class="hs">Over '+ALERT+'\u00b0 today</div><div class="hd">'
+      + hotToday.map(h=>'<b>'+Math.round(h.t)+'\u00b0 '+esc(h.n)+'</b> \u2014 '+esc(h.sub)
+          +' Sub MP '+h.mp.toFixed(1)).join('<br>')
+      + '</div>';
+  } else {
+    const later = hot.filter(h=>h.i>ti).sort((a,b)=>a.i-b.i||b.t-a.t);
+    st.innerHTML = '<div class="hs">'+(peakToday.t>=WATCH?'Below '+ALERT+'\u00b0':'Normal')+'</div>'
+      +'<div class="hd">Hottest point today is <b>'+Math.round(peakToday.t)+'\u00b0 at '
+      + esc(peakToday.n)+'</b> ('+esc(peakToday.sub)+' Sub MP '+peakToday.mp.toFixed(1)+'). '
+      + (later.length ? 'First over '+ALERT+'\u00b0 in the forecast: <b>'+Math.round(later[0].t)
+          +'\u00b0 '+esc(later[0].n)+'</b> on '+dayName(later[0].d)+'.'
+        : 'Nothing reaches '+ALERT+'\u00b0 in the next '+days.length+' days.')
+      +'</div>';
+  }
+
+  const upcoming = hot.filter(h=>h.i>ti);
+  document.getElementById('heatCount').innerHTML =
+    hotToday.length+' point'+(hotToday.length===1?'':'s')+' over '+ALERT+'\u00b0 today<br>'
+    + upcoming.length+' more in the next '+(days.length-1)+' days';
+
+  // heat conditions the bulletin already has in effect
+  const HC = DATA.heat_conditions || [];
+  document.getElementById('heatConditions').innerHTML = HC.length
+    ? HC.map(h=>'<div class="hcond'+(h.level>=2?' l2':'')+'">'
+        +'<div class="lv">Level '+h.level+'</div>'
+        +'<div class="lm"><b>'+esc(h.sub)+'</b> MP '+esc(h.mp_from)+'\u2013'+esc(h.mp_to)
+          +' \u00b7 bulletin #'+esc(h.bulletin)
+          +'<br><span class="dim" style="font-size:12px">Section W, Rule 6.21.7</span></div>'
+        +'<div class="hr">'+(h.hours?esc(h.hours.replace('-','\u2013')):'\u2014')+'</div></div>').join('')
+    : '';
+
+  document.getElementById('heatNote').innerHTML =
+    (HC.length ? '<b>'+HC.length+' heat condition'+(HC.length>1?'s are':' is')+' already in effect '
+      +'per the bulletin</b>, shown above. ' : '')
+    + 'Forecast air temperature from <b>'+esc(meta.source)+'</b>, by point along the right of way. '
+    + 'Rail runs well above air temperature in direct sun \u2014 this is a planning aid, not a rail-temp reading.';
+
+  document.getElementById('heatTbl').innerHTML =
+    '<thead><tr><th>Location</th><th>Sub</th><th>MP</th>'
+    + days.map(d=>'<th>'+dayName(d)+'</th>').join('')+'</tr></thead><tbody>'
+    + names.sort((a,b)=>Math.max(...W[b].tmax)-Math.max(...W[a].tmax)).map(n=>{
+        const v=W[n];
+        return '<tr><td><b>'+esc(n)+'</b></td><td>'+esc(v.sub)+'</td>'
+          +'<td class="num dim">'+v.mp.toFixed(1)+'</td>'
+          + v.tmax.map(t=>{
+              const c = t>=ALERT?'t100': t>=WATCH?'t95': t>=88?'t88':'';
+              return '<td class="num '+c+'">'+Math.round(t)+'\u00b0</td>';
+            }).join('')+'</tr>';
+      }).join('')+'</tbody>';
+}
+
+function renderPlan(){
+  const items=DATA.work_plan.reduce((n,g)=>n+g.items.length,0);
+  const vac=DATA.work_plan.reduce((n,g)=>n+g.items.filter(i=>/vacant/i.test(i.who)).length,0);
+  document.getElementById('planCount').textContent = items+' assignments · '+vac+' vacant';
+  document.getElementById('plan').innerHTML = DATA.work_plan.map(g=>
+    '<div class="pgroup"><h4>'+esc(g.group)+'</h4>'
+    + g.items.map(i=>{
+        const parts=String(i.who).split(/\s*-\s*/);
+        const role=parts.length>1?parts[0]:'', who=parts.length>1?parts.slice(1).join(' - '):i.who;
+        return '<div class="row'+(/vacant/i.test(i.who)||/vacant/i.test(i.task)?' vacant':'')+'">'
+          +'<div class="who">'+esc(who)+(role?'<em>'+esc(role)+'</em>':'')+'</div>'
+          +'<div class="task">'+esc(i.task)+'</div></div>';
+      }).join('')+'</div>').join('');
+}
+
+function renderRisc(){
+  const R = DATA.risc;
+  const el = document.getElementById('riscList');
+  if(!R || !R.tickets || !R.tickets.length){
+    document.getElementById('riscCount').textContent='waiting on the RISC report';
+    el.innerHTML='<div class="empty">No RISC report loaded yet. Drop the Daily RISC Incident '
+      +'Report above \u2014 it supplies the overnight call outs and the track caused delay minutes.</div>';
+    return;
+  }
+  const T=R.tickets, byType={};
+  T.forEach(t=>{ const k=t.type||'OTHER';
+    byType[k]=byType[k]||{n:0, mins:0, open:0};
+    byType[k].n++; byType[k].mins+=t.mins; if(t.status==='OPEN') byType[k].open++; });
+  const open=T.filter(t=>t.status==='OPEN');
+  const trk=T.filter(t=>t.type==='TRACK');
+
+  document.getElementById('riscCount').innerHTML =
+    'reported on <b>'+esc(R.reported_for||'\u2014')+'</b><br>'
+    + T.length+' tickets \u00b7 '+trk.length+' Track \u00b7 '+open.length+' still open';
+
+  const order=Object.keys(byType).sort((a,b)=>byType[b].n-byType[a].n);
+  el.innerHTML =
+    '<div class="risc-strip">'
+    + order.map(k=>'<div class="'+(k==='TRACK'?'mine':'')+'">'
+        +'<div class="k">'+esc(k)+'</div><div class="v">'+byType[k].n+'</div>'
+        +'<div class="s">'+(byType[k].open?byType[k].open+' open':'all closed')
+        +(byType[k].mins?' \u00b7 '+byType[k].mins+' min':'')+'</div></div>').join('')
+    + '</div>'
+    + (open.length
+        ? '<div class="risc-open"><h5>Still open</h5>'
+          + open.map(t=>'<div class="orow"><span class="tag '+(t.type==='TRACK'?'red':'amb')+'">'
+              +esc(t.type)+'</span> <b>'+esc(t.ticket)+'</b> \u00b7 '+esc(SUB_TITLE(t.sub))
+              +' MP '+esc(t.incident_mp)+' \u00b7 '+esc(t.occurred)
+              +'<div class="dim">'+esc(t.incident.slice(0,170))+'</div></div>').join('')
+          + '</div>' : '')
+    + '<details class="risc-all"><summary>All '+T.length+' tickets</summary>'
+    + '<div class="tbl-scroll"><table><thead><tr><th>Type</th><th>Sub</th><th>MP</th>'
+    + '<th>Reason</th><th>Occurred</th><th>Closed</th><th>Delay</th><th>Maintainer</th>'
+    + '<th>Status</th><th>Ticket</th></tr></thead><tbody>'
+    + T.map(t=>'<tr class="'+(t.type==='TRACK'?'mine':'')+'">'
+        +'<td><b>'+esc(t.type)+'</b></td><td>'+esc(SUB_TITLE(t.sub))+'</td>'
+        +'<td class="num">'+esc(t.incident_mp)+'</td><td>'+esc(t.reason||'\u2014')+'</td>'
+        +'<td class="num">'+esc(t.occurred||'')+'</td><td class="num">'+esc(t.closed||'\u2014')+'</td>'
+        +'<td class="num">'+(t.mins?t.mins+' min':'\u2014')+'</td>'
+        +'<td>'+esc(t.maintainer||t.opened_by)+'</td>'
+        +'<td>'+(t.status==='OPEN'?'<span class="tag red">open</span>':'<span class="tag grn">closed</span>')+'</td>'
+        +'<td class="num dim">'+esc(t.ticket)+'</td></tr>').join('')
+    + '</tbody></table></div></details>';
+}
+
+function renderGtb(){
+  const G = DATA.gtb;
+  const el = document.getElementById('gtbPanel');
+  if(!G || !G.items || !G.items.length){ el.innerHTML=''; return false; }
+  const A=G.items.filter(i=>i.form==='A'), B=G.items.filter(i=>i.form==='B');
+  const C=G.items.filter(i=>i.form==='C').length, T=G.items.filter(i=>i.form==='TCM').length;
+  const haveB=new Set(DATA.form_b.map(f=>f.bulletin));
+  const haveA=new Set(DATA.form_a.map(f=>f.bulletin));
+
+  document.getElementById('bulCount').innerHTML =
+    'GTB '+esc(G.number)+' \u00b7 '+esc(G.date)+'<br>'+A.length+' Form A \u00b7 '+B.length+' Form B \u00b7 '
+    + C+' Form C \u00b7 '+T+' TCM';
+  document.getElementById('bulNote').innerHTML =
+    'Read from <b>'+esc(G.file)+'</b>. This is the source of record \u2014 the Form A and Form B '
+    + 'sections above show only what appears here.'
+    + (G.stated_ab!=null ? ' The bulletin header states <b>'+G.stated_ab+'</b> Form A/B items and <b>'
+        +(A.length+B.length)+'</b> were read.' : '');
+
+  const rowsA = A.map(i=>'<tr class="'+(haveA.has(i.bulletin)?'':'miss')+'">'
+    +'<td class="num"><b>'+esc(i.bulletin)+'</b></td><td>'+esc(i.sub)+'</td>'
+    +'<td class="num">'+esc(i.mp_from)+'</td><td class="num">'+esc(i.mp_to)+'</td>'
+    +'<td>'+esc(i.track)+'</td>'
+    +'<td class="num"><b>'+(i.psgr==null?'\u2014':i.psgr+'/'+i.frt)+'</b></td>'
+    +'<td>'+(haveA.has(i.bulletin)?'<span class="tag grn">in workbook</span>'
+                                   :'<span class="tag red">missing from workbook</span>')+'</td></tr>').join('');
+  const rowsB = B.map(i=>'<tr class="'+(haveB.has(i.bulletin)?'':'miss')+'">'
+    +'<td class="num"><b>'+esc(i.bulletin)+'</b></td><td>'+esc(i.sub)+'</td>'
+    +'<td class="num">'+esc(i.mp_from)+'</td><td class="num">'+esc(i.mp_to)+'</td>'
+    +'<td>'+esc(i.track)+'</td>'
+    +'<td class="num">'+esc(i.from||'')+'</td><td class="num">'+esc(i.until||'')+'</td>'
+    +'<td class="num" style="font-size:11.5px">'+esc(i.rwic||'')+'</td>'
+    +'<td>'+(haveB.has(i.bulletin)?'<span class="tag grn">in workbook</span>'
+                                   :'<span class="tag red">missing from workbook</span>')+'</td></tr>').join('');
+
+  el.innerHTML = '<div class="gtb"><div class="gtb-head"><h3>General Track Bulletin</h3>'
+    +'<span class="n">No. '+esc(G.number)+'</span>'
+    +'<span class="meta">'+esc(G.date)+'<br>'+esc(G.file)+'</span></div>'
+    +'<h5>Form A \u2014 speed restrictions ('+A.length+')</h5>'
+    +'<div class="tbl-scroll"><table><thead><tr><th>Bull.</th><th>Subdivision</th><th>From MP</th>'
+    +'<th>To MP</th><th>Track</th><th>Psgr / Frt</th><th></th></tr></thead><tbody>'+rowsA+'</tbody></table></div>'
+    +'<h5>Form B \u2014 working limits ('+B.length+')</h5>'
+    +'<div class="tbl-scroll"><table><thead><tr><th>Bull.</th><th>Subdivision</th><th>From MP</th>'
+    +'<th>To MP</th><th>Track</th><th>From</th><th>Until</th><th>RWIC</th><th></th></tr></thead><tbody>'
+    +rowsB+'</tbody></table></div></div>';
+  return true;
+}
+
+function renderBulletins(){
+  if(renderGtb()){ document.getElementById('bulList').innerHTML=''; return; }
+  const B = DATA.bulletins || [];
+  const el = document.getElementById("bulList");
+  const nums = new Set(B.flatMap(b=>b.bulletin_numbers||[]));
+  document.getElementById('bulCount').textContent =
+    B.length ? B.length+' file'+(B.length>1?'s':'')+' \u00b7 '+nums.size+' bulletin numbers read' : 'none dropped';
+  if(!B.length){
+    el.innerHTML = '<div class="empty">No bulletins in the <b>Track Bulletins</b> folder yet. '
+      + 'Drop the day\u2019s track bulletin in there and run the refresh again \u2014 PDF, Excel or text all work. '
+      + 'Everything else on this page builds without them.</div>';
+    return;
+  }
+  el.innerHTML = B.map(b=>{
+    const items=(b.items||[]).slice(0,60);
+    return '<div class="bul'+(b.parsed?'':' unread')+'">'
+      +'<div class="bh"><span class="fn">'+esc(b.file)+'</span>'
+      +'<span class="tag">'+esc(b.kind.toUpperCase())+'</span>'
+      +(b.date?'<span class="tag'+(b.date===DATA.report_date?' grn':' amb')+'">'+esc(b.date)+'</span>'
+             :'<span class="tag amb">no date in filename</span>')
+      +'<span class="tag">saved '+esc(b.modified)+'</span>'
+      +(b.parsed?'':'<span class="tag amb">no content read</span>')+'</div>'
+      +'<div class="nums">Bulletin numbers: '
+      +((b.bulletin_numbers||[]).length?'<b>'+b.bulletin_numbers.map(esc).join(' \u00b7 ')+'</b>':'none found')
+      +'  \u00b7  milepost lines: <b>'+(b.items||[]).length+'</b></div>'
+      +(items.length?'<details><summary>Milepost lines read from this file</summary><pre>'
+        +items.map(i=>esc((i.section?'['+i.section+'] ':'')+'MP '+i.mp_from+'\u2013'+i.mp_to
+          +(i.speeds.length?'  '+i.speeds.join('/')+' mph':'')+'   '+i.text)).join('\n')
+        +'</pre></details>':'')
+      +(b.excerpt?'<details><summary>First lines of the file</summary><pre>'+esc(b.excerpt)+'</pre></details>':'')
+      +'</div>';
+  }).join('');
+}
+
+function renderChecks(){
+  const c=[], sc=DATA.stated_counts||{};
+  const on=DATA.call_outs.filter(x=>x.overnight).length;
+  if(sc.call_outs!=null && sc.call_outs!==DATA.call_outs.length)
+    c.push('Header says <b>'+sc.call_outs+'</b> call outs; the table holds <b>'+DATA.call_outs.length
+      +'</b> rows, of which <b>'+on+'</b> are from the last 24 hours.');
+  const actA=DATA.form_a.filter(f=>f.active);
+  if(sc.form_a!=null && sc.form_a!==actA.length)
+    c.push('Form A header says <b>'+sc.form_a+'</b>; <b>'+actA.length
+      +'</b> restrictions are in effect, <b>'+actA.filter(f=>f.flagged).length+'</b> of them flagged red.');
+  const offB=DATA.form_b.filter(f=>!f.active);
+  if(offB.length) c.push('<b>'+offB.length+'</b> Form B row'+(offB.length>1?'s are':' is')
+    +' not dated '+esc(DATA.report_date)+' and '+(offB.length>1?'have':'has')+' been left out of the '
+    +'window list: '+offB.map(f=>esc(f.sub)+' MP '+esc(f.mp_from)+'\u2013'+esc(f.mp_to)
+    +' ('+esc(f.date)+')').join(', ')+'. Fix the date in the sheet if '
+    +(offB.length>1?'they are':'it is')+' working today.');
+
+  actA.forEach(f=>{ const r=SUB_RANGE[f.sub];
+    if(r && (+f.mp_from<r[0]||+f.mp_to>r[1]))
+      c.push('Form A bulletin <b>'+esc(f.bulletin)+'</b> is filed under <b>'+esc(f.sub)
+        +'</b> at MP <b>'+esc(f.mp_from)+'–'+esc(f.mp_to)+'</b>, outside that subdivision\u2019s milepost range. Check the subdivision.'); });
+
+  // same bulletin number used twice
+  const byNum={};
+  actA.forEach(f=>(byNum[f.bulletin]=byNum[f.bulletin]||[]).push(f));
+  Object.entries(byNum).filter(([,v])=>v.length>1).forEach(([num,v])=>
+    c.push('Form A bulletin <b>#'+esc(num)+'</b> is used on '+v.length+' different restrictions: '
+      + v.map(f=>esc(f.sub)+' MP '+esc(f.mp_from)+'\u2013'+esc(f.mp_to)).join(' and ')
+      + '. One of them is likely a typo.'));
+
+  // two restrictions covering the same rail
+  const overlaps=[];
+  for(let i=0;i<actA.length;i++) for(let j=i+1;j<actA.length;j++){
+    const x=actA[i], y=actA[j];
+    if(x.sub!==y.sub) continue;
+    if(Math.min(+x.mp_to,+y.mp_to) >= Math.max(+x.mp_from,+y.mp_from))
+      overlaps.push('<b>'+esc(x.sub)+'</b> #'+esc(x.bulletin)+' MP '+esc(x.mp_from)+'\u2013'+esc(x.mp_to)
+        +' ('+esc(x.slow)+') and #'+esc(y.bulletin)+' MP '+esc(y.mp_from)+'\u2013'+esc(y.mp_to)
+        +' ('+esc(y.slow)+')');
+  }
+  if(overlaps.length) c.push(overlaps.length+' pair'+(overlaps.length>1?'s':'')
+    +' of restrictions cover the same rail. The slower one governs, so the other may be redundant:<br>'
+    + overlaps.join('<br>'));
+
+  // the description says the work is finished but the restriction is still up
+  const doneRe=/\b(removed|repaired|replaced|rehabbed|changed out|installed|waiting on)\b/i;
+  const done=actA.filter(f=>doneRe.test(String(f.description||'')));
+  if(done.length) c.push('<b>'+done.length+'</b> restriction'+(done.length>1?'s read':' reads')
+    +' as finished work but '+(done.length>1?'are':'is')+' still in effect \u2014 candidates to lift:<br>'
+    + done.sort((a,b)=>b.age_days-a.age_days).map(f=>'#'+esc(f.bulletin)+' '+esc(f.sub)+' MP '
+      +esc(f.mp_from)+'\u2013'+esc(f.mp_to)+', '+f.age_days+' days, \u201c'+esc(f.description)+'\u201d').join('<br>'));
+
+  // identical Form B rows
+  const seenB={};
+  DATA.form_b.filter(f=>f.active).forEach(f=>{
+    const k=[f.sub,f.mp_from,f.mp_to,f.start,f.end,f.rwic].join('|');
+    (seenB[k]=seenB[k]||[]).push(f);
+  });
+  const dupB=Object.values(seenB).filter(v=>v.length>1);
+  if(dupB.length) c.push('<b>'+dupB.length+'</b> Form B window'+(dupB.length>1?'s appear':' appears')
+    +' more than once with the same limits, times and RWIC: '
+    + dupB.map(v=>esc(v[0].sub)+' MP '+esc(v[0].mp_from)+'\u2013'+esc(v[0].mp_to)
+      +' '+esc(v[0].start)+'\u2013'+esc(v[0].end)+' (\u00d7'+v.length+')').join(', ')+'.');
+
+  // bulletin numbers carried down from the row above
+  const inh=DATA.form_b.filter(f=>f.active && !f.bulletin_new).length;
+  if(inh) c.push('<b>'+inh+'</b> of '+DATA.form_b.filter(f=>f.active).length
+    +' Form B rows have a blank bulletin cell and inherit the number from the row above, '
+    +'the way the sheet reads. Worth a glance if a bulletin number looks like it covers '
+    +'more territory than it should.');
+
+  const oldA=actA.filter(f=>f.age_days>180);
+  if(oldA.length) c.push('<b>'+oldA.length+'</b> restriction'+(oldA.length>1?'s have':' has')+
+    ' been active over 180 days: '+oldA.map(f=>esc(f.sub)+' #'+esc(f.bulletin)+' ('+f.age_days+'d)').join(', ')+'.');
+
+  const noProj=DATA.form_b.filter(f=>f.active&&f.project==='(not stated)');
+  if(noProj.length) c.push('<b>'+noProj.length+'</b> Form B window'+(noProj.length>1?'s have':' has')+
+    ' no project named: '+noProj.map(f=>esc(f.sub)+' MP '+esc(f.mp_from)+'–'+esc(f.mp_to)).join(', ')+'.');
+
+  const vac=[]; DATA.work_plan.forEach(g=>g.items.forEach(i=>{
+    if(/vacant/i.test(i.who)) vac.push(g.group+' — '+i.who); }));
+  if(vac.length) c.push('<b>'+vac.length+'</b> vacant position'+(vac.length>1?'s':'')+' on the plan: '+vac.map(esc).join('; ')+'.');
+
+  const G=DATA.gtb;
+  if(G && G.stated_ab!=null){
+    const ab=(G.items||[]).filter(i=>i.form==='A'||i.form==='B').length;
+    if(ab!==G.stated_ab)
+      c.push('The bulletin header states <b>'+G.stated_ab+'</b> Form A/B items and <b>'+ab
+        +'</b> were read out of the PDF. Check the tables against the bulletin before publishing.');
+  }
+  const noReason=DATA.form_a.filter(f=>/no reason recorded/i.test(String(f.description)));
+  if(noReason.length) c.push('<b>'+noReason.length+'</b> restriction'+(noReason.length>1?'s have':' has')
+    +' no reason recorded: '+noReason.map(f=>'#'+esc(f.bulletin)).join(', ')
+    +'. Click the Reason cell to add one — it carries forward to tomorrow.');
+
+  (DATA.bulletin_checks||[]).forEach(x=>c.push(esc(x.text)
+    .replace(/^(\d+)/,'<b>$1</b>')));
+
+  // forecast over the alert line where the bulletin has no heat condition covering that milepost
+  (()=>{
+    const W=WEATHER||{}, m=W._meta||{alert_f:100};
+    const ns=Object.keys(W).filter(k=>k!=='_meta'); if(!ns.length) return;
+    const i=Math.max(0, W[ns[0]].days.indexOf(DATA.report_date));
+    const HC=DATA.heat_conditions||[];
+    const covered=(sub,mp)=>HC.some(h=>
+      String(h.sub).toUpperCase().replace('PERRIS VALLEY','PVL')===String(sub).toUpperCase()
+      && mp>=h.mp_from-0.5 && mp<=h.mp_to+0.5);
+    const gaps=ns.filter(n=>W[n].tmax[i]>=m.alert_f && !covered(W[n].sub, W[n].mp));
+    if(gaps.length) c.push('<b>'+gaps.length+'</b> forecast point'+(gaps.length>1?'s reach':' reaches')
+      +' '+m.alert_f+'\u00b0 today with no heat condition on the bulletin covering that milepost: '
+      + gaps.map(n=>esc(n)+' '+Math.round(W[n].tmax[i])+'\u00b0 ('+esc(W[n].sub)+' MP '
+          +W[n].mp.toFixed(1)+')').join(', ')+'.');
+  })();
+
+  const seg=DATA.form_b.filter(f=>f.active&&f.sub===SEG.sub && +f.mp_to>=SEG.mpFrom-4 && +f.mp_from<=SEG.mpTo);
+  if(seg.length) c.push('<b>'+seg.length+'</b> work window'+(seg.length>1?'s are':' is')
+    +' inside or adjacent to the coastal watch segment today — coordinate any high-tide inspection around '
+    + seg.map(f=>'#'+esc(f.bulletin)+' '+esc(f.start)+'\u2013'+esc(f.end)).join(', ')+'.');
+
+  document.getElementById('checkList').innerHTML = c.length
+    ? c.map(x=>'<li>'+x+'</li>').join('')
+    : '<li class="ok">No discrepancies found against the source workbook.</li>';
+}
+
+function renderFooter(){
+  document.getElementById('foot').innerHTML =
+    '<b>Form A and Form B</b> — read directly from General Track Bulletin '
+    +esc((DATA.gtb&&DATA.gtb.number)||'\u2014')+' in your browser. Nothing is uploaded anywhere; '
+    +'the PDF is parsed on this machine.<br>'
+    +'<b>Call outs</b> — read from the RISC trouble ticket PDF the same way. '
+    +'<b>Safety counters and the work plan</b> — typed in above by whoever is reporting.<br>'
+    +'<b>Tide</b> — NOAA CO-OPS predicted tides, station TWC0419 San Clemente, MLLW, local time. '
+    +'<b>Swell and temperature</b> — Open-Meteo marine and forecast models at 33.40 N, 117.60 W and by corridor. '
+    +'Both are fetched fresh each time this page opens; if the network is unavailable the page falls back to the snapshot taken at build time and says so at the top.<br>'
+    +'<b>Seismic</b> — USGS FDSN event feed, refreshed live on each page load, filtered to the '
+    +'system area. Distance to track and milepost are computed against route anchor points and are '
+    +'approximate; response levels are provisional until SCRRA\u2019s earthquake instruction replaces them.<br>'
+    +'<b>Coastal model</b> — predicted tide plus Stockdon et al. (2006) 2% wave runup, reduced for island shadowing by swell direction. '
+    +'Tide and swell only, with no signal-system correlation. Thresholds are provisional and set in the calibration panel above.<br>'
+    +'<b>Notes carried from the workbook</b> — '+ (DATA.legacy_notes||[]).map(esc).join(' ');
+}
+
+/* ============================================================
+   LIVE REFRESH
+   ============================================================ */
+async function refresh(){
+  const banner=document.getElementById('liveBanner');
+  if(!COASTAL) COASTAL={};
+  const day = DATA.report_date.replace(/-/g,'');
+  const end = (()=>{ const d=new Date(DATA.report_date+'T12:00:00'); d.setDate(d.getDate()+7);
+    return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate()); })();
+  try{
+    const qStart = (()=>{ const d=new Date(); d.setDate(d.getDate()-7);
+      return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); })();
+    const [tide,marine,sun] = await Promise.all([
+      fetch('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=HerzogTrack&begin_date='+day+'&end_date='+end+'&datum=MLLW&station=TWC0419&time_zone=lst_ldt&units=english&interval=hilo&format=json').then(r=>r.json()),
+      fetch('https://marine-api.open-meteo.com/v1/marine?latitude=33.40&longitude=-117.60&hourly=swell_wave_height,swell_wave_period,swell_wave_direction,wave_height&length_unit=imperial&timezone=America%2FLos_Angeles&forecast_days=7').then(r=>r.json()),
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=33.40&longitude=-117.60&daily=sunrise,sunset&timezone=America%2FLos_Angeles&forecast_days=7').then(r=>r.json())
+    ]);
+    if(!tide.predictions || !marine.hourly) throw new Error('incomplete response');
+    NORM = normalize({tide, marine, sun}); LIVE = true;
+    banner.className='banner hide';
+    try{
+      const j = await fetch('https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson'
+        +'&starttime='+qStart+'&minmagnitude='+(COASTAL.quakes?COASTAL.quakes.min_mag:2.5)
+        +'&orderby=time&minlatitude=32.3&maxlatitude=35.6&minlongitude=-120.0&maxlongitude=-115.5')
+        .then(r=>r.json());
+      const evs=(j.features||[]).filter(f=>f.properties && f.properties.mag!=null).map(f=>({
+        id:f.id, mag:Math.round(f.properties.mag*10)/10, place:f.properties.place||'',
+        time:f.properties.time, depth_km:f.geometry.coordinates[2],
+        lat:f.geometry.coordinates[1], lon:f.geometry.coordinates[0],
+        mmi:f.properties.mmi, url:f.properties.url}));
+      COASTAL.quakes={events:evs, min_mag:2.5, days:7};
+      renderSeismic(COASTAL.quakes);
+    }catch(e){ /* keep the snapshot already on screen */ }
+  }catch(e){
+    LIVE=false;
+    banner.className='banner';
+    banner.innerHTML='The tide and swell feeds are unreachable right now, so the coastal section '
+      + 'is blank. Everything else on this page still works. Try a refresh in a minute.';
+  }
+  if(NORM) renderCoastal();
+}
+
+/* ---------- calibration controls ---------- */
+function bindCal(){
+  const map={bf:'bf',t1:'t1',t2:'t2',t3:'t3'};
+  Object.entries(map).forEach(([id,key])=>{
+    const el=document.getElementById(id); el.value=CAL[key];
+    el.addEventListener('input',()=>{ const v=parseFloat(el.value); if(!isNaN(v)){ CAL[key]=v; renderCoastal(); } });
+  });
+  document.getElementById('resetCal').addEventListener('click',()=>{
+    CAL=Object.assign({},DEFAULTS);
+    Object.entries(map).forEach(([id,key])=>document.getElementById(id).value=CAL[key]);
+    renderCoastal();
+  });
+}
+
+boot();
+</script>
+</body>
+</html>
