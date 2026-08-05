@@ -764,11 +764,59 @@ const ROUTE = {
 const SUB_RANGE_CFG = {Valley:[0,80],Ventura:[418,490],Orange:[164,210],"San Gabriel":[15,60],
   PVL:[65,90],Olive:[0,4],River:[0,150],Montalvo:[398,410],"River West Bank":[0,10]};
 const QUAKE_TRIGGER = 5.0;
+// The department's Earthquake Response table. Radius widens with magnitude, and
+// the response changes at 6.0 from restricted speed to a full stop. Everything
+// here is inspected "at the direction and coordination of the MoW EEC".
 const QUAKE_RULES_CFG = [
-  {min_mag:7.0,radius_mi:200,level:3,action:"Stop trains. Inspect every affected subdivision before movement."},
-  {min_mag:6.0,radius_mi:100,level:3,action:"Stop trains. Inspect every affected subdivision before movement."},
-  {min_mag:5.0,radius_mi:50, level:2,action:"Inspect every affected subdivision."}
+  {min_mag:7.5, max_mag:null, radius_mi:150, level:3, mode:'STOP',
+   action:'All trains within 150 mi must STOP until track, structures and signal system have been '
+        + 'inspected and the Command Center releases trains. Command Center and MoW EEC may extend '
+        + 'the radius depending on severity.'},
+  {min_mag:7.0, max_mag:7.49, radius_mi:100, level:3, mode:'STOP',
+   action:'All trains within 100 mi of the known epicenter must STOP and not proceed until track, '
+        + 'structures, key buildings and signal system have been inspected.'},
+  {min_mag:6.5, max_mag:6.99, radius_mi:70, level:3, mode:'STOP',
+   action:'All trains within 70 mi of the known epicenter must STOP and not proceed until track, '
+        + 'structures, buildings and signal system have been inspected.'},
+  {min_mag:6.0, max_mag:6.49, radius_mi:50, level:3, mode:'STOP',
+   action:'All trains within 50 mi of the known epicenter must STOP and not proceed until track, '
+        + 'structures, key buildings and signal system have been inspected.'},
+  {min_mag:5.5, max_mag:5.99, radius_mi:30, level:2, mode:'RESTRICTED',
+   action:'All trains within 30 mi of the known epicenter must operate at restricted speed until '
+        + 'track, structures, key buildings and signal system have been inspected.'},
+  {min_mag:5.0, max_mag:5.49, radius_mi:30, level:2, mode:'RESTRICTED',
+   action:'All trains within 30 mi must operate at restricted speed until track, structures, key '
+        + 'buildings and signal system have been inspected.'}
 ];
+// Reported shaking with no magnitude is its own row in the table - it comes from a
+// field report, not from USGS, so the page shows it for reference only.
+const QUAKE_UNKNOWN = {radius_mi:50, mode:'STOP',
+  action:'Field reports ground shaking in a geographic area. Trains stop within a 50 mi radius of '
+       + 'the reported shaking. Seek direction from the EEC.'};
+const QUAKE_NOTE = 'Trains may be moved the minimum distance required, not exceeding 5 mph, to '
+  + 'avoid an emergency situation \u2014 clearing a bridge or grade crossing. On instruction from '
+  + 'the MoW EEC, passenger and commuter trains may proceed to the next station or make a reverse '
+  + 'move to the station behind, not exceeding 5 mph.';
+// Events are only worth listing if they are near Metrolink track. Anything below
+// the trigger magnitude is shown for awareness inside this distance; at or above
+// it, the radius from QUAKE_RULES_CFG governs, so a big one further out still
+// shows. The search box comes from the subdivision KML geometry rather than a
+// hand-drawn rectangle, so it moves if the route data does.
+const QUAKE_AWARE_MI = 60;      // small events: listed only if this close to track
+const QUAKE_FELT_MI  = 200;     // at or above the trigger magnitude, listed this far out
+                                // even when it falls outside its own response radius -
+                                // an M7 at 110 mi should not silently vanish from the page
+const QUAKE_BBOX = (()=>{
+  let la0=90, la1=-90, lo0=180, lo1=-180;
+  Object.values(ROUTE).forEach(pts=>pts.forEach(p=>{
+    if(p[1]<la0) la0=p[1]; if(p[1]>la1) la1=p[1];
+    if(p[2]<lo0) lo0=p[2]; if(p[2]>lo1) lo1=p[2];
+  }));
+  const maxR = Math.max(QUAKE_AWARE_MI, QUAKE_FELT_MI, ...QUAKE_RULES_CFG.map(r=>r.radius_mi));
+  const padLa = maxR/69, padLo = maxR/(69*Math.cos((la0+la1)/2*Math.PI/180));
+  return {minlat:(la0-padLa).toFixed(2), maxlat:(la1+padLa).toFixed(2),
+          minlon:(lo0-padLo).toFixed(2), maxlon:(lo1+padLo).toFixed(2)};
+})();
 /* Forecast points, roughly every 12 miles along each subdivision, taken from
    the same milepost geometry: [milepost, lat, lon]. */
 const FORECAST_PTS = {
@@ -807,12 +855,13 @@ function emptyData(){
     bulletins:[], risc:[], bulletin_checks:[], gtb:null, heat_conditions:[],
     legacy_notes:[], notes:{}, counters:null,
     route:ROUTE, sub_range:SUB_RANGE_CFG, quake_rules:QUAKE_RULES_CFG,
-    quake_trigger_mag:QUAKE_TRIGGER};
+    quake_trigger_mag:QUAKE_TRIGGER, quake_unknown:QUAKE_UNKNOWN, quake_note:QUAKE_NOTE};
 }
 // route geometry, milepost ranges and the quake rules are code, not report data.
 // A published report must never carry them - an old payload would otherwise pin
 // the page to whatever geometry was current the day it was published.
-const CONFIG_KEYS = ['route','sub_range','quake_rules','quake_trigger_mag'];
+const CONFIG_KEYS = ['route','sub_range','quake_rules','quake_trigger_mag',
+                     'quake_unknown','quake_note'];
 function withConfig(d){
   d.route = ROUTE; d.sub_range = SUB_RANGE_CFG;
   d.quake_rules = QUAKE_RULES_CFG; d.quake_trigger_mag = QUAKE_TRIGGER;
@@ -1840,34 +1889,44 @@ function ago(ms){
 function renderSeismic(Q){
   const TRIG = DATA.quake_trigger_mag || 5.0;
   const evs=(Q&&Q.events)||[];
-  const scored = evs.map(q=>{
+  const all = evs.map(q=>{
     const dists = subDistances(q);
     const rule  = quakeRule(q.mag);
     const hit   = rule ? dists.filter(d=>d.dist<=rule.radius_mi) : [];
     return Object.assign({}, q, {dists, near:dists[0], rule, hit});
+  });
+  // near the right of way, or far out but big enough for its radius to reach it
+  const scored = all.filter(q=>{
+    if(!q.near) return false;
+    const reach = q.rule ? Math.max(QUAKE_FELT_MI, q.rule.radius_mi) : QUAKE_AWARE_MI;
+    return q.near.dist <= reach;
   }).sort((a,b)=> b.hit.length-a.hit.length || b.mag-a.mag || b.time-a.time);
+  const dropped = all.length - scored.length;
 
   const triggered = scored.filter(q=>q.hit.length);
   const top = triggered[0] || null;
 
   document.getElementById('qCount').innerHTML =
-    evs.length+' events M'+(Q?Q.min_mag:'')+'+ in '+(Q?Q.days:7)+' days<br>'
-    +'inspection trigger M'+TRIG.toFixed(1)+'+';
+    scored.length+' event'+(scored.length===1?'':'s')+' near the right of way in '
+    +(Q?Q.days:7)+' days<br>'
+    +'M'+(Q?Q.min_mag:'')+'+ within '+QUAKE_AWARE_MI+' mi \u00b7 inspection trigger M'+TRIG.toFixed(1)+'+';
 
   const st=document.getElementById('qState');
   st.className='quake-state l'+(top?top.rule.level:0);
   if(top){
-    st.innerHTML = '<div class="qs">Inspect \u2014 '
+    const verb = top.rule.mode==='STOP' ? 'Stop trains and inspect' : 'Restricted speed and inspect';
+    st.innerHTML = '<div class="qs">'+verb+' \u2014 '
       + top.hit.map(h=>esc(h.sub)).join(', ')+'</div>'
       +'<div class="qd"><b>M'+top.mag.toFixed(1)+'</b> '+esc(top.place)+', '+ago(top.time)+'. '
-      + esc(top.rule.action)+' Affected subdivisions inside '+top.rule.radius_mi+' mi:<br>'
+      + esc(top.rule.action)+'<br>Subdivisions inside '+top.rule.radius_mi+' mi of the epicenter:<br>'
       + top.hit.map(h=>'<b>'+esc(h.sub)+'</b> \u2014 closest MP '+h.mp.toFixed(1)
           +', '+h.dist.toFixed(1)+' mi from the epicenter').join('<br>')
       +'</div>';
   } else {
     const big = scored.length ? scored.reduce((a,b)=>b.mag>a.mag?b:a) : null;
     st.innerHTML = '<div class="qs">No inspection triggered</div><div class="qd">'
-      +'Nothing at or above <b>M'+TRIG.toFixed(1)+'</b> in the last '+(Q?Q.days:7)+' days. '
+      +'Nothing at or above <b>M'+TRIG.toFixed(1)+'</b> near the right of way in the last '
+      +(Q?Q.days:7)+' days. '
       + (big ? 'Largest was <b>M'+big.mag.toFixed(1)+'</b> '+esc(big.place)
               + (big.near ? ', '+big.near.dist.toFixed(0)+' mi from the '+esc(big.near.sub)+' Sub' : '')
               + ' ('+ago(big.time)+').'
@@ -1879,8 +1938,12 @@ function renderSeismic(Q){
     const t = q.hit.length ? q.rule.level : 0;
     const where = q.hit.length
       ? '<b>'+q.hit.map(h=>esc(h.sub)+' MP '+h.mp.toFixed(1)+' ('+h.dist.toFixed(1)+' mi)').join(' \u00b7 ')+'</b>'
-      : (q.near ? 'closest track: '+esc(q.near.sub)+' Sub MP '+q.near.mp.toFixed(1)
-                  +' \u00b7 '+q.near.dist.toFixed(1)+' mi \u2014 below trigger' : 'outside the mapped route');
+      : (q.near
+          ? 'closest track: '+esc(q.near.sub)+' Sub MP '+q.near.mp.toFixed(1)
+            +' \u00b7 '+q.near.dist.toFixed(1)+' mi \u2014 '
+            + (q.rule ? 'outside the '+q.rule.radius_mi+' mi radius, no action'
+                      : 'below M'+TRIG.toFixed(1))
+          : 'outside the mapped route');
     return '<div class="qrow t'+t+'">'
       +'<div class="qmag">'+q.mag.toFixed(1)+'<small>mag</small></div>'
       +'<div><div class="qwhere">'+esc(q.place)
@@ -1893,17 +1956,27 @@ function renderSeismic(Q){
       +' in the system area over the last '+(Q?Q.days:7)+' days.</div>';
 
   document.getElementById('qRules').innerHTML =
-    '<table><thead><tr><th>Magnitude</th><th>Radius from track</th><th>Action</th></tr></thead><tbody>'
-    + (DATA.quake_rules||[]).map(r=>'<tr><td class="num">M '+r.min_mag.toFixed(1)+' and up</td>'
-      +'<td class="num">'+r.radius_mi+' mi</td><td>'+esc(r.action)+'</td></tr>').join('')
-    + '<tr><td class="num dim">below M'+TRIG.toFixed(1)+'</td><td class="num dim">\u2014</td>'
-    + '<td class="dim">Informational. No inspection required.</td></tr>'
-    + '</tbody></table><p class="qnote">Inspection triggers at <b>M'+TRIG.toFixed(1)+'</b> and calls '
-    + '<b>every</b> Metrolink subdivision inside the radius, not just the closest. Change the trigger '
-    + 'or the radii in <b>refresh_track_dashboard.py</b> (QUAKE_TRIGGER_MAG, QUAKE_RULES). '
+    '<table><thead><tr><th>Magnitude</th><th>Inspect</th><th>Radius</th><th>Response</th>'
+    + '</tr></thead><tbody>'
+    + (DATA.quake_unknown ? '<tr><td class="num">Unknown</td><td>Yes</td>'
+        + '<td class="num">'+DATA.quake_unknown.radius_mi+' mi</td><td>'
+        + esc(DATA.quake_unknown.action)+'</td></tr>' : '')
+    + '<tr><td class="num dim">0.0 \u2013 4.9</td><td class="dim">No</td><td class="num dim">\u2014</td>'
+    + '<td class="dim">Proceed at normal speed. No inspections required.</td></tr>'
+    + (DATA.quake_rules||[]).slice().reverse().map(r=>'<tr>'
+      +'<td class="num">'+r.min_mag.toFixed(1)+(r.max_mag?' \u2013 '+r.max_mag.toFixed(2):' and above')+'</td>'
+      +'<td>Yes</td><td class="num"><b>'+r.radius_mi+' mi</b></td>'
+      +'<td>'+(r.mode==='STOP'?'<b>STOP</b> \u2014 ':'<b>Restricted speed</b> \u2014 ')
+      + esc(r.action)+'</td></tr>').join('')
+    + '</tbody></table>'
+    + (DATA.quake_note ? '<p class="qnote">'+esc(DATA.quake_note)+'</p>' : '')
+    + '<p class="qnote">Inspections are carried out at the direction and coordination of the MoW EEC. '
+    + 'The page calls <b>every</b> subdivision inside the radius, not just the closest. '
     + 'Distance and milepost come from '+Object.values(DATA.route||{}).reduce((n,v)=>n+v.length,0)
     + ' milepost points read straight from the 2018 PTC subdivision KMLs, so the closest '
-    + 'approach is good to well under a mile.</p>';
+    + 'approach is good to well under a mile. Only events near Metrolink track are listed \u2014 '
+    + 'anything under M'+TRIG.toFixed(1)+' more than '+QUAKE_AWARE_MI+' mi from the right of way is '
+    + 'left out, and bigger events are kept out to their own radius.</p>';
 }
 
 /* ============================================================
@@ -2563,7 +2636,9 @@ async function refresh(){
       return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); })();
     const j = await fetch('https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson'
       +'&starttime='+qStart+'&minmagnitude=2.5'
-      +'&orderby=time&minlatitude=32.3&maxlatitude=35.6&minlongitude=-120.0&maxlongitude=-115.5')
+      +'&orderby=time'
+      +'&minlatitude='+QUAKE_BBOX.minlat+'&maxlatitude='+QUAKE_BBOX.maxlat
+      +'&minlongitude='+QUAKE_BBOX.minlon+'&maxlongitude='+QUAKE_BBOX.maxlon)
       .then(r=>r.json());
     const evs=(j.features||[]).filter(f=>f.properties && f.properties.mag!=null).map(f=>({
       id:f.id, mag:Math.round(f.properties.mag*10)/10, place:f.properties.place||'',
