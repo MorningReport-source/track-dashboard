@@ -172,6 +172,15 @@ button.reset:hover{background:var(--tide-wash)}
 .qrules table{margin-top:9px;border:1px solid var(--rule);background:var(--card)}
 .qnote{font-size:12.5px;color:var(--ink-2);margin-top:10px;max-width:86ch}
 
+/* ---------- view vs edit ---------- */
+.mode-banner{margin-top:20px;padding:10px 15px;font-size:13.5px;background:var(--card);
+  border:1px solid var(--rule);border-left:4px solid var(--clear)}
+.mode-banner.edit{border-left-color:var(--tide);background:var(--tide-wash)}
+.mode-banner.none{border-left-color:var(--approach);background:#FDF6E9}
+body.view-only #intake{display:none}
+body.view-only td.reason{cursor:default}
+body.view-only td.reason:hover{background:transparent}
+
 /* ---------- safety counters ---------- */
 .ctrs{margin-top:14px;border:1px solid var(--rule);border-top:3px solid var(--clear);
   background:var(--paper);padding:12px 14px}
@@ -347,6 +356,8 @@ footer b{color:var(--ink-2);font-weight:600}
   <div class="strip" id="kpi"></div>
   <div class="banner hide" id="liveBanner"></div>
 </header>
+
+<div class="mode-banner" id="viewBanner"></div>
 
 <section id="intake">
   <div class="sec-head"><h2>Today's Files</h2>
@@ -533,6 +544,20 @@ const SUPABASE_URL  = "https://mphsompvkyznpyhuyvkv.supabase.co";
 const SUPABASE_ANON = "sb_publishable_F_9KpEcPvjzwThBI2Uqj8Q_jOVyj_yA";
 const STORE_TABLE   = "track_reports";
 const COUNTER_TABLE = "track_counters";
+
+/* ---------- edit mode ------------------------------------------------------
+   The plain URL is read only. Whoever is on rotation opens the same page with
+   ?edit on the end, which reveals the drop zones, the entry fields, the
+   counters and the Publish button. Set EDIT_CODE to require ?edit=thatcode
+   instead. This keeps viewers from changing a published report by accident;
+   it is a guardrail, not a lock.
+--------------------------------------------------------------------------- */
+const EDIT_CODE = "";
+const EDIT_MODE = (()=>{
+  const m = /[?&#]edit(?:=([^&#]*))?/.exec(location.search + location.hash);
+  if(!m) return false;
+  return EDIT_CODE ? decodeURIComponent(m[1]||'') === EDIT_CODE : true;
+})();
 
 /* ---------- static configuration (was injected by the Python) ---------- */
 const ROUTE = {
@@ -1102,6 +1127,32 @@ async function publish(){
 /* ============================================================
    Boot
    ============================================================ */
+function applyMode(){
+  document.body.classList.toggle('view-only', !EDIT_MODE);
+  document.querySelectorAll('td.reason').forEach(td=>{
+    if(EDIT_MODE) td.setAttribute('contenteditable','true');
+    else td.removeAttribute('contenteditable');
+  });
+  const b=document.getElementById('viewBanner');
+  if(b){
+    if(EDIT_MODE){
+      b.className='mode-banner edit';
+      b.innerHTML='<b>Edit view.</b> Drop today\u2019s files, fill in the blanks, then publish. '
+        +'Everyone on the plain link sees the published version and cannot change it.';
+    } else if(PUBLISHED){
+      b.className='mode-banner';
+      b.innerHTML='Published by <b>'+esc(PUBLISHED.published_by||'someone')+'</b>'
+        + (PUBLISHED.published_at ? ' at '+new Date(PUBLISHED.published_at)
+            .toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : '')
+        + '. This is the published report \u2014 read only.';
+    } else {
+      b.className='mode-banner none';
+      b.innerHTML='<b>Nothing published yet today.</b> Whoever is on rotation needs to run the '
+        +'report. What follows is live tide, swell, earthquake and temperature data only.';
+    }
+  }
+}
+
 function renderAll(){
   DATA.bulletin_checks = [];
   BUILT_AT = new Date().toLocaleString('en-US',
@@ -1112,24 +1163,28 @@ function renderAll(){
   if(NORM) renderCoastal();
   renderSeismic(COASTAL && COASTAL.quakes);
   document.getElementById('intake').classList.toggle('has-gtb', !!DATA.gtb);
+  applyMode();
 }
 
 async function boot(){
   bindCal();
-  wireDrop('gtbZone','gtbFile',handleGtb);
-  wireDrop('riscZone','riscFile',handleRisc);
-  document.getElementById('btnPublish').addEventListener('click', publish);
-  document.getElementById('formA').addEventListener('blur', e=>{
-    const td=e.target.closest && e.target.closest('td.reason'); if(!td) return;
-    const b=td.dataset.b, txt=td.textContent.trim();
-    const prev=DATA.notes[b]||{};
-    DATA.notes[b]=Object.assign({}, prev, {note:txt, first_seen: prev.first_seen||DATA.report_date});
-    const row=DATA.form_a.find(f=>f.bulletin===b); if(row) row.description=txt||'(no reason recorded)';
-    renderChecks();
-  }, true);
-  ['inDelays','inManager','inPlan'].forEach(id=>
-    document.getElementById(id).addEventListener('change', readEntry));
-  bindCounters();
+  applyMode();
+  if(EDIT_MODE){
+    wireDrop('gtbZone','gtbFile',handleGtb);
+    wireDrop('riscZone','riscFile',handleRisc);
+    document.getElementById('btnPublish').addEventListener('click', publish);
+    ['inDelays','inManager','inPlan'].forEach(id=>
+      document.getElementById(id).addEventListener('change', readEntry));
+    bindCounters();
+    document.getElementById('formA').addEventListener('blur', e=>{
+      const td=e.target.closest && e.target.closest('td.reason'); if(!td) return;
+      const b=td.dataset.b, txt=td.textContent.trim();
+      const prev=DATA.notes[b]||{};
+      DATA.notes[b]=Object.assign({}, prev, {note:txt, first_seen: prev.first_seen||DATA.report_date});
+      const row=DATA.form_a.find(f=>f.bulletin===b); if(row) row.description=txt||'(no reason recorded)';
+      renderChecks();
+    }, true);
+  }
 
   DATA.counters = await loadCounters();
   renderCounters();
