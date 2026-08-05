@@ -802,7 +802,11 @@ const QUAKE_NOTE = 'Trains may be moved the minimum distance required, not excee
 // it, the radius from QUAKE_RULES_CFG governs, so a big one further out still
 // shows. The search box comes from the subdivision KML geometry rather than a
 // hand-drawn rectangle, so it moves if the route data does.
-const QUAKE_AWARE_MI = 60;      // small events: listed only if this close to track
+// Below the trigger magnitude, an event is only worth listing if it happened
+// close enough that a magnitude 5.0 in the same spot WOULD have called for a
+// response. That is the tightest radius in the table, so it follows the table
+// rather than being a number of its own.
+const QUAKE_AWARE_MI = Math.min(...QUAKE_RULES_CFG.map(r=>r.radius_mi));
 const QUAKE_FELT_MI  = 200;     // at or above the trigger magnitude, listed this far out
                                 // even when it falls outside its own response radius -
                                 // an M7 at 110 mi should not silently vanish from the page
@@ -1909,7 +1913,8 @@ function renderSeismic(Q){
   document.getElementById('qCount').innerHTML =
     scored.length+' event'+(scored.length===1?'':'s')+' near the right of way in '
     +(Q?Q.days:7)+' days<br>'
-    +'M'+(Q?Q.min_mag:'')+'+ within '+QUAKE_AWARE_MI+' mi \u00b7 inspection trigger M'+TRIG.toFixed(1)+'+';
+    +'below M'+TRIG.toFixed(1)+' shown within '+QUAKE_AWARE_MI+' mi \u00b7 larger events out to '
+    +QUAKE_FELT_MI+' mi';
 
   const st=document.getElementById('qState');
   st.className='quake-state l'+(top?top.rule.level:0);
@@ -1974,9 +1979,11 @@ function renderSeismic(Q){
     + 'The page calls <b>every</b> subdivision inside the radius, not just the closest. '
     + 'Distance and milepost come from '+Object.values(DATA.route||{}).reduce((n,v)=>n+v.length,0)
     + ' milepost points read straight from the 2018 PTC subdivision KMLs, so the closest '
-    + 'approach is good to well under a mile. Only events near Metrolink track are listed \u2014 '
-    + 'anything under M'+TRIG.toFixed(1)+' more than '+QUAKE_AWARE_MI+' mi from the right of way is '
-    + 'left out, and bigger events are kept out to their own radius.</p>';
+    + 'approach is good to well under a mile. Only events that could matter to this railroad are '
+    + 'listed: below M'+TRIG.toFixed(1)+' an event has to be within '+QUAKE_AWARE_MI+' mi \u2014 the '
+    + 'tightest radius in the table \u2014 so what you see is what would have triggered had it been '
+    + 'stronger. At or above M'+TRIG.toFixed(1)+' events are listed out to '+QUAKE_FELT_MI+' mi, '
+    + 'whether or not they reach their own radius.</p>';
 }
 
 /* ============================================================
