@@ -1851,20 +1851,14 @@ function renderFormA(){
             + '</div></details>'
           : 'Every workbook entry is on the bulletin.');
   }
-  const slow = rows.reduce((n,f)=>{ const v=parseFloat(String(f.slow).split('/')[0]);
-    return (v && v<n) ? v : n; }, 999);
   document.getElementById('faCount').innerHTML =
     rows.length+' active across '+order.length+' subdivisions<br>'
-    + totals.miles.toFixed(1)+' route miles restricted'
-    + (slow<999 ? ' \u00b7 slowest '+slow+' mph' : '');
+    + totals.miles.toFixed(1)+' route miles restricted';
 
   document.getElementById('formA').innerHTML = order.map(sub=>{
     const g = groups[sub].slice().sort((a,b)=>(+a.mp_from)-(+b.mp_from));
     const t = subTotals(g);
-    const slowest = g.reduce((n,f)=>{ const v=parseFloat(String(f.slow).split('/')[0]);
-      return (v && v<n) ? v : n; }, 999);
     return '<div class="grp"><div class="grp-head"><h3>'+esc(sub)+'</h3>'
-      +(slowest<999?'<span class="worst">'+slowest+' mph slowest</span>':'')
       +'<span class="sum">'+g.length+' restriction'+(g.length===1?'':'s')
       +' \u00b7 '+t.miles.toFixed(1)+' mi</span></div>'
       +'<div class="tbl-scroll"><table><thead><tr>'
