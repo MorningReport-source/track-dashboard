@@ -760,6 +760,20 @@ function emptyData(){
     route:ROUTE, sub_range:SUB_RANGE_CFG, quake_rules:QUAKE_RULES_CFG,
     quake_trigger_mag:QUAKE_TRIGGER};
 }
+// route geometry, milepost ranges and the quake rules are code, not report data.
+// A published report must never carry them - an old payload would otherwise pin
+// the page to whatever geometry was current the day it was published.
+const CONFIG_KEYS = ['route','sub_range','quake_rules','quake_trigger_mag'];
+function withConfig(d){
+  d.route = ROUTE; d.sub_range = SUB_RANGE_CFG;
+  d.quake_rules = QUAKE_RULES_CFG; d.quake_trigger_mag = QUAKE_TRIGGER;
+  return d;
+}
+function withoutConfig(d){
+  const out = Object.assign({}, d);
+  CONFIG_KEYS.forEach(k=>delete out[k]);
+  return out;
+}
 let DATA = emptyData();
 let COASTAL = null, WEATHER = null, BUILT_AT = '';
 let PUBLISHED = null;              // metadata for whatever is currently on screen
@@ -1250,7 +1264,7 @@ async function publish(){
   const btn = document.getElementById('btnPublish');
   if(!storeOn()){
     // no store configured yet — hand back a file instead so nothing is lost
-    const blob=new Blob([JSON.stringify({data:DATA, published_by:who}, null, 1)],
+    const blob=new Blob([JSON.stringify({data:withoutConfig(DATA), published_by:who}, null, 1)],
       {type:'application/json'});
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
     a.download='track-report-'+DATA.report_date+'.json'; a.click();
@@ -1265,7 +1279,7 @@ async function publish(){
       headers:{apikey:SUPABASE_ANON, Authorization:'Bearer '+SUPABASE_ANON,
                'Content-Type':'application/json', Prefer:'resolution=merge-duplicates'},
       body: JSON.stringify({report_date:DATA.report_date,
-                            payload:Object.assign({}, DATA, {weather:WEATHER}),
+                            payload:Object.assign(withoutConfig(DATA), {weather:WEATHER}),
                             published_by:who})});
     if(!r.ok) throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120));
     PUBLISHED={published_by:who, published_at:new Date().toISOString()};
@@ -1345,7 +1359,7 @@ async function boot(){
   try{
     const row = await loadPublished();
     if(row && row.payload){
-      DATA = Object.assign(emptyData(), row.payload);
+      DATA = withConfig(Object.assign(emptyData(), row.payload));
       if(DATA.weather && weatherIsToday(DATA.weather)) WEATHER = DATA.weather;
       delete DATA.weather;
       PUBLISHED = {published_by:row.published_by, published_at:row.published_at};
@@ -1632,10 +1646,14 @@ function subDistances(q){
     let best=null;
     const take = r => { if(!best || r.dist<best.dist) best=r; };
     for(let i=0;i<pts.length;i++){
-      take({dist:pointDist(q.lat,q.lon,pts[i]), mp:pts[i][0]});
-      if(i+1<pts.length && (pts[i+1][0]-pts[i][0]) <= SEG_GAP_MI)
-        take(projDist(q.lat,q.lon,pts[i],pts[i+1]));
+      const p=pts[i];
+      if(typeof p[0]!=='number' || typeof p[1]!=='number') continue;   // guard bad geometry
+      take({dist:pointDist(q.lat,q.lon,p), mp:p[0]});
+      const n=pts[i+1];
+      if(n && typeof n[0]==='number' && (n[0]-p[0]) <= SEG_GAP_MI)
+        take(projDist(q.lat,q.lon,p,n));
     }
+    if(!best) continue;
     out.push({sub, dist:best.dist, mp:best.mp});
   }
   return out.sort((a,b)=>a.dist-b.dist);
@@ -1917,6 +1935,17 @@ function renderHeat(){
   const names = Object.keys(W).filter(k=>k!=='_meta');
   const sec=document.getElementById('heat');
   sec.style.display='';                       // never leave it hidden once data arrives
+
+  // heat conditions come off the bulletin, not the forecast - draw them regardless
+  const HCond = DATA.heat_conditions || [];
+  document.getElementById('heatConditions').innerHTML = HCond.length
+    ? HCond.map(h=>'<div class="hcond'+(h.level>=2?' l2':'')+'">'
+        +'<div class="lv">Level '+h.level+'</div>'
+        +'<div class="lm"><b>'+esc(h.sub)+'</b> MP '+esc(h.mp_from)+'\u2013'+esc(h.mp_to)
+          +' \u00b7 bulletin #'+esc(h.bulletin)
+          +'<br><span class="dim" style="font-size:12px">Section W, Rule 6.21.7</span></div>'
+        +'<div class="hr">'+(h.hours?esc(h.hours.replace('-','\u2013')):'\u2014')+'</div></div>').join('')
+    : '';
   if(!names.length){
     document.getElementById('heatCount').textContent='waiting on the forecast';
     document.getElementById('heatState').className='heat-state n';
@@ -1928,8 +1957,9 @@ function renderHeat(){
           +'spent for the day and it clears overnight.</div>'
         : '<div class="hs">Loading</div><div class="hd">Fetching the temperature forecast for every '
           +'milepost point on the system.</div>');
-    document.getElementById('heatConditions').innerHTML='';
-    document.getElementById('heatNote').textContent='';
+    document.getElementById('heatNote').textContent = HCond.length
+      ? HCond.length+' heat condition'+(HCond.length>1?'s are':' is')+' in effect per the bulletin, '
+        +'shown above. The temperature forecast is still loading.' : '';
     document.getElementById('heatTbl').innerHTML='';
     return;
   }
@@ -1978,16 +2008,7 @@ function renderHeat(){
     hotToday.length+' point'+(hotToday.length===1?'':'s')+' over '+ALERT+'\u00b0 today<br>'
     + upcoming.length+' more in the next '+(days.length-1)+' days';
 
-  // heat conditions the bulletin already has in effect
-  const HC = DATA.heat_conditions || [];
-  document.getElementById('heatConditions').innerHTML = HC.length
-    ? HC.map(h=>'<div class="hcond'+(h.level>=2?' l2':'')+'">'
-        +'<div class="lv">Level '+h.level+'</div>'
-        +'<div class="lm"><b>'+esc(h.sub)+'</b> MP '+esc(h.mp_from)+'\u2013'+esc(h.mp_to)
-          +' \u00b7 bulletin #'+esc(h.bulletin)
-          +'<br><span class="dim" style="font-size:12px">Section W, Rule 6.21.7</span></div>'
-        +'<div class="hr">'+(h.hours?esc(h.hours.replace('-','\u2013')):'\u2014')+'</div></div>').join('')
-    : '';
+  const HC = HCond;
 
   document.getElementById('heatNote').innerHTML =
     (HC.length ? '<b>'+HC.length+' heat condition'+(HC.length>1?'s are':' is')+' already in effect '
