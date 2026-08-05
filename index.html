@@ -257,6 +257,10 @@ body.view-only td.reason:hover{background:transparent}
 .hcond.l2 .lv{color:var(--stop)}
 .hcond .lm{font-size:13.5px} .hcond .lm b{font-weight:600}
 .hcond .hr{font-family:var(--mono);font-size:12px;color:var(--ink-2);white-space:nowrap}
+tbody.subgrp{border-top:2px solid var(--ink)}
+tr.subhdr td{background:var(--paper);font-family:var(--disp);text-transform:uppercase;
+  letter-spacing:.08em;font-size:13px}
+tr.subhdr td.num{font-family:var(--mono);font-size:13.5px;font-weight:700;letter-spacing:0}
 td.t100{color:#fff;background:var(--stop);font-weight:700}
 td.t95{color:var(--heat);font-weight:700;background:#FBF0EC}
 td.t88{color:var(--approach);font-weight:600}
@@ -418,8 +422,9 @@ footer b{color:var(--ink-2);font-weight:600}
       </div>
     </div>
 
-    <label for="inPlan" style="margin-top:12px">Daily work plan &mdash; a line per person, group headings end with a colon</label>
-    <textarea id="inPlan" rows="7" placeholder="Orange:&#10;Juan Sanchez - Hi-rail all sidings&#10;Julian Romero - Switch inspection at CP Crown&#10;&#10;Valley:&#10;Fernando Mercado Jr. - Heat inspections"></textarea>
+    <label for="inPlan" style="margin-top:12px">Daily work plan &mdash; required by the agency.
+      One line per person, group headings end with a colon. Click in the box and type.</label>
+    <textarea id="inPlan" rows="12" placeholder="Click here and type. For example&#10;&#10;Orange:&#10;Name - what they are doing&#10;&#10;Valley:&#10;Name - what they are doing"></textarea>
     <div class="pub">
       <button id="btnPublish" class="pub-btn">Publish for the department</button>
       <div class="drop-status" id="pubStatus">Nothing published yet from this browser.</div>
@@ -433,7 +438,48 @@ footer b{color:var(--ink-2);font-weight:600}
   <div id="staleCallouts"></div>
 </section>
 
-<section>
+<section id="restrictions">
+  <div class="sec-head"><h2>Speed Restrictions · Form A</h2><div class="count" id="faCount"></div></div>
+  <p class="sec-note" id="faNote">Everything in effect as of this report, grouped by subdivision.
+  <b>Drop</b> is how much speed the restriction costs; <b>days</b> is how long it has been up.</p>
+  <div id="formA"></div>
+</section>
+
+<section id="windows">
+  <div class="sec-head"><h2>Work Windows · Form B</h2><div class="count" id="fbCount"></div></div>
+  <p class="sec-note">Only windows dated for this report, grouped by subdivision and ordered by
+  start time. Night windows are those starting at or after 17:00 or running past midnight.</p>
+  <div id="formB"></div>
+</section>
+
+<section id="bulletins">
+  <div class="sec-head"><h2>Track Bulletins</h2><div class="count" id="bulCount"></div></div>
+  <p class="sec-note" id="bulNote">Files dropped in the <b>Track Bulletins</b> folder.</p>
+  <div id="gtbPanel"></div>
+  <div id="bulList"></div>
+</section>
+
+<section id="risc">
+  <div class="sec-head"><h2>Trouble Tickets · RISC</h2><div class="count" id="riscCount"></div></div>
+  <p class="sec-note">Files dropped in the <b>RISC Tickets</b> folder. Delay minutes found here are
+  checked against the Track Caused Delays figure on the workbook.</p>
+  <div id="riscList"></div>
+</section>
+
+<section id="assignments">
+  <div class="sec-head"><h2>Daily Work Plan</h2><div class="count" id="planCount"></div></div>
+  <div class="plan" id="plan"></div>
+</section>
+
+<section id="heat">
+  <div class="sec-head"><h2>Heat</h2><div class="count" id="heatCount"></div></div>
+  <div class="heat-state" id="heatState"></div>
+  <div id="heatConditions"></div>
+  <p class="sec-note" id="heatNote"></p>
+  <div class="tbl-scroll"><table id="heatTbl"></table></div>
+</section>
+
+<section id="coastal">
   <div class="coastal">
     <div class="sec-head"><h2>Coastal Exposure — Orange Sub</h2>
       <div class="count" id="coastalCount"></div></div>
@@ -465,47 +511,6 @@ footer b{color:var(--ink-2);font-weight:600}
   <div class="quake-state" id="qState"></div>
   <div id="qList"></div>
   <details class="qrules"><summary>Response levels used here</summary><div id="qRules"></div></details>
-</section>
-
-<section id="restrictions">
-  <div class="sec-head"><h2>Speed Restrictions · Form A</h2><div class="count" id="faCount"></div></div>
-  <p class="sec-note" id="faNote">Everything in effect as of this report, grouped by subdivision.
-  <b>Drop</b> is how much speed the restriction costs; <b>days</b> is how long it has been up.</p>
-  <div id="formA"></div>
-</section>
-
-<section id="windows">
-  <div class="sec-head"><h2>Work Windows · Form B</h2><div class="count" id="fbCount"></div></div>
-  <p class="sec-note">Only windows dated for this report, grouped by subdivision and ordered by
-  start time. Night windows are those starting at or after 17:00 or running past midnight.</p>
-  <div id="formB"></div>
-</section>
-
-<section id="heat">
-  <div class="sec-head"><h2>Heat</h2><div class="count" id="heatCount"></div></div>
-  <div class="heat-state" id="heatState"></div>
-  <div id="heatConditions"></div>
-  <p class="sec-note" id="heatNote"></p>
-  <div class="tbl-scroll"><table id="heatTbl"></table></div>
-</section>
-
-<section id="assignments">
-  <div class="sec-head"><h2>Today's Assignments</h2><div class="count" id="planCount"></div></div>
-  <div class="plan" id="plan"></div>
-</section>
-
-<section id="risc">
-  <div class="sec-head"><h2>Trouble Tickets · RISC</h2><div class="count" id="riscCount"></div></div>
-  <p class="sec-note">Files dropped in the <b>RISC Tickets</b> folder. Delay minutes found here are
-  checked against the Track Caused Delays figure on the workbook.</p>
-  <div id="riscList"></div>
-</section>
-
-<section id="bulletins">
-  <div class="sec-head"><h2>Track Bulletins</h2><div class="count" id="bulCount"></div></div>
-  <p class="sec-note" id="bulNote">Files dropped in the <b>Track Bulletins</b> folder.</p>
-  <div id="gtbPanel"></div>
-  <div id="bulList"></div>
 </section>
 
 <section id="checks">
@@ -560,38 +565,70 @@ const EDIT_MODE = (()=>{
 })();
 
 /* ---------- static configuration (was injected by the Python) ---------- */
+/* Route geometry from the 2018 PTC subdivision KMLs: [milepost, lat, lon]
+   at every whole milepost. Segments more than 3 miles apart in milepost are
+   treated as separate stretches of railroad, not joined by a straight line -
+   River and PVL both have real gaps. */
 const ROUTE = {
-  Ventura: [["LA Union Station",34.0561,-118.2365,482.5],["Glendale",34.1466,-118.2549,476.0],
-    ["Burbank Airport",34.1972,-118.3565,469.0],["Van Nuys",34.1866,-118.4487,464.0],
-    ["Northridge",34.2360,-118.5340,457.0],["Chatsworth",34.2528,-118.6018,445.4],
-    ["Simi Valley",34.2707,-118.7327,439.0],["Moorpark",34.2857,-118.8815,431.6],
-    ["Camarillo",34.2160,-119.0378,424.0],["Oxnard",34.1975,-119.1771,417.0]],
-  Montalvo: [["Montalvo",34.2647,-119.2260,404.0]],
-  Valley: [["Burbank Junction",34.1900,-118.3500,0.5],["Downtown Burbank",34.1680,-118.3200,3.0],
-    ["Sun Valley",34.2192,-118.3699,8.0],["Sylmar / San Fernando",34.3105,-118.4266,17.5],
-    ["Newhall",34.3798,-118.5326,27.0],["Santa Clarita",34.4159,-118.4884,33.0],
-    ["Via Princessa",34.4127,-118.4504,37.7],["Vincent Grade / Acton",34.4930,-118.1866,55.0],
-    ["Palmdale",34.5794,-118.1116,65.6],["Lancaster",34.6975,-118.1367,76.3]],
-  "San Gabriel": [["El Monte",34.0793,-118.0361,19.8],["Baldwin Park",34.0857,-117.9720,22.5],
-    ["Covina",34.0805,-117.8909,27.0],["Pomona North",34.0679,-117.7500,31.9],
-    ["Claremont",34.0968,-117.7196,34.5],["Montclair",34.0768,-117.6979,36.5],
-    ["Upland",34.0967,-117.6478,38.5],["Rancho Cucamonga",34.1063,-117.5670,43.0],
-    ["Fontana",34.0993,-117.4589,48.0],["Rialto",34.1064,-117.3789,52.8],
-    ["San Bernardino",34.1053,-117.3053,56.3]],
-  Orange: [["Fullerton",33.8705,-117.9243,166.5],["Anaheim ARTIC",33.8073,-117.8834,170.7],
-    ["Orange",33.7876,-117.8687,172.6],["Santa Ana",33.7515,-117.8595,177.2],
-    ["Tustin",33.7069,-117.8180,180.0],["Irvine",33.6532,-117.7350,185.5],
-    ["Laguna Niguel / Mission Viejo",33.5312,-117.6754,192.5],
-    ["San Juan Capistrano",33.5010,-117.6633,197.7],["San Clemente",33.4211,-117.6197,203.6],
-    ["San Clemente Pier",33.4179,-117.6205,204.6],["Int 206 / Calafia",33.4048,-117.6011,206.0],
-    ["CP Songs",33.3800,-117.5600,207.7]],
-  Olive: [["La Palma Ave, Anaheim",33.8400,-117.8700,1.2]],
-  PVL: [["Riverside Hunter Park",33.9702,-117.3560,70.5],
-    ["Moreno Valley / March Field",33.8892,-117.2612,73.5],
-    ["Perris Downtown",33.7830,-117.2270,81.6],["South Perris",33.7480,-117.2200,85.2]],
-  River: [["CP Dayton / LAUS throat",34.0600,-118.2300,143.5],
-    ["Redondo Junction",34.0290,-118.2230,140.9],["Commerce",33.9950,-118.1600,138.0]],
-  Pasadena: [["Pasadena",34.1478,-118.1445,110.6]]
+  "Orange": [
+    [166,33.86216,-117.91123], [167,33.84777,-117.90989], [168,33.83378,-117.90527], [169,33.81981,-117.90061], [170,33.80748,-117.89235], [171,33.80205,-117.87632],
+    [172,33.79731,-117.8599], [173,33.78377,-117.85743], [174,33.76948,-117.85585], [175,33.75497,-117.85596], [176,33.7409,-117.85282], [177,33.7315,-117.83963],
+    [178,33.72222,-117.82628], [179,33.71293,-117.81294], [180,33.70364,-117.7996], [181,33.69435,-117.78627], [182,33.68506,-117.77294], [183,33.67577,-117.75961],
+    [184,33.66648,-117.74628], [185,33.65718,-117.73296], [186,33.64788,-117.71964], [187,33.6385,-117.7064], [188,33.6276,-117.69494], [189,33.61675,-117.68345],
+    [190,33.60385,-117.67551], [191,33.58942,-117.674], [192,33.57493,-117.67344], [193,33.56045,-117.67451], [194,33.54596,-117.67439], [195,33.53154,-117.67524],
+    [196,33.51764,-117.67026], [197,33.50396,-117.66451], [198,33.48954,-117.66467], [199,33.4785,-117.6751], [200,33.46484,-117.68062], [201,33.45547,-117.66803],
+    [202,33.44754,-117.65358], [203,33.43808,-117.6405], [204,33.4276,-117.62863], [205,33.41667,-117.61744], [206,33.40533,-117.60667], [207,33.39269,-117.5984]],
+  "Olive": [
+    [0,33.86777,-117.83045], [1,33.85729,-117.83958], [2,33.8433,-117.84422], [3,33.82932,-117.84885], [4,33.81534,-117.85348], [5,33.80137,-117.8574]],
+  "Pasadena": [
+    [106,34.09396,-117.73799], [107,34.09415,-117.75542], [108,34.09831,-117.77213], [109,34.10135,-117.7891], [110,34.10521,-117.8059], [111,34.11029,-117.82215],
+    [112,34.12208,-117.83204], [113,34.12977,-117.84348], [114,34.12979,-117.86093], [115,34.13766,-117.87536], [116,34.13674,-117.89236], [117,34.13487,-117.90946],
+    [118,34.1299,-117.92585], [119,34.1291,-117.943]],
+  "Rialto": [
+    [536,34.10145,-117.37269], [537,34.10141,-117.35525]],
+  "PVL": [
+    [0,34.01343,-117.3338], [65,34.00999,-117.33814], [66,34.00062,-117.33432], [67,33.98708,-117.32998], [68,33.97975,-117.31597], [69,33.97123,-117.30878],
+    [70,33.95873,-117.30734], [71,33.94666,-117.29795], [72,33.93377,-117.2911], [73,33.91953,-117.28939], [74,33.90712,-117.28218], [75,33.89448,-117.27399],
+    [76,33.88084,-117.26805], [77,33.8672,-117.26212], [78,33.85366,-117.25624], [79,33.84001,-117.25034], [80,33.82638,-117.2444], [81,33.81274,-117.23848],
+    [82,33.79908,-117.23262], [83,33.78509,-117.22929], [84,33.77375,-117.22185], [85,33.76524,-117.20778]],
+  "River": [
+    [0,34.05448,-118.23498], [1,34.06533,-118.22609], [2,34.07953,-118.22697], [3,34.09298,-118.23007], [141,34.04873,-118.23041], [142,34.03447,-118.22765],
+    [143,34.02018,-118.22472], [481,34.07723,-118.22533], [482,34.06304,-118.22562], [483,34.04932,-118.2291], [484,34.03506,-118.22667]],
+  "San Gabriel": [
+    [1,34.05937,-118.22609], [2,34.05614,-118.21162], [3,34.05598,-118.19507], [4,34.05884,-118.17847], [5,34.06272,-118.16222], [6,34.07038,-118.14743],
+    [7,34.07155,-118.13036], [8,34.07176,-118.11292], [9,34.07198,-118.09549], [10,34.07219,-118.07806], [11,34.0724,-118.06063], [12,34.07441,-118.04391],
+    [13,34.07338,-118.03041], [14,34.06413,-118.01698], [15,34.05502,-118.00343], [16,34.05456,-117.99019], [17,34.06589,-117.9793], [18,34.07678,-117.96779],
+    [19,34.08765,-117.95624], [20,34.09246,-117.94104], [21,34.09219,-117.92361], [22,34.0921,-117.90617], [23,34.09211,-117.88873], [24,34.09212,-117.87129],
+    [25,34.09727,-117.85502], [26,34.10124,-117.83846], [27,34.10124,-117.82102], [28,34.10123,-117.80358], [29,34.10004,-117.78631], [30,34.09582,-117.76963],
+    [31,34.09366,-117.75263], [32,34.09378,-117.7352], [33,34.09396,-117.71777], [34,34.09398,-117.70033], [35,34.09389,-117.6829], [36,34.09439,-117.66549],
+    [37,34.09443,-117.64805], [38,34.09273,-117.63084], [39,34.09257,-117.61341], [40,34.09202,-117.596], [41,34.09194,-117.57856], [42,34.09191,-117.56112],
+    [43,34.09238,-117.54369], [44,34.09284,-117.52626], [45,34.09329,-117.50883], [46,34.09375,-117.4914], [47,34.09419,-117.47397], [48,34.09464,-117.45654],
+    [49,34.09508,-117.43911], [50,34.09552,-117.42167], [51,34.09595,-117.40424], [52,34.09638,-117.38681], [53,34.09681,-117.36938], [54,34.09723,-117.35194],
+    [55,34.10323,-117.33635], [56,34.10423,-117.31947], [57,34.10248,-117.30421]],
+  "Valley": [
+    [3,34.09298,-118.23007], [4,34.10356,-118.24095], [5,34.11559,-118.25034], [6,34.12668,-118.26151], [7,34.13993,-118.26857], [8,34.15327,-118.27544],
+    [9,34.16395,-118.28688], [10,34.17201,-118.30139], [11,34.18093,-118.31509], [12,34.19109,-118.32753], [13,34.20029,-118.34103], [14,34.2095,-118.35453],
+    [15,34.2187,-118.36804], [16,34.22807,-118.38136], [17,34.2389,-118.39297], [18,34.2498,-118.4045], [19,34.2607,-118.41604], [20,34.2716,-118.42757],
+    [21,34.2825,-118.43911], [22,34.29314,-118.45097], [23,34.30302,-118.46376], [24,34.31284,-118.47663], [25,34.3171,-118.49286], [26,34.32754,-118.50316],
+    [27,34.3406,-118.51055], [28,34.354,-118.51726], [29,34.36688,-118.52321], [30,34.38012,-118.5274], [31,34.39235,-118.53682], [32,34.40636,-118.53935],
+    [33,34.42065,-118.54144], [34,34.41475,-118.52805], [35,34.41631,-118.51236], [36,34.42076,-118.49599], [37,34.41639,-118.48098], [38,34.40877,-118.46708],
+    [39,34.40978,-118.44962], [40,34.41353,-118.43319], [41,34.42111,-118.41862], [42,34.42503,-118.40301], [43,34.43035,-118.38757], [44,34.43374,-118.37285],
+    [45,34.43064,-118.35638], [46,34.43426,-118.34404], [47,34.43913,-118.32786], [48,34.4415,-118.31154], [49,34.44225,-118.29608], [50,34.44151,-118.28031],
+    [51,34.4404,-118.26415], [52,34.43882,-118.24812], [53,34.43733,-118.23147], [54,34.44042,-118.21578], [55,34.45018,-118.20361], [56,34.46257,-118.19684],
+    [57,34.47182,-118.18562], [58,34.4756,-118.17047], [59,34.47967,-118.15448], [60,34.48458,-118.13839], [61,34.49354,-118.12468], [62,34.50448,-118.11414],
+    [63,34.51573,-118.10371], [64,34.52407,-118.08988], [65,34.53341,-118.10122], [66,34.54582,-118.11031], [67,34.55933,-118.11552], [68,34.5737,-118.11654],
+    [69,34.58808,-118.11882], [70,34.60247,-118.12111], [71,34.61685,-118.12339], [72,34.63124,-118.12567], [73,34.64562,-118.12794], [74,34.66001,-118.13023],
+    [75,34.6744,-118.1325], [76,34.68878,-118.13478]],
+  "Ventura": [
+    [426,34.28374,-118.89957], [427,34.28489,-118.88162], [428,34.28542,-118.8642], [429,34.2901,-118.84769], [430,34.28993,-118.83188], [431,34.28704,-118.81494],
+    [432,34.28118,-118.7997], [433,34.27772,-118.78308], [434,34.2728,-118.7667], [435,34.27196,-118.74936], [436,34.27196,-118.73188], [437,34.27196,-118.7144],
+    [438,34.2712,-118.69709], [439,34.26562,-118.68147], [440,34.26152,-118.66505], [441,34.2658,-118.64968], [442,34.26443,-118.63241], [443,34.26459,-118.61529],
+    [444,34.27214,-118.60335], [445,34.25968,-118.5995], [446,34.24531,-118.59834], [447,34.23832,-118.58394], [448,34.23497,-118.56694], [449,34.23163,-118.54994],
+    [450,34.22828,-118.53295], [451,34.22493,-118.51595], [452,34.22158,-118.49896], [453,34.21823,-118.48196], [454,34.21488,-118.46497], [455,34.21157,-118.44797],
+    [456,34.20822,-118.43098], [457,34.20486,-118.41399], [458,34.20151,-118.397], [459,34.19815,-118.38001], [460,34.19479,-118.36303], [461,34.19143,-118.34604],
+    [462,34.18807,-118.32906]],
+  "Montalvo": [
+    [403,34.24994,-119.20811], [404,34.25359,-119.19139]]
 };
 const SUB_RANGE_CFG = {Valley:[0,80],Ventura:[418,490],Orange:[164,210],"San Gabriel":[15,60],
   PVL:[65,90],Olive:[0,4],River:[0,150],Montalvo:[398,410],"River West Bank":[0,10]};
@@ -601,16 +638,30 @@ const QUAKE_RULES_CFG = [
   {min_mag:6.0,radius_mi:100,level:3,action:"Stop trains. Inspect every affected subdivision before movement."},
   {min_mag:5.0,radius_mi:50, level:2,action:"Inspect every affected subdivision."}
 ];
-const CORRIDORS = {
-  "Lancaster":[34.6975,-118.1367,"Valley",76.3], "Palmdale":[34.5794,-118.1116,"Valley",65.6],
-  "Vincent Grade/Acton":[34.4930,-118.1866,"Valley",55.0], "Santa Clarita":[34.4159,-118.4884,"Valley",33.0],
-  "Sylmar":[34.3105,-118.4266,"Valley",17.5], "Chatsworth":[34.2528,-118.6018,"Ventura",445.4],
-  "Simi Valley":[34.2707,-118.7327,"Ventura",439.0], "Camarillo":[34.2160,-119.0378,"Ventura",424.0],
-  "Pasadena":[34.1478,-118.1445,"Pasadena",110.6], "Rancho Cucamonga":[34.1063,-117.5670,"San Gabriel",43.0],
-  "Rialto":[34.1064,-117.3789,"San Gabriel",52.8], "San Bernardino":[34.1053,-117.3053,"San Gabriel",56.3],
-  "Riverside":[33.9702,-117.3560,"PVL",70.5], "Perris":[33.7830,-117.2270,"PVL",81.6],
-  "Anaheim":[33.8073,-117.8834,"Orange",170.7], "Irvine":[33.6532,-117.7350,"Orange",185.5],
-  "San Clemente":[33.4211,-117.6197,"Orange",203.6], "LA Union Station":[34.0561,-118.2365,"River",143.5]
+/* Forecast points, roughly every 12 miles along each subdivision, taken from
+   the same milepost geometry: [milepost, lat, lon]. */
+const FORECAST_PTS = {
+  "Orange": [
+    [166,33.86216,-117.91123], [178,33.72222,-117.82628], [190,33.60385,-117.67551], [202,33.44754,-117.65358], [207,33.39269,-117.5984]],
+  "Olive": [
+    [0,33.86777,-117.83045], [5,33.80137,-117.8574]],
+  "Pasadena": [
+    [106,34.09396,-117.73799], [118,34.1299,-117.92585]],
+  "Rialto": [
+    [536,34.10145,-117.37269]],
+  "PVL": [
+    [0,34.01343,-117.3338], [65,34.00999,-117.33814], [77,33.8672,-117.26212], [85,33.76524,-117.20778]],
+  "River": [
+    [0,34.05448,-118.23498], [141,34.04873,-118.23041], [481,34.07723,-118.22533]],
+  "San Gabriel": [
+    [1,34.05937,-118.22609], [13,34.07338,-118.03041], [25,34.09727,-117.85502], [37,34.09443,-117.64805], [49,34.09508,-117.43911], [57,34.10248,-117.30421]],
+  "Valley": [
+    [3,34.09298,-118.23007], [15,34.2187,-118.36804], [27,34.3406,-118.51055], [39,34.40978,-118.44962], [51,34.4404,-118.26415], [63,34.51573,-118.10371],
+    [75,34.6744,-118.1325]],
+  "Ventura": [
+    [426,34.28374,-118.89957], [438,34.2712,-118.69709], [450,34.22828,-118.53295], [462,34.18807,-118.32906]],
+  "Montalvo": [
+    [403,34.24994,-119.20811]]
 };
 const HEAT_ALERT_F = 100, HEAT_WATCH_F = 95, HEAT_DAYS = 5;
 
@@ -893,16 +944,23 @@ function calloutsFromRisc(risc, reportDate){
    Live feeds
    ============================================================ */
 async function fetchWeather(){
-  const out={}, names=Object.keys(CORRIDORS);
-  await Promise.all(names.map(async n=>{
-    const [la,lo,sub,mp]=CORRIDORS[n];
-    const j = await fetch('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo
-      +'&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit'
-      +'&timezone=America%2FLos_Angeles&forecast_days='+HEAT_DAYS).then(r=>r.json());
-    out[n]={days:j.daily.time, sub, mp, tmax:j.daily.temperature_2m_max,
-            tmin:j.daily.temperature_2m_min, phrase:[]};
-  }));
-  out._meta={source:'Open-Meteo', alert_f:HEAT_ALERT_F, watch_f:HEAT_WATCH_F};
+  // every point on the railroad in one request, so it stays fast however many there are
+  const flat=[];
+  Object.entries(FORECAST_PTS).forEach(([sub,pts])=>
+    pts.forEach(p=>flat.push({sub, mp:p[0], lat:p[1], lon:p[2]})));
+  const j = await fetch('https://api.open-meteo.com/v1/forecast'
+    +'?latitude='+flat.map(p=>p.lat).join(',')
+    +'&longitude='+flat.map(p=>p.lon).join(',')
+    +'&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit'
+    +'&timezone=America%2FLos_Angeles&forecast_days='+HEAT_DAYS).then(r=>r.json());
+  const rows = Array.isArray(j) ? j : [j];
+  const out={};
+  flat.forEach((p,i)=>{
+    const r=rows[i]; if(!r || !r.daily) return;
+    out[p.sub+' MP '+p.mp] = {sub:p.sub, mp:p.mp, days:r.daily.time,
+      tmax:r.daily.temperature_2m_max, tmin:r.daily.temperature_2m_min};
+  });
+  out._meta={source:'Open-Meteo', alert_f:HEAT_ALERT_F, watch_f:HEAT_WATCH_F, points:flat.length};
   return out;
 }
 
@@ -1173,8 +1231,9 @@ async function boot(){
     wireDrop('gtbZone','gtbFile',handleGtb);
     wireDrop('riscZone','riscFile',handleRisc);
     document.getElementById('btnPublish').addEventListener('click', publish);
-    ['inDelays','inManager','inPlan'].forEach(id=>
+    ['inDelays','inManager'].forEach(id=>
       document.getElementById(id).addEventListener('change', readEntry));
+    document.getElementById('inPlan').addEventListener('input', readEntry);
     bindCounters();
     document.getElementById('formA').addEventListener('blur', e=>{
       const td=e.target.closest && e.target.closest('td.reason'); if(!td) return;
@@ -1197,6 +1256,9 @@ async function boot(){
       DATA = Object.assign(emptyData(), row.payload);
       PUBLISHED = {published_by:row.published_by, published_at:row.published_at};
       document.getElementById('inDelays').value = DATA.safety.track_caused_delays || '';
+      document.getElementById('inManager').value = (DATA.managers[0]||{}).name || '';
+      document.getElementById('inPlan').value = (DATA.work_plan||[])
+        .map(g=>g.group+':\n'+g.items.map(i=>i.who+' - '+i.task).join('\n')).join('\n\n');
       document.getElementById('inManager').value = (DATA.managers[0]||{}).name || '';
       setStatus('pubStatus','ok','Showing the report published by '
         + esc((row.published_by||'someone')) + '. Drop new files to replace it.');
@@ -1441,7 +1503,14 @@ function chartWeek(S){
    level comes from the magnitude/radius table in the build script.
    ============================================================ */
 const MI_PER_DEG = 69.0;
-function projDist(qlat, qlon, a, b){          // point to segment; flat earth is fine at this scale
+// route points are [milepost, lat, lon] straight off the PTC KMLs
+const SEG_GAP_MI = 3;                        // beyond this the two points are not connected track
+function pointDist(qlat, qlon, p){
+  const k=Math.cos(qlat*Math.PI/180);
+  const dx=(p[2]-qlon)*MI_PER_DEG*k, dy=(p[1]-qlat)*MI_PER_DEG;
+  return Math.sqrt(dx*dx+dy*dy);
+}
+function projDist(qlat, qlon, a, b){         // point to segment; flat earth is fine at this scale
   const k = Math.cos(qlat*Math.PI/180);
   const ax=(a[2]-qlon)*MI_PER_DEG*k, ay=(a[1]-qlat)*MI_PER_DEG;
   const bx=(b[2]-qlon)*MI_PER_DEG*k, by=(b[1]-qlat)*MI_PER_DEG;
@@ -1449,7 +1518,7 @@ function projDist(qlat, qlon, a, b){          // point to segment; flat earth is
   let t = len2 ? -(ax*dx+ay*dy)/len2 : 0;
   t = Math.max(0, Math.min(1, t));
   const px=ax+t*dx, py=ay+t*dy;
-  return {dist:Math.sqrt(px*px+py*py), mp:a[3]+t*(b[3]-a[3]), t};
+  return {dist:Math.sqrt(px*px+py*py), mp:a[0]+t*(b[0]-a[0]), t};
 }
 // Closest approach to EVERY subdivision, not just the nearest one - an event at
 // or above the trigger magnitude calls for inspection on each sub inside the radius.
@@ -1458,18 +1527,13 @@ function subDistances(q){
   for(const [sub,pts] of Object.entries(R)){
     if(!pts || !pts.length) continue;
     let best=null;
-    if(pts.length===1){
-      const k=Math.cos(q.lat*Math.PI/180);
-      const dx=(pts[0][2]-q.lon)*MI_PER_DEG*k, dy=(pts[0][1]-q.lat)*MI_PER_DEG;
-      best={dist:Math.sqrt(dx*dx+dy*dy), mp:pts[0][3], near:pts[0][0]};
-    } else {
-      for(let i=0;i<pts.length-1;i++){
-        const r=projDist(q.lat,q.lon,pts[i],pts[i+1]);
-        if(!best||r.dist<best.dist)
-          best={dist:r.dist, mp:r.mp, near:(r.t<0.5?pts[i][0]:pts[i+1][0])};
-      }
+    const take = r => { if(!best || r.dist<best.dist) best=r; };
+    for(let i=0;i<pts.length;i++){
+      take({dist:pointDist(q.lat,q.lon,pts[i]), mp:pts[i][0]});
+      if(i+1<pts.length && (pts[i+1][0]-pts[i][0]) <= SEG_GAP_MI)
+        take(projDist(q.lat,q.lon,pts[i],pts[i+1]));
     }
-    out.push(Object.assign({sub}, best));
+    out.push({sub, dist:best.dist, mp:best.mp});
   }
   return out.sort((a,b)=>a.dist-b.dist);
 }
@@ -1509,7 +1573,7 @@ function renderSeismic(Q){
       +'<div class="qd"><b>M'+top.mag.toFixed(1)+'</b> '+esc(top.place)+', '+ago(top.time)+'. '
       + esc(top.rule.action)+' Affected subdivisions inside '+top.rule.radius_mi+' mi:<br>'
       + top.hit.map(h=>'<b>'+esc(h.sub)+'</b> \u2014 closest MP '+h.mp.toFixed(1)
-          +' near '+esc(h.near)+', '+h.dist.toFixed(0)+' mi from the epicenter').join('<br>')
+          +', '+h.dist.toFixed(1)+' mi from the epicenter').join('<br>')
       +'</div>';
   } else {
     const big = scored.length ? scored.reduce((a,b)=>b.mag>a.mag?b:a) : null;
@@ -1525,9 +1589,9 @@ function renderSeismic(Q){
   document.getElementById('qList').innerHTML = show.length ? show.map(q=>{
     const t = q.hit.length ? q.rule.level : 0;
     const where = q.hit.length
-      ? '<b>'+q.hit.map(h=>esc(h.sub)+' MP '+h.mp.toFixed(1)+' ('+h.dist.toFixed(0)+' mi)').join(' \u00b7 ')+'</b>'
+      ? '<b>'+q.hit.map(h=>esc(h.sub)+' MP '+h.mp.toFixed(1)+' ('+h.dist.toFixed(1)+' mi)').join(' \u00b7 ')+'</b>'
       : (q.near ? 'closest track: '+esc(q.near.sub)+' Sub MP '+q.near.mp.toFixed(1)
-                  +' \u00b7 '+q.near.dist.toFixed(0)+' mi \u2014 below trigger' : 'outside the mapped route');
+                  +' \u00b7 '+q.near.dist.toFixed(1)+' mi \u2014 below trigger' : 'outside the mapped route');
     return '<div class="qrow t'+t+'">'
       +'<div class="qmag">'+q.mag.toFixed(1)+'<small>mag</small></div>'
       +'<div><div class="qwhere">'+esc(q.place)
@@ -1549,8 +1613,8 @@ function renderSeismic(Q){
     + '<b>every</b> Metrolink subdivision inside the radius, not just the closest. Change the trigger '
     + 'or the radii in <b>refresh_track_dashboard.py</b> (QUAKE_TRIGGER_MAG, QUAKE_RULES). '
     + 'Distance and milepost come from '+Object.values(DATA.route||{}).reduce((n,v)=>n+v.length,0)
-    + ' route anchor points and are good to roughly a mile. Drop your crossing export '
-    + '(columns sub, mp, lat, lon) into <b>Track Geometry</b> to make it exact.</p>';
+    + ' milepost points read straight from the 2018 PTC subdivision KMLs, so the closest '
+    + 'approach is good to well under a mile.</p>';
 }
 
 /* ============================================================
@@ -1683,7 +1747,7 @@ function renderFormA(){
       +' \u00b7 '+t.miles.toFixed(1)+' mi</span></div>'
       +'<div class="tbl-scroll"><table><thead><tr>'
       +'<th>From MP</th><th>To MP</th><th>Miles</th><th>Track</th>'
-      +'<th>Psgr / Frt</th><th>Days</th><th>Bull.</th><th>Reason \u2014 click to edit</th>'
+      +'<th>Psgr / Frt</th><th>Bull.</th><th>Reason \u2014 click to edit</th>'
       +'</tr></thead><tbody>'
       + g.map(f=>{
           const len=Math.max(0,(+f.mp_to)-(+f.mp_from));
@@ -1693,7 +1757,6 @@ function renderFormA(){
             +'<td class="num dim">'+len.toFixed(2)+'</td>'
             +'<td>'+esc(f.track)+'</td>'
             +'<td class="num"><b>'+esc(f.slow)+'</b></td>'
-            +'<td class="num" style="color:'+ageCol+'">'+(f.age_days||0)+'</td>'
             +'<td class="num dim">'+esc(f.bulletin)+'</td>'
             +'<td class="reason" data-b="'+esc(f.bulletin)+'" contenteditable="true">'+esc(f.description)
               +(f.flagged?' <span class="tag red">action today</span>':'')
@@ -1768,16 +1831,23 @@ function renderHeat(){
 
   if(hotToday.length){
     st.innerHTML = '<div class="hs">Over '+ALERT+'\u00b0 today</div><div class="hd">'
-      + hotToday.map(h=>'<b>'+Math.round(h.t)+'\u00b0 '+esc(h.n)+'</b> \u2014 '+esc(h.sub)
-          +' Sub MP '+h.mp.toFixed(1)).join('<br>')
+      + (()=>{ const bySubHot={};
+          hotToday.forEach(h=>(bySubHot[h.sub]=bySubHot[h.sub]||[]).push(h));
+          return Object.keys(bySubHot).map(sb=>{
+          const g=bySubHot[sb].sort((a,b)=>a.mp-b.mp);
+          const hi=Math.max(...g.map(x=>x.t));
+          return '<b>'+esc(sb)+'</b> \u2014 peak <b>'+Math.round(hi)+'\u00b0</b> at MP '
+            + g.map(x=>x.mp.toFixed(0)+' ('+Math.round(x.t)+'\u00b0)').join(', ');
+        }).join('<br>'); })()
       + '</div>';
   } else {
     const later = hot.filter(h=>h.i>ti).sort((a,b)=>a.i-b.i||b.t-a.t);
     st.innerHTML = '<div class="hs">'+(peakToday.t>=WATCH?'Below '+ALERT+'\u00b0':'Normal')+'</div>'
-      +'<div class="hd">Hottest point today is <b>'+Math.round(peakToday.t)+'\u00b0 at '
-      + esc(peakToday.n)+'</b> ('+esc(peakToday.sub)+' Sub MP '+peakToday.mp.toFixed(1)+'). '
+      +'<div class="hd">Hottest point today is <b>'+Math.round(peakToday.t)+'\u00b0</b> on the <b>'
+      + esc(peakToday.sub)+'</b> Sub at MP '+peakToday.mp.toFixed(0)+'. '
       + (later.length ? 'First over '+ALERT+'\u00b0 in the forecast: <b>'+Math.round(later[0].t)
-          +'\u00b0 '+esc(later[0].n)+'</b> on '+dayName(later[0].d)+'.'
+          +'\u00b0</b> on the '+esc(later[0].sub)+' Sub at MP '+later[0].mp.toFixed(0)
+          +', '+dayName(later[0].d)+'.'
         : 'Nothing reaches '+ALERT+'\u00b0 in the next '+days.length+' days.')
       +'</div>';
   }
@@ -1801,21 +1871,35 @@ function renderHeat(){
   document.getElementById('heatNote').innerHTML =
     (HC.length ? '<b>'+HC.length+' heat condition'+(HC.length>1?'s are':' is')+' already in effect '
       +'per the bulletin</b>, shown above. ' : '')
-    + 'Forecast air temperature from <b>'+esc(meta.source)+'</b>, by point along the right of way. '
+    + 'Forecast air temperature from <b>'+esc(meta.source)+'</b> at <b>'+(meta.points||names.length)
+    + '</b> points along the right of way, about every 12 miles, using the milepost coordinates '
+    + 'from the PTC subdivision KMLs. '
     + 'Rail runs well above air temperature in direct sun \u2014 this is a planning aid, not a rail-temp reading.';
 
+  const bySub={};
+  names.forEach(n=>{ const v=W[n]; (bySub[v.sub]=bySub[v.sub]||[]).push(Object.assign({key:n}, v)); });
+  const subOrder=Object.keys(bySub).sort((a,b)=>
+    Math.max(...bySub[b].map(x=>Math.max(...x.tmax))) - Math.max(...bySub[a].map(x=>Math.max(...x.tmax))));
   document.getElementById('heatTbl').innerHTML =
-    '<thead><tr><th>Location</th><th>Sub</th><th>MP</th>'
-    + days.map(d=>'<th>'+dayName(d)+'</th>').join('')+'</tr></thead><tbody>'
-    + names.sort((a,b)=>Math.max(...W[b].tmax)-Math.max(...W[a].tmax)).map(n=>{
-        const v=W[n];
-        return '<tr><td><b>'+esc(n)+'</b></td><td>'+esc(v.sub)+'</td>'
-          +'<td class="num dim">'+v.mp.toFixed(1)+'</td>'
-          + v.tmax.map(t=>{
-              const c = t>=ALERT?'t100': t>=WATCH?'t95': t>=88?'t88':'';
-              return '<td class="num '+c+'">'+Math.round(t)+'\u00b0</td>';
-            }).join('')+'</tr>';
-      }).join('')+'</tbody>';
+    '<thead><tr><th>Subdivision</th><th>MP</th>'
+    + days.map(d=>'<th>'+dayName(d)+'</th>').join('')+'</tr></thead>'
+    + subOrder.map(sb=>{
+        const rows=bySub[sb].slice().sort((a,b)=>a.mp-b.mp);
+        const hotHere=rows.filter(r=>r.tmax[ti]>=ALERT).length;
+        return '<tbody class="subgrp"><tr class="subhdr"><td colspan="2"><b>'+esc(sb)+'</b>'
+          + (hotHere?' <span class="tag red">'+hotHere+' over '+ALERT+'\u00b0 today</span>':'')
+          + '</td>'
+          + days.map((d,i)=>{ const mx=Math.max(...rows.map(r=>r.tmax[i]));
+              const c = mx>=ALERT?'t100': mx>=WATCH?'t95': mx>=88?'t88':'';
+              return '<td class="num '+c+'">'+Math.round(mx)+'\u00b0</td>'; }).join('')
+          + '</tr>'
+          + rows.map(r=>'<tr><td class="dim" style="padding-left:22px">'+esc(sb)+'</td>'
+              +'<td class="num dim">'+r.mp.toFixed(0)+'</td>'
+              + r.tmax.map(t=>{ const c=t>=ALERT?'t100': t>=WATCH?'t95': t>=88?'t88':'';
+                  return '<td class="num '+c+'">'+Math.round(t)+'\u00b0</td>'; }).join('')
+              +'</tr>').join('')
+          + '</tbody>';
+      }).join('');
 }
 
 function renderPlan(){
