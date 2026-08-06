@@ -322,6 +322,13 @@ td.t88{color:var(--approach);font-weight:600}
   margin:0;padding:9px 15px 4px;color:var(--steel)}
 .miss td{background:#FCF0EF;box-shadow:inset 3px 0 0 var(--stop)}
 
+.cmeta{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 2px}
+.cmeta span{font-family:var(--mono);font-size:11px;color:var(--ink-2);
+  border:1px solid var(--rule-2);background:var(--paper);padding:2px 7px;white-space:nowrap}
+.cmeta .tno{color:var(--steel)}
+.card p.cout{font-size:12.5px;color:var(--steel);margin-top:6px;padding-top:6px;
+  border-top:1px dotted var(--rule)}
+
 /* ---------- RISC ---------- */
 .risc-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:1px;
   background:var(--rule);border:1px solid var(--rule);margin-bottom:12px}
@@ -923,7 +930,8 @@ async function pdfPages(doc){
     const c = await page.getTextContent();
     out.push({width:vp.width, height:vp.height,
       items:c.items.filter(it=>it.str.trim()).map(it=>({
-        x:it.transform[4], top:vp.height-it.transform[5], str:it.str.trim()}))});
+        x:it.transform[4], w:it.width||0,
+        top:vp.height-it.transform[5], str:it.str.trim()}))});
   }
   return out;
 }
@@ -1066,48 +1074,70 @@ function buildFromGtb(gtb, notes){
    Real text layer and a fixed column grid, so records are read by x position.
    Bands are fractions of page width, measured off the actual report.
 --------------------------------------------------------------------------- */
-const RISC_COLS = [["type",0,.101],["sub_mp",.101,.259],["body",.259,.511],
-  ["opened",.511,.606],["reason",.606,.669],["occurred",.669,.730],["closed",.730,.789],
-  ["hazmat",.789,.823],["trains",.823,.853],["mins",.853,.877],["status",.877,1.001]];
+// The column grid changes width from day to day because the table auto-sizes to
+// its content, so the columns are found per page from the vertical whitespace
+// gutters that run the full height of the table.
+const RISC_COLS = ['type','sub_mp','body','opened','reason','occurred','closed',
+                   'hazmat','trains','mins','status'];
+const RISC_TYPES = ['TRACK','SIGNAL','CROSSING','COMM','DETECTOR','PTC'];
 const R_DT     = /(\d{2}\/\d{2}\/\d{2})\s+(\d{2}:\d{2})/;
 const R_TICKET = /\b(\d{9,12})\b/;
 const R_REPORT = /Reported On\s+(\d{1,2})\/(\d{1,2})\/(\d{2})/i;
 const R_INC_MP = /\b(?:MP|M\.P\.|MILEPOST)\s*(\d+(?:\.\d+)?)/i;
 
-function riscCol(x, w){
-  const f=x/w;
-  for(const [n,a,b] of RISC_COLS) if(f>=a && f<b) return n;
-  return 'status';
+function riscBounds(pg, items, minGap){
+  const W = Math.ceil(pg.width)+1, occ = new Uint8Array(W);
+  items.forEach(it=>{
+    const a=Math.max(0,Math.floor(it.x)), b=Math.min(W, Math.ceil(it.x+(it.w||0))+1);
+    for(let x=a;x<b;x++) occ[x]=1;
+  });
+  const runs=[]; let s=null;
+  for(let x=0;x<W;x++){
+    if(!occ[x]){ if(s===null) s=x; }
+    else { if(s!==null && x-s>=minGap) runs.push((s+x)/2); s=null; }
+  }
+  if(s!==null && W-s>=minGap) runs.push((s+W)/2);
+  return runs.slice(1,-1);                       // drop the page margins
 }
+
 function parseRiscPdf(pages){
   const tickets=[]; let reported=null;
-  pages.forEach((pg, pi)=>{
+  pages.forEach((pg,pi)=>{
     const all = pg.items.map(i=>i.str).join(' ');
     if(!reported){ const m=R_REPORT.exec(all);
       if(m) reported='20'+m[3]+'-'+String(+m[1]).padStart(2,'0')+'-'+String(+m[2]).padStart(2,'0'); }
-    if(pi===0) return;                                   // page 1 is the summary table
-    const minTop = pg.height*0.155;
-    const starts=[...new Set(pg.items.filter(i=>riscCol(i.x,pg.width)==='type' && i.top>minTop)
+    if(pi===0) return;                            // page 1 is the summary table
+
+    const body = pg.items.filter(i=>i.top > pg.height*0.14);
+    const bounds = riscBounds(pg, body, 5);
+    if(bounds.length < 8) return;
+    const col = x => { let i=0; while(i<bounds.length && x>=bounds[i]) i++;
+                       return RISC_COLS[i] || 'status'; };
+
+    const starts=[...new Set(body
+      .filter(i=>col(i.x)==='type' && RISC_TYPES.indexOf(i.str.trim().toUpperCase())>=0)
       .map(i=>Math.round(i.top*10)/10))].sort((a,b)=>a-b);
-    starts.forEach((top,i)=>{
-      const end = (i+1<starts.length) ? starts[i+1] : 1e9;
+
+    starts.forEach((top,k)=>{
+      const end = (k+1<starts.length) ? starts[k+1] : 1e9;
       const cells={};
-      pg.items.forEach(it=>{ if(it.top>=top-1 && it.top<end-1)
-        (cells[riscCol(it.x,pg.width)]=cells[riscCol(it.x,pg.width)]||[]).push(it); });
+      body.forEach(it=>{ if(it.top>=top-1 && it.top<end-1){
+        const c=col(it.x); (cells[c]=cells[c]||[]).push(it); }});
       if(!cells.type) return;
-      const joined = k => (cells[k]||[]).slice()
+      const joined = key => (cells[key]||[]).slice()
         .sort((a,b)=>(Math.round(a.top*10)-Math.round(b.top*10))||(a.x-b.x))
         .map(w=>w.str).join(' ').replace(/\s+/g,' ').trim();
-      const body=joined('body');
-      const cut=body.indexOf('CLOSEOUT:');
-      const inc = (cut>=0?body.slice(0,cut):body).replace(/^INCIDENT:\s*/,'').trim();
-      const clo = cut>=0?body.slice(cut+9).trim():'';
+
+      const blob=joined('body');
+      const cut=blob.indexOf('CLOSEOUT:');
+      const inc=(cut>=0?blob.slice(0,cut):blob).replace('INCIDENT:','').trim();
+      const clo=cut>=0?blob.slice(cut+9).trim():'';
       const sm=joined('sub_mp'); const mm=/^(.*?)\s+(\d+(?:\.\d+)?)\s*(.*)$/.exec(sm);
       const occ=R_DT.exec(joined('occurred')), cls=R_DT.exec(joined('closed'));
       const stx=joined('status'), tno=R_TICKET.exec(stx), mn=/\d+/.exec(joined('mins'));
       const op=joined('opened').split(' ');
-      const im=R_INC_MP.exec(inc);
       const mp = mm?parseFloat(mm[2]):null;
+      const im = R_INC_MP.exec(inc);
       tickets.push({type:joined('type'), sub:(mm?mm[1].trim():sm), mp,
         asset:(mm?mm[3].trim():''), incident:inc, closeout:clo,
         opened_by:op[0]||'', maintainer:op.slice(1).join(' ').trim(),
@@ -1132,9 +1162,11 @@ function calloutsFromRisc(risc, reportDate){
     sub: SUB_TITLE(t.sub),
     responder: t.maintainer || t.opened_by || '\u2014',
     cause: t.reason || 'Track',
-    description: t.incident + (t.closeout ? ' \u2014 ' + t.closeout : ''),
+    description: t.incident,
+    closeout: t.closeout,
     mp: t.incident_mp, ticket: t.ticket, status: t.status,
-    occurred: t.occurred, closed: t.closed, mins: t.mins
+    occurred: t.occurred, closed: t.closed, mins: t.mins,
+    trains: t.trains, asset: t.asset
   }));
 }
 
@@ -2046,14 +2078,22 @@ function renderCallouts(){
   document.getElementById('coCount').textContent = on.length+' in last 24 hours';
   document.getElementById('callouts').innerHTML = on.length? on.map(c=>
     '<div class="card'+(severe.test(c.cause||'')?' sev':'')+'">'
-    +'<div class="ch"><span class="cause">'+esc(c.cause)+'</span>'
+    +'<div class="ch"><span class="cause">'+esc(c.cause||'Track')+'</span>'
     +'<span class="tag sub">'+esc(c.sub)+(c.mp!=null?' MP '+esc(c.mp):'')+'</span>'
-    +'<span class="tag">'+esc(c.responder)+'</span>'
-    +(c.occurred?'<span class="tag">'+esc(String(c.occurred).slice(9))
-       +(c.closed?'\u2013'+esc(String(c.closed).slice(9)):'')+'</span>':'')
-    +(c.status==='OPEN'?'<span class="tag red">still open</span>':'')
-    +(c.ticket?'<span class="tag">#'+esc(c.ticket)+'</span>':'')+'</div>'
-    +'<p>'+esc(c.description)+'</p></div>').join('')
+    +(c.status==='OPEN'?'<span class="tag red">still open</span>'
+                       :'<span class="tag grn">closed</span>')+'</div>'
+    +'<div class="cmeta">'
+      +(c.occurred?'<span>'+esc(String(c.occurred).slice(9))
+         +(c.closed?' \u2013 '+esc(String(c.closed).slice(9)):' \u2013 open')+'</span>':'')
+      +(c.responder&&c.responder!=='\u2014'?'<span>'+esc(c.responder)+'</span>':'')
+      +(c.mins?'<span>'+c.mins+' delay min</span>':'')
+      +((c.trains||[]).length?'<span>'+esc(c.trains.join(', '))+'</span>':'')
+      +(c.ticket?'<span class="tno">#'+esc(c.ticket)+'</span>':'')
+      +(c.asset?'<span>'+esc(c.asset)+'</span>':'')
+    +'</div>'
+    +'<p>'+esc(c.description)+'</p>'
+    +(c.closeout?'<p class="cout"><b>Closeout</b> '+esc(c.closeout)+'</p>':'')
+    +'</div>').join('')
     : '<div class="card"><div class="ch"><span class="cause">No call outs</span></div><p>Nothing reported in the last 24 hours.</p></div>';
 
   document.getElementById('staleCallouts').innerHTML = old.length?
