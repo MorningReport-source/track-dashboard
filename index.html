@@ -87,9 +87,12 @@ tr.flag td:first-child{box-shadow:inset 3px 0 0 var(--stop)}
 tr.coastal td{background:var(--tide-wash)}
 tr.coastal td:first-child{box-shadow:inset 3px 0 0 var(--tide)}
 
-td.reason{cursor:text;border-bottom:1px dotted var(--rule)}
-td.reason:hover{background:#F2F4F1}
-td.reason:focus{outline:2px solid var(--tide);outline-offset:-2px;background:#fff}
+td.cmt{cursor:text;min-width:190px;background:#FBFCF9;box-shadow:inset 2px 0 0 var(--rule)}
+td.cmt:empty::before{content:'click to add a comment';color:#A8AEB4;font-style:italic}
+td.cmt:hover{background:#F2F4F1}
+td.cmt:focus{outline:2px solid var(--tide);outline-offset:-2px;background:#fff}
+th.cmt-h{box-shadow:inset 2px 0 0 var(--rule)}
+td.bnote{font-size:12px;max-width:300px;line-height:1.45}
 
 /* ---------- grouped restriction tables ---------- */
 .grp{background:var(--card);border:1px solid var(--rule);border-top:2.5px solid var(--ink);
@@ -172,28 +175,15 @@ button.reset:hover{background:var(--tide-wash)}
 .qrules table{margin-top:9px;border:1px solid var(--rule);background:var(--card)}
 .qnote{font-size:12.5px;color:var(--ink-2);margin-top:10px;max-width:86ch}
 
-/* ---------- toolbar ---------- */
-.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px;
-  padding:10px 14px;background:var(--card);border:1px solid var(--rule)}
-.toolbar label{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;
-  font-size:11px;font-weight:600;color:var(--steel)}
-.toolbar select{font-family:var(--mono);font-size:13px;padding:5px 8px;
-  border:1px solid var(--rule);background:var(--paper);color:var(--ink);min-width:230px}
-.tool-btn{font-family:var(--disp);text-transform:uppercase;letter-spacing:.09em;font-weight:600;
-  font-size:12px;padding:6px 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);
-  cursor:pointer;margin-left:auto}
-.tool-btn:hover{background:var(--rule-2)}
-.mode-banner.archive{border-left-color:var(--tide);background:var(--tide-wash)}
-body.archived #intake{display:none}
-
 /* ---------- view vs edit ---------- */
 .mode-banner{margin-top:20px;padding:10px 15px;font-size:13.5px;background:var(--card);
   border:1px solid var(--rule);border-left:4px solid var(--clear)}
 .mode-banner.edit{border-left-color:var(--tide);background:var(--tide-wash)}
 .mode-banner.none{border-left-color:var(--approach);background:#FDF6E9}
 body.view-only #intake{display:none}
-body.view-only td.reason{cursor:default}
-body.view-only td.reason:hover{background:transparent}
+body.view-only td.cmt{cursor:default}
+body.view-only td.cmt:hover{background:#FBFCF9}
+body.view-only td.cmt:empty::before{content:'\u2014';font-style:normal;color:var(--steel)}
 
 /* ---------- safety counters ---------- */
 .ctrs{margin-top:14px;border:1px solid var(--rule);border-top:3px solid var(--clear);
@@ -252,34 +242,6 @@ body.view-only td.reason:hover{background:transparent}
 .pub-btn:hover{background:var(--tide);border-color:var(--tide)}
 .pub-btn:disabled{opacity:.5;cursor:default}
 .pub .drop-status{margin-top:0;flex:1;min-width:220px}
-
-/* ---------- coastal ---------- */
-.csub{font-family:var(--disp);text-transform:uppercase;letter-spacing:.11em;font-size:14px;
-  font-weight:700;margin:22px 0 10px;padding-bottom:5px;border-bottom:1.5px solid var(--ink)}
-.csub:first-child{margin-top:0}
-.ctoday{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px}
-.cc{background:var(--card);border:1px solid var(--rule);border-top:3px solid var(--tide);padding:12px 14px}
-.cc .k{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;font-size:11px;
-  font-weight:600;color:var(--steel);margin-bottom:6px}
-.cc .v{font-family:var(--mono);font-size:28px;font-weight:600;line-height:1.05}
-.cc .v small{font-size:14px;font-weight:400;color:var(--steel)}
-.cc .s{font-size:12px;color:var(--ink-2);margin-top:5px;line-height:1.45}
-.chip{display:inline-block;font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;
-  font-weight:700;font-size:15px;padding:4px 12px;color:#fff;line-height:1.2}
-.chip.sm{font-size:11.5px;padding:2px 9px;letter-spacing:.08em}
-.chip.n{background:var(--clear)} .chip.a{background:var(--approach)} .chip.x{background:var(--stop)}
-.cok{margin-top:12px;padding:9px 14px;background:#EDF6F1;border:1px solid var(--rule);
-  border-left:4px solid var(--clear);font-size:13px}
-.calert{margin-top:12px;padding:10px 14px;background:#FCF0EF;border:1px solid var(--rule);
-  border-left:4px solid var(--stop);font-size:13px;line-height:1.5}
-tr.lv-x td{background:#FCF0EF} tr.lv-a td{background:#FDFAF3}
-.clegend{display:flex;flex-wrap:wrap;gap:16px;font-family:var(--mono);font-size:11px;
-  color:var(--steel);margin-top:6px}
-.clegend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
-.cread{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--tide);
-  padding:14px 16px}
-.cread p{margin:0 0 10px;font-size:13.5px;line-height:1.6;max-width:82ch}
-.cread p:last-child{margin-bottom:0}
 
 /* ---------- heat ---------- */
 .heat-state{display:flex;flex-wrap:wrap;align-items:center;gap:16px;background:var(--card);
@@ -472,7 +434,7 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
 
 @media print{
   body{font-size:11pt}
-  .mode-banner,#intake,#checks,.toolbar{display:none}
+  .mode-banner,#intake,#checks{display:none}
   section{padding-top:22px}
   .expo,.quake-state,.heat-state{break-inside:avoid}
   .coastal{border-color:var(--rule)}
@@ -491,12 +453,6 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
   <div class="strip" id="kpi"></div>
   <div class="banner hide" id="liveBanner"></div>
 </header>
-
-<div class="toolbar">
-  <label for="archiveSel">Report date</label>
-  <select id="archiveSel"><option>loading…</option></select>
-  <button type="button" id="btnPdf" class="tool-btn">Save as PDF</button>
-</div>
 
 <div class="mode-banner" id="viewBanner"></div>
 
@@ -864,7 +820,7 @@ function emptyData(){
     safety:{injury_free_days:null, rule_violation_free_days:null, track_caused_delays:null},
     managers:[], stated_counts:{}, call_outs:[], form_a:[], form_b:[], work_plan:[],
     bulletins:[], risc:[], bulletin_checks:[], gtb:null, heat_conditions:[],
-    legacy_notes:[], notes:{}, counters:null,
+    legacy_notes:[], notes:{}, notes_b:{}, counters:null,
     route:ROUTE, sub_range:SUB_RANGE_CFG, quake_rules:QUAKE_RULES_CFG,
     quake_trigger_mag:QUAKE_TRIGGER, quake_unknown:QUAKE_UNKNOWN, quake_note:QUAKE_NOTE};
 }
@@ -1038,10 +994,10 @@ function whenDate(s){ const m=/^([A-Z]+)\s+(\d{1,2}),\s*(\d{4})/i.exec(s||''); i
             'october','november','december'].indexOf(m[1].toLowerCase());
   return mo<0?null:m[3]+'-'+String(mo+1).padStart(2,'0')+'-'+String(+m[2]).padStart(2,'0'); }
 
-function buildFromGtb(gtb, notes){
+function buildFromGtb(gtb, notes, notesB){
   const A=[], B=[];
   (gtb.items||[]).forEach(it=>{
-    const n = (notes||{})[it.bulletin] || {};
+    const n = (it.form==='B' ? (notesB||{}) : (notes||{}))[it.bulletin] || {};
     if(it.form==='A'){
       const posted = n.posted || '';
       const pv = parseFloat(String(posted).split('/')[0]);
@@ -1051,7 +1007,9 @@ function buildFromGtb(gtb, notes){
         reduction_mph: (pv && it.psgr!=null) ? Math.round(pv-it.psgr) : null,
         age_days: n.first_seen ? Math.round((Date.parse(DATA.report_date)-Date.parse(n.first_seen))/864e5) : 0,
         start: n.first_seen || null, work_type: n.work_type || '',
-        description: n.note || (it.notes||[]).join(' ').slice(0,90) || '(no reason recorded)',
+        bulletin_notes: (it.notes||[]).join(' ').slice(0,140),
+        comment: n.note || '',
+        description: n.note || '',
         flagged:false, active:true, on_gtb:true});
     } else if(it.form==='B'){
       const st=hhmm(it.from), en=hhmm(it.until);
@@ -1060,7 +1018,9 @@ function buildFromGtb(gtb, notes){
         sub:niceSub(it.sub), mp_from:it.mp_from, mp_to:it.mp_to, tracks:it.track||'',
         rwic:(it.rwic||'')+(it.rwic_name?' ('+it.rwic_name+')':''), company:n.company||'\u2014',
         start:st, end:en, shift:(sh>=17||(en&&eh<sh))?'night':'day',
-        project: n.project || (it.notes||[]).join(' ').slice(0,70) || '(not stated)',
+        bulletin_notes: (it.notes||[]).join(' ').slice(0,140),
+        comment: n.note || '',
+        project: n.project || '',
         active:true, on_gtb:true});
     }
   });
@@ -1227,7 +1187,7 @@ async function handleGtb(file){
     DATA.gtb = g;
     DATA.heat_conditions = heatConditions(g);
     DATA.report_date = whenDate(g.date+' 0000') || DATA.report_date;
-    const built = buildFromGtb(g, DATA.notes);
+    const built = buildFromGtb(g, DATA.notes, DATA.notes_b);
     DATA.form_a = built.A; DATA.form_b = built.B;
     await refreshChanges();
     const ab=(c.A||0)+(c.B||0);
@@ -1539,7 +1499,7 @@ async function showReport(date, rows){
 function applyMode(){
   document.body.classList.toggle('view-only', !EDIT_MODE);
   document.body.classList.toggle('archived', !!ARCHIVE);
-  document.querySelectorAll('td.reason').forEach(td=>{
+  document.querySelectorAll('td.cmt').forEach(td=>{
     if(EDIT_MODE) td.setAttribute('contenteditable','true');
     else td.removeAttribute('contenteditable');
   });
@@ -1593,14 +1553,20 @@ async function boot(){
       document.getElementById(id).addEventListener('change', readEntry));
     document.getElementById('inPlan').addEventListener('input', readEntry);
     bindCounters();
-    document.getElementById('formA').addEventListener('blur', e=>{
-      const td=e.target.closest && e.target.closest('td.reason'); if(!td) return;
-      const b=td.dataset.b, txt=td.textContent.trim();
-      const prev=DATA.notes[b]||{};
-      DATA.notes[b]=Object.assign({}, prev, {note:txt, first_seen: prev.first_seen||DATA.report_date});
-      const row=DATA.form_a.find(f=>f.bulletin===b); if(row) row.description=txt||'(no reason recorded)';
-      renderChecks();
-    }, true);
+    // one comment box per restriction and per work window, stored against the
+    // bulletin number so it comes back tomorrow
+    const saveComment = e=>{
+      const td=e.target.closest && e.target.closest('td.cmt'); if(!td) return;
+      const form=td.dataset.form, b=td.dataset.b, txt=td.textContent.trim();
+      const store = form==='B' ? (DATA.notes_b = DATA.notes_b||{}) : (DATA.notes = DATA.notes||{});
+      const prev = store[b] || {};
+      store[b] = Object.assign({}, prev, {note:txt, first_seen: prev.first_seen||DATA.report_date});
+      const rows = form==='B' ? DATA.form_b : DATA.form_a;
+      rows.filter(f=>f.bulletin===b).forEach(f=>{ f.comment=txt; f.description=txt; });
+      renderGtb(); renderChecks();
+    };
+    document.getElementById('formA').addEventListener('blur', saveComment, true);
+    document.getElementById('formB').addEventListener('blur', saveComment, true);
   }
 
   DATA.counters = await loadCounters();
@@ -2165,7 +2131,8 @@ function renderFormA(){
       +' \u00b7 '+t.miles.toFixed(1)+' mi</span></div>'
       +'<div class="tbl-scroll"><table><thead><tr>'
       +'<th>From MP</th><th>To MP</th><th>Miles</th><th>Track</th>'
-      +'<th>Psgr / Frt</th><th>Bull.</th><th>Reason \u2014 click to edit</th>'
+      +'<th>Psgr / Frt</th><th>Bull.</th><th>From the bulletin</th>'
+      +'<th class="cmt-h">Comment</th>'
       +'</tr></thead><tbody>'
       + g.map(f=>{
           const len=Math.max(0,(+f.mp_to)-(+f.mp_from));
@@ -2175,11 +2142,13 @@ function renderFormA(){
             +'<td class="num dim">'+len.toFixed(2)+'</td>'
             +'<td>'+esc(f.track)+'</td>'
             +'<td class="num"><b>'+esc(f.slow)+'</b></td>'
-            +'<td class="num dim">'+esc(f.bulletin)+'</td>'
-            +'<td class="reason" data-b="'+esc(f.bulletin)+'" contenteditable="true">'+esc(f.description)
-              +(f.is_new&&DATA.prev_date?' <span class="tag amb">new</span>':'')
+            +'<td class="num dim">'+esc(f.bulletin)
+              +(f.is_new&&DATA.prev_date?' <span class="tag amb">new</span>':'')+'</td>'
+            +'<td class="dim bnote">'+esc(f.bulletin_notes||'')
               +(f.flagged?' <span class="tag red">action today</span>':'')
-              +(coastal(f)?' <span class="tag tide">coastal watch</span>':'')+'</td></tr>';
+              +(coastal(f)?' <span class="tag tide">coastal watch</span>':'')+'</td>'
+            +'<td class="cmt" data-form="A" data-b="'+esc(f.bulletin)+'">'
+              +esc(f.comment||'')+'</td></tr>';
         }).join('')
       +'</tbody></table></div></div>';
   }).join('');
@@ -2211,7 +2180,8 @@ function renderFormB(){
       +' \u00b7 '+d+' day / '+(g.length-d)+' night</span></div>'
       +'<div class="tbl-scroll"><table><thead><tr>'
       +'<th>Start</th><th>End</th><th>Shift</th><th>From MP</th><th>To MP</th>'
-      +'<th>Tracks</th><th>RWIC</th><th>Bull.</th><th>Notes from the bulletin</th>'
+      +'<th>Tracks</th><th>RWIC</th><th>Bull.</th><th>From the bulletin</th>'
+      +'<th class="cmt-h">Comment</th>'
       +'</tr></thead><tbody>'
       + g.map(f=>'<tr class="'+(coastal(f)?'coastal':'')+'">'
           +'<td class="num"><b>'+esc(f.start)+'</b></td><td class="num">'+esc(f.end)+'</td>'
@@ -2220,7 +2190,10 @@ function renderFormB(){
           +'<td>'+esc(f.tracks)+'</td>'
           +'<td class="num" style="font-size:11.5px">'+esc(f.rwic)+'</td>'
           +'<td class="num dim">'+esc(f.bulletin)+'</td>'
-          +'<td>'+esc(f.project)+(coastal(f)?' <span class="tag tide">coastal watch</span>':'')+'</td></tr>').join('')
+          +'<td class="dim bnote">'+esc(f.bulletin_notes||'')
+            +(coastal(f)?' <span class="tag tide">coastal watch</span>':'')+'</td>'
+          +'<td class="cmt" data-form="B" data-b="'+esc(f.bulletin)+'">'
+            +esc(f.comment||'')+'</td></tr>').join('')
       +'</tbody></table></div></div>';
   }).join('');
 }
@@ -2437,26 +2410,24 @@ function renderGtb(){
     +'<td class="num">'+esc(i.mp_from)+'</td><td class="num">'+esc(i.mp_to)+'</td>'
     +'<td>'+esc(i.track)+'</td>'
     +'<td class="num"><b>'+(i.psgr==null?'\u2014':i.psgr+'/'+i.frt)+'</b></td>'
-    +'<td>'+(haveA.has(i.bulletin)?'<span class="tag grn">in workbook</span>'
-                                   :'<span class="tag red">missing from workbook</span>')+'</td></tr>').join('');
+    +'<td class="dim">'+esc(((DATA.notes||{})[i.bulletin]||{}).note||'')+'</td></tr>').join('');
   const rowsB = B.map(i=>'<tr class="'+(haveB.has(i.bulletin)?'':'miss')+'">'
     +'<td class="num"><b>'+esc(i.bulletin)+'</b></td><td>'+esc(i.sub)+'</td>'
     +'<td class="num">'+esc(i.mp_from)+'</td><td class="num">'+esc(i.mp_to)+'</td>'
     +'<td>'+esc(i.track)+'</td>'
     +'<td class="num">'+esc(i.from||'')+'</td><td class="num">'+esc(i.until||'')+'</td>'
     +'<td class="num" style="font-size:11.5px">'+esc(i.rwic||'')+'</td>'
-    +'<td>'+(haveB.has(i.bulletin)?'<span class="tag grn">in workbook</span>'
-                                   :'<span class="tag red">missing from workbook</span>')+'</td></tr>').join('');
+    +'<td class="dim">'+esc(((DATA.notes_b||{})[i.bulletin]||{}).note||'')+'</td></tr>').join('');
 
   el.innerHTML = '<div class="gtb"><div class="gtb-head"><h3>General Track Bulletin</h3>'
     +'<span class="n">No. '+esc(G.number)+'</span>'
     +'<span class="meta">'+esc(G.date)+'<br>'+esc(G.file)+'</span></div>'
     +'<h5>Form A \u2014 speed restrictions ('+A.length+')</h5>'
     +'<div class="tbl-scroll"><table><thead><tr><th>Bull.</th><th>Subdivision</th><th>From MP</th>'
-    +'<th>To MP</th><th>Track</th><th>Psgr / Frt</th><th></th></tr></thead><tbody>'+rowsA+'</tbody></table></div>'
+    +'<th>To MP</th><th>Track</th><th>Psgr / Frt</th><th>Comment</th></tr></thead><tbody>'+rowsA+'</tbody></table></div>'
     +'<h5>Form B \u2014 working limits ('+B.length+')</h5>'
     +'<div class="tbl-scroll"><table><thead><tr><th>Bull.</th><th>Subdivision</th><th>From MP</th>'
-    +'<th>To MP</th><th>Track</th><th>From</th><th>Until</th><th>RWIC</th><th></th></tr></thead><tbody>'
+    +'<th>To MP</th><th>Track</th><th>From</th><th>Until</th><th>RWIC</th><th>Comment</th></tr></thead><tbody>'
     +rowsB+'</tbody></table></div></div>';
   return true;
 }
@@ -2591,10 +2562,11 @@ function renderChecks(){
       +' gone from today\u2019s: '+DATA.lifted.map(b=>'#'+esc(b)).join(', ')
       +'. Lifted restrictions show nowhere else, so confirm the work is actually complete.');
 
-  const noReason=DATA.form_a.filter(f=>/no reason recorded/i.test(String(f.description)));
-  if(noReason.length) c.push('<b>'+noReason.length+'</b> restriction'+(noReason.length>1?'s have':' has')
-    +' no reason recorded: '+noReason.map(f=>'#'+esc(f.bulletin)).join(', ')
-    +'. Click the Reason cell to add one — it carries forward to tomorrow.');
+  const noteless=DATA.form_a.filter(f=>f.active && !String(f.comment||'').trim());
+  if(noteless.length) c.push('<b>'+noteless.length+'</b> Form A restriction'
+    +(noteless.length>1?'s have':' has')+' no comment yet: '
+    +noteless.map(f=>'#'+esc(f.bulletin)).join(', ')
+    +'. Click the Comment cell to add one — it carries forward to tomorrow.');
 
   (DATA.bulletin_checks||[]).forEach(x=>c.push(esc(x.text)
     .replace(/^(\d+)/,'<b>$1</b>')));
