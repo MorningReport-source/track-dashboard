@@ -1039,7 +1039,7 @@ function buildFromGtb(gtb, notes, notesB){
 // gutters that run the full height of the table.
 const RISC_COLS = ['type','sub_mp','body','opened','reason','occurred','closed',
                    'hazmat','trains','mins','status'];
-const RISC_TYPES = ['TRACK','SIGNAL','CROSSING','COMM','DETECTOR','PTC'];
+const RISC_TYPE_RE = /^(TRACK|SIGNAL|CROSSING|COMM|DETECTOR|PTC)\b/i;
 const R_DT     = /(\d{2}\/\d{2}\/\d{2})\s+(\d{2}:\d{2})/;
 const R_TICKET = /\b(\d{9,12})\b/;
 const R_REPORT = /Reported On\s+(\d{1,2})\/(\d{1,2})\/(\d{2})/i;
@@ -1075,7 +1075,7 @@ function parseRiscPdf(pages){
                        return RISC_COLS[i] || 'status'; };
 
     const starts=[...new Set(body
-      .filter(i=>col(i.x)==='type' && RISC_TYPES.indexOf(i.str.trim().toUpperCase())>=0)
+      .filter(i=>col(i.x)==='type' && RISC_TYPE_RE.test(i.str.trim()))
       .map(i=>Math.round(i.top*10)/10))].sort((a,b)=>a-b);
 
     starts.forEach((top,k)=>{
