@@ -284,6 +284,22 @@ td.t88{color:var(--approach);font-weight:600}
   margin:0;padding:9px 15px 4px;color:var(--steel)}
 .miss td{background:#FCF0EF;box-shadow:inset 3px 0 0 var(--stop)}
 
+p.readout{margin:0 0 4px;font-size:14px;line-height:1.6;color:var(--ink)}
+.colist{border:1px solid var(--rule);background:var(--card)}
+.corow{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:start;
+  padding:11px 14px;border-bottom:1px solid var(--rule-2)}
+.corow:last-child{border-bottom:none}
+.corow:hover{background:#F4F5F2}
+.corow.sev{background:#FCF3F2}
+.ctype{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;font-weight:700;
+  font-size:11px;color:#fff;background:var(--stop);padding:3px 0;text-align:center;
+  border-radius:2px;margin-top:2px}
+.ctext{font-size:13.5px;line-height:1.6;color:var(--ink-2)}
+.ctext b{color:var(--ink);font-weight:700}
+.cosub{color:var(--tide);font-weight:600}
+.copen{font-family:var(--disp);text-transform:uppercase;letter-spacing:.09em;font-weight:700;
+  font-size:10.5px;color:var(--approach);border:1px solid var(--approach);background:#FDF6E9;
+  padding:1px 6px;border-radius:2px;vertical-align:1px}
 .cmeta{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 2px}
 .cmeta span{font-family:var(--mono);font-size:11px;color:var(--ink-2);
   border:1px solid var(--rule-2);background:var(--paper);padding:2px 7px;white-space:nowrap}
@@ -1102,6 +1118,36 @@ function parseRiscPdf(pages){
 
 const SUB_TITLE = s => String(s||'').toLowerCase()
   .replace(/\b\w/g, c=>c.toUpperCase()).replace(/\bPvl\b/,'PVL');
+
+/* ---- readable ticket text --------------------------------------------------
+   "LOPEZ, DANIEL" is how RISC stores a name; a person reads "Daniel Lopez".
+   Usernames like RODRIGUEZJOS have no comma and are left out of the sentence.
+--------------------------------------------------------------------------- */
+function personName(s){
+  const t=String(s||'').trim();
+  if(!t || t.indexOf(',')<0) return '';
+  const [last, firstRaw] = t.split(',').map(x=>x.trim());
+  // a suffix belongs on the end of the whole name, not in the middle
+  const suf = /\b(JR|SR|II|III|IV)\.?$/i.exec(firstRaw);
+  const first = suf ? firstRaw.slice(0, suf.index).trim() : firstRaw;
+  const cap = x => x.replace(/\S+/g, w =>
+    w.length<=1 ? w.toUpperCase()
+      : w.replace(/^(\w)(.*)$/, (m,a,b)=>a.toUpperCase()+b.toLowerCase()));
+  const tail = suf ? ' ' + suf[1].replace(/^(\w)(.*)$/,(m,a,b)=>a.toUpperCase()+b.toLowerCase())
+                     .replace(/^(Ii|Iii|Iv)$/i, x=>x.toUpperCase()) + '.' : '';
+  return (cap(first)+' '+cap(last)+tail).replace(/\s+/g,' ').trim();
+}
+// "SG 44.14 ETIWANDA AVE|DOT#026151P" reads as "ETIWANDA AVE"
+function assetName(s){
+  return String(s||'').split('|')[0]
+    .replace(/^[A-Z]{2,3}[-\s]?\d+(\.\d+)?\s+/i,'').trim();
+}
+function ticketSentence(c){
+  const who = personName(c.responder);
+  const asset = assetName(c.asset);
+  const body = [c.description, c.closeout].filter(Boolean).join(' ');
+  return {asset, subUpper: String(c.sub||'').toUpperCase(), who, body};
+}
 
 function calloutsFromRisc(risc, reportDate){
   return (risc.tickets||[]).filter(t=>t.type==='TRACK').map(t=>({
@@ -2029,25 +2075,19 @@ function renderCallouts(){
   const on=DATA.call_outs.filter(c=>c.overnight), old=DATA.call_outs.filter(c=>!c.overnight);
   const severe=/strike|fatal|derail|fire|collision/i;
   document.getElementById('coCount').textContent = on.length+' in last 24 hours';
-  document.getElementById('callouts').innerHTML = on.length? on.map(c=>
-    '<div class="card'+(severe.test(c.cause||'')?' sev':'')+'">'
-    +'<div class="ch"><span class="cause">'+esc(c.cause||'Track')+'</span>'
-    +'<span class="tag sub">'+esc(c.sub)+(c.mp!=null?' MP '+esc(c.mp):'')+'</span>'
-    +(c.status==='OPEN'?'<span class="tag red">still open</span>'
-                       :'<span class="tag grn">closed</span>')+'</div>'
-    +'<div class="cmeta">'
-      +(c.occurred?'<span>'+esc(String(c.occurred).slice(9))
-         +(c.closed?' \u2013 '+esc(String(c.closed).slice(9)):' \u2013 open')+'</span>':'')
-      +(c.responder&&c.responder!=='\u2014'?'<span>'+esc(c.responder)+'</span>':'')
-      +(c.mins?'<span>'+c.mins+' delay min</span>':'')
-      +((c.trains||[]).length?'<span>'+esc(c.trains.join(', '))+'</span>':'')
-      +(c.ticket?'<span class="tno">#'+esc(c.ticket)+'</span>':'')
-      +(c.asset?'<span>'+esc(c.asset)+'</span>':'')
-    +'</div>'
-    +'<p>'+esc(c.description)+'</p>'
-    +(c.closeout?'<p class="cout"><b>Closeout</b> '+esc(c.closeout)+'</p>':'')
-    +'</div>').join('')
-    : '<div class="card"><div class="ch"><span class="cause">No call outs</span></div><p>Nothing reported in the last 24 hours.</p></div>';
+  document.getElementById('callouts').innerHTML = on.length
+    ? '<div class="colist">' + on.map(c=>{
+        const t = ticketSentence(c);
+        return '<div class="corow'+(severe.test(c.cause||'')?' sev':'')+'">'
+          +'<span class="ctype">Track</span>'
+          +'<div class="ctext"><b>'+esc(t.asset||t.subUpper)+'</b>'
+            +(t.asset?' on the <span class="cosub">'+esc(t.subUpper)+'</span>':'')
+            +(c.status==='OPEN'?' <span class="copen">open</span>':'')
+            +' \u2014 '+(t.who ? esc(t.who)+' responded to ' : '')
+            + esc(t.body)+'</div></div>';
+      }).join('') + '</div>'
+    : '<div class="colist"><div class="corow"><div class="ctext">No track call outs in the '
+      +'last 24 hours.</div></div></div>';
 
   document.getElementById('staleCallouts').innerHTML = old.length?
     '<div class="banner" style="display:block">'+old.length+' call-out row'+(old.length>1?'s':'')
