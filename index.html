@@ -531,19 +531,7 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
   <div id="staleCallouts"></div>
 </section>
 
-<section id="restrictions">
-  <div class="sec-head"><h2>Speed Restrictions · Form A</h2><div class="count" id="faCount"></div></div>
-  <p class="sec-note" id="faNote">Everything in effect as of this report, grouped by subdivision.
-  <b>Drop</b> is how much speed the restriction costs; <b>days</b> is how long it has been up.</p>
-  <div id="formA"></div>
-</section>
 
-<section id="windows">
-  <div class="sec-head"><h2>Work Windows · Form B</h2><div class="count" id="fbCount"></div></div>
-  <p class="sec-note">Only windows dated for this report, grouped by subdivision and ordered by
-  start time. Night windows are those starting at or after 17:00 or running past midnight.</p>
-  <div id="formB"></div>
-</section>
 
 <section id="bulletins">
   <div class="sec-head"><h2>Track Bulletins</h2><div class="count" id="bulCount"></div></div>
@@ -1563,10 +1551,9 @@ async function boot(){
       store[b] = Object.assign({}, prev, {note:txt, first_seen: prev.first_seen||DATA.report_date});
       const rows = form==='B' ? DATA.form_b : DATA.form_a;
       rows.filter(f=>f.bulletin===b).forEach(f=>{ f.comment=txt; f.description=txt; });
-      renderGtb(); renderChecks();
+      renderChecks();       // leave the cell alone - redrawing it would drop the caret
     };
-    document.getElementById('formA').addEventListener('blur', saveComment, true);
-    document.getElementById('formB').addEventListener('blur', saveComment, true);
+    document.getElementById('gtbPanel').addEventListener('blur', saveComment, true);
   }
 
   DATA.counters = await loadCounters();
@@ -2086,6 +2073,7 @@ function dropCell(f, maxDrop){
 }
 
 function renderFormA(){
+  if(!document.getElementById('formA')) return;      // section removed from the page
   const rows = DATA.form_a.filter(f=>f.active);
   if(!DATA.gtb){
     document.getElementById('faCount').textContent='waiting on the bulletin';
@@ -2155,6 +2143,7 @@ function renderFormA(){
 }
 
 function renderFormB(){
+  if(!document.getElementById('formB')) return;      // section removed from the page
   const rows = DATA.form_b.filter(f=>f.active);
   if(!DATA.gtb){
     document.getElementById('fbCount').textContent='waiting on the bulletin';
@@ -2410,24 +2399,26 @@ function renderGtb(){
     +'<td class="num">'+esc(i.mp_from)+'</td><td class="num">'+esc(i.mp_to)+'</td>'
     +'<td>'+esc(i.track)+'</td>'
     +'<td class="num"><b>'+(i.psgr==null?'\u2014':i.psgr+'/'+i.frt)+'</b></td>'
-    +'<td class="dim">'+esc(((DATA.notes||{})[i.bulletin]||{}).note||'')+'</td></tr>').join('');
+    +'<td class="cmt" data-form="A" data-b="'+esc(i.bulletin)+'">'
+    +esc(((DATA.notes||{})[i.bulletin]||{}).note||'')+'</td></tr>').join('');
   const rowsB = B.map(i=>'<tr class="'+(haveB.has(i.bulletin)?'':'miss')+'">'
     +'<td class="num"><b>'+esc(i.bulletin)+'</b></td><td>'+esc(i.sub)+'</td>'
     +'<td class="num">'+esc(i.mp_from)+'</td><td class="num">'+esc(i.mp_to)+'</td>'
     +'<td>'+esc(i.track)+'</td>'
     +'<td class="num">'+esc(i.from||'')+'</td><td class="num">'+esc(i.until||'')+'</td>'
     +'<td class="num" style="font-size:11.5px">'+esc(i.rwic||'')+'</td>'
-    +'<td class="dim">'+esc(((DATA.notes_b||{})[i.bulletin]||{}).note||'')+'</td></tr>').join('');
+    +'<td class="cmt" data-form="B" data-b="'+esc(i.bulletin)+'">'
+    +esc(((DATA.notes_b||{})[i.bulletin]||{}).note||'')+'</td></tr>').join('');
 
   el.innerHTML = '<div class="gtb"><div class="gtb-head"><h3>General Track Bulletin</h3>'
     +'<span class="n">No. '+esc(G.number)+'</span>'
     +'<span class="meta">'+esc(G.date)+'<br>'+esc(G.file)+'</span></div>'
     +'<h5>Form A \u2014 speed restrictions ('+A.length+')</h5>'
     +'<div class="tbl-scroll"><table><thead><tr><th>Bull.</th><th>Subdivision</th><th>From MP</th>'
-    +'<th>To MP</th><th>Track</th><th>Psgr / Frt</th><th>Comment</th></tr></thead><tbody>'+rowsA+'</tbody></table></div>'
+    +'<th>To MP</th><th>Track</th><th>Psgr / Frt</th><th class="cmt-h">Comment</th></tr></thead><tbody>'+rowsA+'</tbody></table></div>'
     +'<h5>Form B \u2014 working limits ('+B.length+')</h5>'
     +'<div class="tbl-scroll"><table><thead><tr><th>Bull.</th><th>Subdivision</th><th>From MP</th>'
-    +'<th>To MP</th><th>Track</th><th>From</th><th>Until</th><th>RWIC</th><th>Comment</th></tr></thead><tbody>'
+    +'<th>To MP</th><th>Track</th><th>From</th><th>Until</th><th>RWIC</th><th class="cmt-h">Comment</th></tr></thead><tbody>'
     +rowsB+'</tbody></table></div></div>';
   return true;
 }
