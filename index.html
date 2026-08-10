@@ -175,6 +175,20 @@ button.reset:hover{background:var(--tide-wash)}
 .qrules table{margin-top:9px;border:1px solid var(--rule);background:var(--card)}
 .qnote{font-size:12.5px;color:var(--ink-2);margin-top:10px;max-width:86ch}
 
+/* ---------- toolbar ---------- */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px;
+  padding:10px 14px;background:var(--card);border:1px solid var(--rule)}
+.toolbar label{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;
+  font-size:11px;font-weight:600;color:var(--steel)}
+.toolbar select{font-family:var(--mono);font-size:13px;padding:5px 8px;
+  border:1px solid var(--rule);background:var(--paper);color:var(--ink);min-width:230px}
+.tool-btn{font-family:var(--disp);text-transform:uppercase;letter-spacing:.09em;font-weight:600;
+  font-size:12px;padding:6px 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);
+  cursor:pointer;margin-left:auto}
+.tool-btn:hover{background:var(--rule-2)}
+.mode-banner.archive{border-left-color:var(--tide);background:var(--tide-wash)}
+body.archived #intake{display:none}
+
 /* ---------- view vs edit ---------- */
 .mode-banner{margin-top:20px;padding:10px 15px;font-size:13.5px;background:var(--card);
   border:1px solid var(--rule);border-left:4px solid var(--clear)}
@@ -450,7 +464,7 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
 
 @media print{
   body{font-size:11pt}
-  .mode-banner,#intake,#checks{display:none}
+  .mode-banner,#intake,#checks,.toolbar{display:none}
   section{padding-top:22px}
   .expo,.quake-state,.heat-state{break-inside:avoid}
   .coastal{border-color:var(--rule)}
@@ -469,6 +483,12 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
   <div class="strip" id="kpi"></div>
   <div class="banner hide" id="liveBanner"></div>
 </header>
+
+<div class="toolbar">
+  <label for="archiveSel">Report date</label>
+  <select id="archiveSel"><option>loading&hellip;</option></select>
+  <button type="button" id="btnPdf" class="tool-btn">Save as PDF</button>
+</div>
 
 <div class="mode-banner" id="viewBanner"></div>
 
