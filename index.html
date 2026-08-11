@@ -366,7 +366,13 @@ tr.mine td{background:var(--tide-wash)}
 .checks .ok{color:var(--clear)}
 
 /* ---------- work plan ---------- */
-.plan{columns:2;column-gap:22px}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;align-items:start}
+.pgrp .grp-head h3{font-size:16px}
+.pgrp td{vertical-align:top}
+.prole{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;
+  color:var(--steel);margin-top:1px}
+tr.vacant td{background:#FCF3F2}
+tr.vacant td:first-child b{color:var(--stop)}
 .pgroup{break-inside:avoid;margin-bottom:16px;border-top:1.5px solid var(--ink);padding-top:8px}
 .pgroup h4{font-family:var(--disp);text-transform:uppercase;letter-spacing:.09em;font-size:14px;margin:0 0 6px}
 .pgroup .row{display:grid;grid-template-columns:150px 1fr;gap:10px;font-size:13px;padding:4px 0;
@@ -2375,15 +2381,28 @@ function renderPlan(){
   const items=DATA.work_plan.reduce((n,g)=>n+g.items.length,0);
   const vac=DATA.work_plan.reduce((n,g)=>n+g.items.filter(i=>/vacant/i.test(i.who)).length,0);
   document.getElementById('planCount').textContent = items+' assignments · '+vac+' vacant';
-  document.getElementById('plan').innerHTML = DATA.work_plan.map(g=>
-    '<div class="pgroup"><h4>'+esc(g.group)+'</h4>'
-    + g.items.map(i=>{
-        const parts=String(i.who).split(/\s*-\s*/);
-        const role=parts.length>1?parts[0]:'', who=parts.length>1?parts.slice(1).join(' - '):i.who;
-        return '<div class="row'+(/vacant/i.test(i.who)||/vacant/i.test(i.task)?' vacant':'')+'">'
-          +'<div class="who">'+esc(who)+(role?'<em>'+esc(role)+'</em>':'')+'</div>'
-          +'<div class="task">'+esc(i.task)+'</div></div>';
-      }).join('')+'</div>').join('');
+  if(!DATA.work_plan.length){
+    document.getElementById('plan').innerHTML =
+      '<div class="empty">No work plan entered yet for this report.</div>';
+    return;
+  }
+  document.getElementById('plan').innerHTML = DATA.work_plan.map(g=>{
+    const n=g.items.length;
+    const open=g.items.filter(i=>/vacant/i.test(i.who)||/vacant/i.test(i.task)).length;
+    return '<div class="grp pgrp"><div class="grp-head"><h3>'+esc(g.group)+'</h3>'
+      + (open?'<span class="worst">'+open+' vacant</span>':'')
+      + '<span class="sum">'+n+' assignment'+(n===1?'':'s')+'</span></div>'
+      + '<div class="tbl-scroll"><table><thead><tr><th style="width:34%">Assigned</th>'
+      + '<th>Work</th></tr></thead><tbody>'
+      + g.items.map(i=>{
+          // no role splitting here - a hyphenated surname is a name, not a role
+          const vac=/vacant/i.test(i.who)||/vacant/i.test(i.task);
+          return '<tr'+(vac?' class="vacant"':'')+'>'
+            +'<td><b>'+esc(i.who)+'</b></td>'
+            +'<td>'+esc(i.task)+'</td></tr>';
+        }).join('')
+      + '</tbody></table></div></div>';
+  }).join('');
 }
 
 function renderRisc(){
