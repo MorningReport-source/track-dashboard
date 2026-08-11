@@ -296,6 +296,9 @@ td.t88{color:var(--approach);font-weight:600}
 .gtb-head .meta{font-family:var(--mono);font-size:11.5px;color:var(--steel);margin-left:auto;text-align:right}
 .gtb h5{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;font-size:12.5px;
   margin:0;padding:9px 15px 4px;color:var(--steel)}
+.gtb h5 .hsub{font-family:var(--mono);text-transform:none;letter-spacing:0;font-size:11px;
+  font-weight:400;color:var(--steel);margin-left:8px}
+.tag.night{border-color:var(--ink-2);color:#fff;background:var(--ink-2)}
 .miss td{background:#FCF0EF;box-shadow:inset 3px 0 0 var(--stop)}
 
 p.readout{margin:0 0 4px;font-size:14px;line-height:1.6;color:var(--ink)}
@@ -2463,9 +2466,18 @@ function renderGtb(){
   const C=G.items.filter(i=>i.form==='C').length, T=G.items.filter(i=>i.form==='TCM').length;
   const haveB=new Set(DATA.form_b.map(f=>f.bulletin));
   const haveA=new Set(DATA.form_a.map(f=>f.bulletin));
+  // a window is night work if it starts at or after 17:00, or runs past midnight
+  const shiftOf = it => {
+    const st=hhmm(it.from), en=hhmm(it.until);
+    if(!st) return null;
+    const sh=+st.slice(0,2), eh=en?+en.slice(0,2):sh;
+    return (sh>=17 || (en && eh<sh)) ? 'night' : 'day';
+  };
+  const nightB=B.filter(i=>shiftOf(i)==='night').length, dayB=B.length-nightB;
 
   document.getElementById('bulCount').innerHTML =
-    'GTB '+esc(G.number)+' \u00b7 '+esc(G.date)+'<br>'+A.length+' Form A \u00b7 '+B.length+' Form B \u00b7 '
+    'GTB '+esc(G.number)+' \u00b7 '+esc(G.date)+'<br>'+A.length+' Form A \u00b7 '
+    + B.length+' Form B ('+dayB+' day, '+nightB+' night) \u00b7 '
     + C+' Form C \u00b7 '+T+' TCM';
   document.getElementById('bulNote').innerHTML =
     'Read from <b>'+esc(G.file)+'</b>. This is the source of record \u2014 the Form A and Form B '
@@ -2485,6 +2497,8 @@ function renderGtb(){
     +'<td class="num">'+esc(i.mp_from)+'</td><td class="num">'+esc(i.mp_to)+'</td>'
     +'<td>'+esc(i.track)+'</td>'
     +'<td class="num">'+esc(i.from||'')+'</td><td class="num">'+esc(i.until||'')+'</td>'
+    +'<td>'+(shiftOf(i)==='night'?'<span class="tag night">night</span>'
+            : shiftOf(i)==='day'?'<span class="tag grn">day</span>':'')+'</td>'
     +'<td class="num" style="font-size:11.5px">'+esc(i.rwic||'')+'</td>'
     +'<td class="cmt" data-form="B" data-b="'+esc(i.bulletin)+'">'
     +esc(((DATA.notes_b||{})[i.bulletin]||{}).note||'')+'</td></tr>').join('');
@@ -2492,12 +2506,15 @@ function renderGtb(){
   el.innerHTML = '<div class="gtb"><div class="gtb-head"><h3>General Track Bulletin</h3>'
     +'<span class="n">No. '+esc(G.number)+'</span>'
     +'<span class="meta">'+esc(G.date)+'<br>'+esc(G.file)+'</span></div>'
-    +'<h5>Form A \u2014 speed restrictions ('+A.length+')</h5>'
+    +'<h5>Form A \u2014 speed restrictions ('+A.length+') '
+      +'<span class="hsub">in effect continuously, day and night</span></h5>'
     +'<div class="tbl-scroll"><table><thead><tr><th>Bull.</th><th>Subdivision</th><th>From MP</th>'
     +'<th>To MP</th><th>Track</th><th>Psgr / Frt</th><th class="cmt-h">Comment</th></tr></thead><tbody>'+rowsA+'</tbody></table></div>'
-    +'<h5>Form B \u2014 working limits ('+B.length+')</h5>'
+    +'<h5>Form B \u2014 working limits ('+B.length+') '
+      +'<span class="hsub">'+dayB+' day \u00b7 '+nightB+' night</span></h5>'
     +'<div class="tbl-scroll"><table><thead><tr><th>Bull.</th><th>Subdivision</th><th>From MP</th>'
-    +'<th>To MP</th><th>Track</th><th>From</th><th>Until</th><th>RWIC</th><th class="cmt-h">Comment</th></tr></thead><tbody>'
+    +'<th>To MP</th><th>Track</th><th>From</th><th>Until</th><th>Shift</th><th>RWIC</th>'
+    +'<th class="cmt-h">Comment</th></tr></thead><tbody>'
     +rowsB+'</tbody></table></div></div>';
   return true;
 }
