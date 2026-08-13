@@ -1474,20 +1474,15 @@ function spacedRow(raw){
   return t[0] + ' | ' + t[1] + ' | ' + t.slice(2).join(' ');
 }
 
-/* ---------- the fields the spreadsheet used to carry ---------- */
-function readEntry(){
-  const v=id=>document.getElementById(id).value.trim();
-  DATA.managers = [];
-  if(v('inOnDuty'))  DATA.managers.push({role:'On duty',     name:v('inOnDuty'),  dept:'TRK'});
-  if(v('inManager')) DATA.managers.push({role:'Reported by', name:v('inManager'), dept:'TRK'});
-  // A line is a section heading if it ends with a colon, matches one of the
-  // department's standard sections, or simply has no " - " task on it. That
-  // last rule is what lets "San Gabriel / Short Way / Pasadena" stand as a
-  // heading without anyone having to remember the colon.
+/* ---- parse the work plan box ----------------------------------------------
+   Shared by the live box and by the repair pass below, so a report loaded out
+   of the store goes through exactly the same grammar as one typed this morning.
+   ------------------------------------------------------------------------- */
+function parsePlanText(text){
   const plan=[]; let group=null;
   const norm = x => String(x).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const known = new Set(WORK_SECTIONS.map(norm));
-  v('inPlan').split('\n').forEach(line=>{
+  String(text||'').split('\n').forEach(line=>{
     const raw = line.replace(/\r/g,'');
     // a pasted spreadsheet row is folded into the pipe form first, so
     // everything below sees one grammar
@@ -1523,7 +1518,48 @@ function readEntry(){
       group.items.push({who:parts[0], days:null, task:parts.slice(1).join(' - ')});
     }
   });
-  DATA.work_plan=plan.filter(g=>g.items.length || g.group);
+  return plan.filter(g=>g.items.length || g.group);
+}
+
+/* ---- put a legacy stored report back together ------------------------------
+   Reports published before the sheet's tab columns were understood went into
+   the store as one flat "Assignments" group: every section heading counted as
+   an assignment, and the name, days and bullet were left buried in the task
+   string with the tabs still in them. Those tabs are what makes the original
+   paste recoverable - the row is rebuilt into the line it came from and put
+   back through the parser, so the archive reads correctly without anyone
+   having to republish six mornings by hand.
+   ------------------------------------------------------------------------- */
+function planIsLegacy(wp){
+  if(!Array.isArray(wp) || !wp.length) return false;
+  const tabbed = wp.some(g => (g.items||[]).some(
+    i => /\t/.test(i.who||'') || /\t/.test(i.task||'')));
+  const flat = wp.length===1 && /^assignments$/i.test(wp[0].group||'')
+    && (wp[0].items||[]).filter(i => !String(i.task||'').replace(/\(not stated\)/i,'').trim()).length > 1;
+  return tabbed || flat;
+}
+
+function repairPlan(wp){
+  if(!planIsLegacy(wp)) return wp;
+  // the old parser split each line on " - " and rejoined with " - ", so the
+  // line it came from is recoverable; an item with no task left was a heading
+  const text = wp.map(g => (g.items||[]).map(i=>{
+    const who = i.who || '';
+    const task = String(i.task||'').replace(/^\(not stated\)$/i,'');
+    return task ? who + ' - ' + task : who;
+  }).join('\n')).join('\n');
+  const fixed = parsePlanText(text);
+  // never hand back something worse than what came in
+  return fixed.length > wp.length ? fixed : wp;
+}
+
+/* ---------- the fields the spreadsheet used to carry ---------- */
+function readEntry(){
+  const v=id=>document.getElementById(id).value.trim();
+  DATA.managers = [];
+  if(v('inOnDuty'))  DATA.managers.push({role:'On duty',     name:v('inOnDuty'),  dept:'TRK'});
+  if(v('inManager')) DATA.managers.push({role:'Reported by', name:v('inManager'), dept:'TRK'});
+  DATA.work_plan = parsePlanText(document.getElementById('inPlan').value);
   renderAll();
 }
 
@@ -1749,6 +1785,7 @@ async function showReport(date, rows){
   const row = await loadReport(date);
   if(!row || !row.payload) return;
   DATA = withConfig(Object.assign(emptyData(), row.payload));
+  DATA.work_plan = repairPlan(DATA.work_plan);
   WEATHER = DATA.weather || null;
   COASTAL = DATA.coastal || null;
   delete DATA.weather; delete DATA.coastal;
@@ -1759,8 +1796,11 @@ async function showReport(date, rows){
   const set = (id,v)=>{ const e=document.getElementById(id); if(e) e.value=v; };
   set('inOnDuty',  mgr('On duty'));
   set('inManager', mgr('Reported by') || mgr('On duty'));
-  set('inPlan', (DATA.work_plan||[]).map(g=>g.group+':\n'
-    + g.items.map(i=>i.who+' - '+i.task).join('\n')).join('\n\n'));
+  // written back in the pipe form the parser reads, so opening an archived
+  // report and republishing it keeps the days column instead of flattening it
+  set('inPlan', (DATA.work_plan||[]).map(g=>[g.group]
+    .concat(g.items.map(i=>[i.who, i.days==null?'':i.days, i.task].join(' | ')))
+    .join('\n')).join('\n\n'));
   renderCounters(); renderAll();
   renderCoastal();
   renderSeismic(COASTAL && COASTAL.quakes);
@@ -1869,6 +1909,7 @@ async function boot(){
     const row = await loadPublished();
     if(row && row.payload){
       DATA = withConfig(Object.assign(emptyData(), row.payload));
+      DATA.work_plan = repairPlan(DATA.work_plan);
       if(DATA.weather && weatherIsToday(DATA.weather)) WEATHER = DATA.weather;
       delete DATA.weather;
       PUBLISHED = {published_by:row.published_by, published_at:row.published_at};
@@ -1876,7 +1917,8 @@ async function boot(){
       document.getElementById('inOnDuty').value  = mgr('On duty');
       document.getElementById('inManager').value = mgr('Reported by') || mgr('On duty');
       document.getElementById('inPlan').value = (DATA.work_plan||[])
-        .map(g=>g.group+':\n'+g.items.map(i=>i.who+' - '+i.task).join('\n')).join('\n\n');
+        .map(g=>[g.group].concat(g.items.map(
+          i=>[i.who, i.days==null?'':i.days, i.task].join(' | '))).join('\n')).join('\n\n');
       setStatus('pubStatus','ok','Showing the report published by '
         + esc((row.published_by||'someone')) + '. Drop new files to replace it.');
       DATA.counters = await loadCounters();
