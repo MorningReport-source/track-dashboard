@@ -369,7 +369,27 @@ tr.mine td{background:var(--tide-wash)}
 .checks .ok{color:var(--clear)}
 
 /* ---------- work plan ---------- */
-.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;align-items:start}
+.plan{display:block}
+.wsec{margin-bottom:12px;border:1px solid var(--rule)}
+.wsec-head{display:flex;align-items:baseline;gap:12px;padding:5px 12px;
+  font-family:var(--disp);text-transform:uppercase;letter-spacing:.09em;font-weight:700;font-size:14px}
+.wsec-head .wname{flex:1}
+.wsec-head .wvac,.wsec-head .wcount{font-family:var(--mono);font-size:10.5px;font-weight:500;
+  letter-spacing:.02em;text-transform:none;opacity:.85}
+.wtab{width:100%;border-collapse:collapse;font-size:13px;background:var(--card)}
+.wtab td{padding:4px 10px;border-bottom:1px solid var(--rule-2);vertical-align:top}
+.wtab tr:last-child td{border-bottom:none}
+.wtab tr:hover td{background:#F4F5F2}
+td.wwho{width:23%;white-space:nowrap}
+td.wwho b{font-weight:600}
+.wrole{color:var(--steel);font-weight:400}
+td.wdays{width:11%;font-family:var(--mono);font-size:11.5px;color:var(--ink-2);
+  text-align:center;border-left:1px solid var(--rule-2);border-right:1px solid var(--rule-2)}
+td.wdot{width:18px;text-align:center;color:var(--steel);font-size:9px;
+  border-right:1px solid var(--rule-2)}
+td.wtask{color:var(--ink-2)}
+.wtab tr.vacant td{background:#FCF3F2}
+.wtab tr.vacant .wwho b{color:var(--stop)}
 .pgrp .grp-head h3{font-size:16px}
 .pgrp td{vertical-align:top}
 .prole{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;
@@ -496,8 +516,9 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
   details>summary{display:none}
   #heatDetail{display:none}          /* the summary table above already covers it */
 
-  .plan{display:block}
-  .pgrp .grp{margin-bottom:10px}
+  .wsec{break-inside:auto;page-break-inside:auto}
+  .wsec-head{break-after:avoid;page-break-after:avoid;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
   .coastal{border-color:var(--rule)}
   a[href]:after{content:''}
 
@@ -595,7 +616,7 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
 
     <label for="inPlan" style="margin-top:12px">Daily work plan &mdash; required by the agency.
       One line per person, group headings end with a colon. Click in the box and type.</label>
-    <textarea id="inPlan" rows="12" placeholder="Click here and type. For example&#10;&#10;Orange:&#10;Name - what they are doing&#10;&#10;Valley:&#10;Name - what they are doing"></textarea>
+    <textarea id="inPlan" rows="12" placeholder="Section name on its own line, then one line per assignment as&#10;  Role - Name | Days | What they are doing&#10;&#10;San Gabriel/ Short way/ Pasadena&#10;Inspector - Danny Lopez | Mon - Fri | Hi-railing the San Gabriel sub for inspections&#10;Welder - Rene Mercado | Mon - Fri | Switch inspections from CP Nolan west&#10;&#10;Orange&#10;Inspector - Juan Sanchez | Mon - Fri | Hi-rail the Orange and Olive subs east&#10;&#10;Surfacing"></textarea>
     <div class="pub">
       <button id="btnPublish" class="pub-btn">Publish for the department</button>
       <div class="drop-status" id="pubStatus">Nothing published yet from this browser.</div>
@@ -876,6 +897,52 @@ const FORECAST_PTS = {
     [403,34.24994,-119.20811]]
 };
 const HEAT_ALERT_F = 100, HEAT_WATCH_F = 95, HEAT_DAYS = 5;
+
+/* The department's standing work-plan sections. Typing any of these on its own
+   line starts a new section, with or without a trailing colon. Anything else on
+   its own line is treated as a section too, so the list does not have to be
+   complete - it just makes the common ones reliable. */
+const WORK_SECTIONS = [
+  'San Gabriel / Short Way / Pasadena',
+  'Orange',
+  'Valley',
+  'Ventura / Montalvo',
+  'River Sub',
+  'Perris Valley / Riverside / Rialto / Redlands',
+  'Lubricator',
+  'Surfacing',
+  'DRS',
+  'Structures - Systemwide',
+  'ROW Outside 20\u2019 Plow & Crew (WD-269)',
+  'DRS ROW Maintenance Systemwide Inside 20 Feet',
+  'Other Work',
+  'Extra Work / Weekend Work'
+];
+
+/* Each section keeps its own colour band, the way the department's own sheet
+   does it. Matched loosely on the first word or two so "San Gabriel/ Short way/
+   Pasadena" lands on the same colour however it is typed. */
+const SECTION_COLORS = [
+  [/^san gabriel|short way|pasadena/, '#A9D7B4', '#14351F'],
+  [/^orange/,                          '#B4620E', '#FFFFFF'],
+  [/^valley/,                          '#7FD3E8', '#0C2A33'],
+  [/^ventura|montalvo/,                '#6E7A12', '#FFFFFF'],
+  [/^river/,                           '#F79191', '#3A0D0D'],
+  [/^perris|riverside|rialto|redlands/,'#7FB2F0', '#0B2647'],
+  [/^lubricator/,                      '#F58CD2', '#3B0A2A'],
+  [/^surfacing/,                       '#C87A12', '#FFFFFF'],
+  [/^drs row/,                         '#C9C9C9', '#1A1A1A'],
+  [/^drs/,                             '#DCD8C0', '#26241A'],
+  [/^structure/,                       '#12A83E', '#FFFFFF'],
+  [/^row outside|^systemwide row/,     '#2E9BEF', '#052240'],
+  [/^other work/,                      '#D6BDE8', '#2C123D'],
+  [/^extra work|weekend/,              '#F0554F', '#FFFFFF']
+];
+function sectionColor(name){
+  const n=String(name||'').toLowerCase().replace(/^\s+/,'');
+  for(const [re,bg,fg] of SECTION_COLORS) if(re.test(n)) return {bg,fg};
+  return {bg:'var(--rule-2)', fg:'var(--ink)'};
+}
 
 /* ---------- live state ---------- */
 const todayISO = (d=new Date()) =>
@@ -1335,15 +1402,41 @@ function readEntry(){
   DATA.managers = [];
   if(v('inOnDuty'))  DATA.managers.push({role:'On duty',     name:v('inOnDuty'),  dept:'TRK'});
   if(v('inManager')) DATA.managers.push({role:'Reported by', name:v('inManager'), dept:'TRK'});
+  // A line is a section heading if it ends with a colon, matches one of the
+  // department's standard sections, or simply has no " - " task on it. That
+  // last rule is what lets "San Gabriel / Short Way / Pasadena" stand as a
+  // heading without anyone having to remember the colon.
   const plan=[]; let group=null;
+  const norm = x => String(x).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const known = new Set(WORK_SECTIONS.map(norm));
   v('inPlan').split('\n').forEach(line=>{
     const t=line.trim(); if(!t) return;
-    if(t.endsWith(':')){ group={group:t.slice(0,-1), items:[]}; plan.push(group); return; }
+    const parts = t.split(/\s+[-\u2013]\s+/);
+    // a line carrying pipes is always an assignment, never a heading - that is
+    // what lets "Other Work | | Rail Detector at 8PM" sit inside Extra Work
+    const heading = t.indexOf('|')<0 &&
+      (t.endsWith(':') || known.has(norm(t.replace(/:$/,''))) || parts.length===1);
+    if(heading){
+      group={group:t.replace(/:$/,'').trim(), items:[]};
+      plan.push(group);
+      return;
+    }
     if(!group){ group={group:'Assignments', items:[]}; plan.push(group); }
-    const p=t.split(/\s+[-\u2013]\s+/);
-    group.items.push({who:p[0], days:null, task:p.slice(1).join(' - ')||'(not stated)'});
+    // pipes win when present, because names and tasks are full of hyphens:
+    //   Inspector - Danny Lopez | Mon - Fri | Hi-railing the San Gabriel sub
+    if(t.indexOf('|')>=0){
+      const c=t.split('|').map(x=>x.trim());
+      // an empty days field between pipes is deliberate, so keep it empty
+      group.items.push({who:c[0]||'', days:c[1]||'', task:c.slice(2).join(' | ')});
+    } else if(parts.length>=3){
+      // "Inspector - Juan Sanchez - Hi-rail the Orange sub" is role, name, task
+      group.items.push({who:parts[0]+' - '+parts[1], days:null,
+                        task:parts.slice(2).join(' - ')});
+    } else {
+      group.items.push({who:parts[0], days:null, task:parts.slice(1).join(' - ')});
+    }
   });
-  DATA.work_plan=plan;
+  DATA.work_plan=plan.filter(g=>g.items.length || g.group);
   renderAll();
 }
 
@@ -2422,22 +2515,31 @@ function renderPlan(){
       '<div class="empty">No work plan entered yet for this report.</div>';
     return;
   }
+  const DEFAULT_DAYS = 'Mon \u2013 Fri';
   document.getElementById('plan').innerHTML = DATA.work_plan.map(g=>{
     const n=g.items.length;
     const open=g.items.filter(i=>/vacant/i.test(i.who)||/vacant/i.test(i.task)).length;
-    return '<div class="grp pgrp"><div class="grp-head"><h3>'+esc(g.group)+'</h3>'
-      + (open?'<span class="worst">'+open+' vacant</span>':'')
-      + '<span class="sum">'+n+' assignment'+(n===1?'':'s')+'</span></div>'
-      + '<div class="tbl-scroll"><table><thead><tr><th style="width:34%">Assigned</th>'
-      + '<th>Work</th></tr></thead><tbody>'
-      + g.items.map(i=>{
-          // no role splitting here - a hyphenated surname is a name, not a role
-          const vac=/vacant/i.test(i.who)||/vacant/i.test(i.task);
-          return '<tr'+(vac?' class="vacant"':'')+'>'
-            +'<td><b>'+esc(i.who)+'</b></td>'
-            +'<td>'+esc(i.task)+'</td></tr>';
-        }).join('')
-      + '</tbody></table></div></div>';
+    const col=sectionColor(g.group);
+    return '<div class="wsec">'
+      + '<div class="wsec-head" style="background:'+col.bg+';color:'+col.fg+'">'
+        + '<span class="wname">'+esc(g.group)+'</span>'
+        + (open?'<span class="wvac">'+open+' vacant</span>':'')
+        + '<span class="wcount">'+(n?n+' assigned':'nothing scheduled')+'</span>'
+      + '</div>'
+      + (n ? '<table class="wtab"><tbody>'
+        + g.items.map(i=>{
+            const vac=/vacant/i.test(i.who)||/vacant/i.test(i.task);
+            const p=String(i.who).split(/\s+[-\u2013]\s+/);
+            const role=p.length>1?p[0]:'', who=p.length>1?p.slice(1).join(' - '):i.who;
+            return '<tr'+(vac?' class="vacant"':'')+'>'
+              +'<td class="wwho">'+(role?'<span class="wrole">'+esc(role)+'</span> ':'')
+                +'<b>'+esc(who)+'</b></td>'
+              +'<td class="wdays">'+esc(i.days==null?DEFAULT_DAYS:i.days)+'</td>'
+              +'<td class="wdot">\u25cf</td>'
+              +'<td class="wtask">'+esc(i.task||'')+'</td></tr>';
+          }).join('')
+        + '</tbody></table>' : '')
+      + '</div>';
   }).join('');
 }
 
