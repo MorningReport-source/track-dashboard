@@ -370,26 +370,37 @@ tr.mine td{background:var(--tide-wash)}
 
 /* ---------- work plan ---------- */
 .plan{display:block}
-.wsec{margin-bottom:12px;border:1px solid var(--rule)}
-.wsec-head{display:flex;align-items:baseline;gap:12px;padding:5px 12px;
-  font-family:var(--disp);text-transform:uppercase;letter-spacing:.09em;font-weight:700;font-size:14px}
-.wsec-head .wname{flex:1}
-.wsec-head .wvac,.wsec-head .wcount{font-family:var(--mono);font-size:10.5px;font-weight:500;
-  letter-spacing:.02em;text-transform:none;opacity:.85}
-.wtab{width:100%;border-collapse:collapse;font-size:13px;background:var(--card)}
-.wtab td{padding:4px 10px;border-bottom:1px solid var(--rule-2);vertical-align:top}
-.wtab tr:last-child td{border-bottom:none}
-.wtab tr:hover td{background:#F4F5F2}
-td.wwho{width:23%;white-space:nowrap}
-td.wwho b{font-weight:600}
-.wrole{color:var(--steel);font-weight:400}
-td.wdays{width:11%;font-family:var(--mono);font-size:11.5px;color:var(--ink-2);
-  text-align:center;border-left:1px solid var(--rule-2);border-right:1px solid var(--rule-2)}
-td.wdot{width:18px;text-align:center;color:var(--steel);font-size:9px;
-  border-right:1px solid var(--rule-2)}
+.wwrap{border:1px solid var(--rule);background:var(--card);overflow-x:auto}
+.wtab{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+.wtab col.cRole{width:8.5em} .wtab col.cWho{width:15em} .wtab col.cDays{width:7.5em}
+
+.wtab thead th{font-family:var(--disp);text-transform:uppercase;letter-spacing:.09em;
+  font-size:11.5px;font-weight:600;color:var(--steel);text-align:left;white-space:nowrap;
+  padding:7px 13px;border-bottom:1.5px solid var(--ink);background:var(--card)}
+
+/* section band - the colour rides a heading tint and a rail down the left edge */
+.wtab tr.wsec td{padding:0;border:none;border-top:1px solid var(--rule)}
+.wtab tbody tr.wsec:first-child td{border-top:none}
+.wtab tr.wsec .wbar{display:flex;align-items:baseline;gap:12px;padding:6px 13px 5px}
+.wtab tr.wsec .wname{flex:1;font-family:var(--disp);text-transform:uppercase;
+  letter-spacing:.08em;font-weight:700;font-size:14.5px;line-height:1.3}
+.wtab tr.wsec .wvac,.wtab tr.wsec .wcount{font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.02em;white-space:nowrap;font-weight:500;opacity:.78}
+.wtab tr.wsec .wvac{font-weight:600;opacity:1}
+
+.wtab tbody td{padding:5px 13px;border-bottom:1px solid var(--rule-2);vertical-align:top}
+.wtab tbody tr:last-child td{border-bottom:none}
+td.wrole{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--steel);white-space:nowrap;padding-top:7px}
+td.wwho{font-weight:600;overflow-wrap:anywhere}
+td.wdays{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);white-space:nowrap}
 td.wtask{color:var(--ink-2)}
-.wtab tr.vacant td{background:#FCF3F2}
-.wtab tr.vacant .wwho b{color:var(--stop)}
+.wtab tbody tr:hover:not(.wsec) td{background:#F3F4F1}
+.wtab tbody tr.wnone td{font-size:12.5px;color:var(--steel);font-style:italic}
+.wtab tbody tr.vacant td{background:#FCF3F2}
+.wtab tbody tr.vacant td.wwho{color:var(--stop)}
+.wtab tbody tr.vacant td.wtask{color:var(--stop)}
+.wtab tbody tr.vacant:hover td{background:#F8E9E7}
 .pgrp .grp-head h3{font-size:16px}
 .pgrp td{vertical-align:top}
 .prole{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;
@@ -516,8 +527,13 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
   details>summary{display:none}
   #heatDetail{display:none}          /* the summary table above already covers it */
 
-  .wsec{break-inside:auto;page-break-inside:auto}
-  .wsec-head{break-after:avoid;page-break-after:avoid;
+  .wwrap{overflow-x:visible}
+  .wtab{min-width:0;font-size:11.5px}
+  .wtab thead{display:table-header-group}
+  .wtab tbody td{padding:3px 9px}
+  .wtab tr{break-inside:avoid;page-break-inside:avoid}
+  .wtab tr.wsec{break-after:avoid;page-break-after:avoid}
+  .wtab tr.wsec td,.wtab tbody tr.vacant td{
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
   .coastal{border-color:var(--rule)}
   a[href]:after{content:''}
@@ -616,7 +632,7 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
 
     <label for="inPlan" style="margin-top:12px">Daily work plan &mdash; required by the agency.
       One line per person, group headings end with a colon. Click in the box and type.</label>
-    <textarea id="inPlan" rows="12" placeholder="Section name on its own line, then one line per assignment as&#10;  Role - Name | Days | What they are doing&#10;&#10;San Gabriel/ Short way/ Pasadena&#10;Inspector - Danny Lopez | Mon - Fri | Hi-railing the San Gabriel sub for inspections&#10;Welder - Rene Mercado | Mon - Fri | Switch inspections from CP Nolan west&#10;&#10;Orange&#10;Inspector - Juan Sanchez | Mon - Fri | Hi-rail the Orange and Olive subs east&#10;&#10;Surfacing"></textarea>
+    <textarea id="inPlan" rows="12" placeholder="Paste the rows straight out of the Excel sheet &#8212; the columns and the bullet are handled.&#10;&#10;Or type it out: section name on its own line, then one line per assignment as&#10;  Role - Name | Days | What they are doing&#10;&#10;San Gabriel/ Short way/ Pasadena&#10;Inspector - Danny Lopez | Mon - Fri | Hi-railing the San Gabriel sub for inspections&#10;Welder - Rene Mercado | Mon - Fri | Switch inspections from CP Nolan west&#10;&#10;Orange&#10;Inspector - Juan Sanchez | Mon - Fri | Hi-rail the Orange and Olive subs east&#10;&#10;Surfacing"></textarea>
     <div class="pub">
       <button id="btnPublish" class="pub-btn">Publish for the department</button>
       <div class="drop-status" id="pubStatus">Nothing published yet from this browser.</div>
@@ -919,29 +935,40 @@ const WORK_SECTIONS = [
   'Extra Work / Weekend Work'
 ];
 
-/* Each section keeps its own colour band, the way the department's own sheet
-   does it. Matched loosely on the first word or two so "San Gabriel/ Short way/
-   Pasadena" lands on the same colour however it is typed. */
+/* Each section keeps its own colour, the way the department's own sheet does
+   it, but expressed as three tones drawn from one hue instead of a single
+   saturated fill:
+
+     rail  full-strength, worn as a 5px rule down the left edge of the section
+     bar   a light tint behind the section heading
+     ink   the same hue taken down dark, for heading text on that tint
+
+   Holding every bar at roughly the same lightness is what keeps the block
+   readable - the hue still tells you which section you are in at a glance, but
+   nothing shouts, and the headings stay legible in colour and in greyscale on
+   the printed copy. Matched loosely on the first word or two so "San Gabriel/
+   Short way/ Pasadena" lands on the same colour however it is typed. */
 const SECTION_COLORS = [
-  [/^san gabriel|short way|pasadena/, '#A9D7B4', '#14351F'],
-  [/^orange/,                          '#B4620E', '#FFFFFF'],
-  [/^valley/,                          '#7FD3E8', '#0C2A33'],
-  [/^ventura|montalvo/,                '#6E7A12', '#FFFFFF'],
-  [/^river/,                           '#F79191', '#3A0D0D'],
-  [/^perris|riverside|rialto|redlands/,'#7FB2F0', '#0B2647'],
-  [/^lubricator/,                      '#F58CD2', '#3B0A2A'],
-  [/^surfacing/,                       '#C87A12', '#FFFFFF'],
-  [/^drs row/,                         '#C9C9C9', '#1A1A1A'],
-  [/^drs/,                             '#DCD8C0', '#26241A'],
-  [/^structure/,                       '#12A83E', '#FFFFFF'],
-  [/^row outside|^systemwide row/,     '#2E9BEF', '#052240'],
-  [/^other work/,                      '#D6BDE8', '#2C123D'],
-  [/^extra work|weekend/,              '#F0554F', '#FFFFFF']
+  //                                    rail       bar        ink
+  [/^san gabriel|short way|pasadena/,  '#2E7D4F', '#CFE5D6', '#17402A'],
+  [/^orange/,                          '#B4620E', '#F1DCC3', '#4A2A06'],
+  [/^valley/,                          '#1E7E96', '#C9E3EA', '#0C3742'],
+  [/^ventura|montalvo/,                '#6E7A12', '#E1E4C4', '#333808'],
+  [/^river/,                           '#C0392B', '#F2D6D2', '#4A1712'],
+  [/^perris|riverside|rialto|redlands/,'#2E6BB8', '#CFDDF0', '#12304F'],
+  [/^lubricator/,                      '#B3308C', '#EFD3E6', '#4A1339'],
+  [/^surfacing/,                       '#C87A12', '#F2E1C4', '#4F3005'],
+  [/^drs row/,                         '#6A737C', '#DEE0DD', '#262A2E'],
+  [/^drs/,                             '#8A8259', '#E6E3D3', '#33301F'],
+  [/^structure/,                       '#1E7A3C', '#CDE5D3', '#0E3A1D'],
+  [/^row outside|^systemwide row/,     '#2E7FC4', '#CFE0F0', '#123452'],
+  [/^other work/,                      '#7A4FA3', '#E1D5EE', '#2F1747'],
+  [/^extra work|weekend/,              '#B3261E', '#F2D4D2', '#4A100C']
 ];
 function sectionColor(name){
   const n=String(name||'').toLowerCase().replace(/^\s+/,'');
-  for(const [re,bg,fg] of SECTION_COLORS) if(re.test(n)) return {bg,fg};
-  return {bg:'var(--rule-2)', fg:'var(--ink)'};
+  for(const [re,rail,bar,ink] of SECTION_COLORS) if(re.test(n)) return {rail,bar,ink};
+  return {rail:'#6A737C', bar:'#E4E6E0', ink:'#15181A'};
 }
 
 /* ---------- live state ---------- */
@@ -1396,6 +1423,57 @@ function wireDrop(zoneId, inputId, handler){
   z.addEventListener('drop',e=>{ const f=e.dataTransfer.files[0]; if(f) handler(f); });
 }
 
+/* ---- a row pasted straight out of the department's sheet -------------------
+   Copying the work plan out of Excel and dropping it in the box gives one line
+   per row with the cells separated by tabs, and the sheet's own bullet column
+   comes along for the ride:
+
+     Inspector - Danny Lopez <TAB> Mon - Fri <TAB> \u25cf <TAB> Hi-railing the San Gabriel sub
+
+   Rather than teach the parser a second grammar, a tabbed row is folded into
+   the pipe form the parser already reads. Empty cells at either end and the
+   bullet column drop out; a section heading row, which is one filled cell and
+   a run of empty ones, comes back as the bare heading so it is still picked up
+   as a heading further down.
+   ------------------------------------------------------------------------- */
+const CELL_BULLET = /^[\u25cf\u25cb\u25aa\u25a0\u2022\u2023\u2219\u00b7*\u2010-\u2015-]+$/;
+
+/* One weekday token, in the several shapes the sheet uses: Mon, Monday, M, Th,
+   plus the standing values that sit in the same column. */
+const DAY_TOK = '(?:mon(?:day)?|tues?(?:day)?|wed(?:nesday)?|thu(?:rs?|rsday)?'
+              + '|fri(?:day)?|sat(?:urday)?|sun(?:day)?|off|daily|tbd|weekend'
+              + '|nights?|th|su|[MTWFS])';
+/* A cell is the Days cell only if it is made of nothing but those tokens and
+   the separators between them, so "Mon - Fri" and "M-F" qualify while "Switch
+   inspections from CP Nolan west" does not. */
+const DAYS_CELL = new RegExp('^' + DAY_TOK
+  + '(?:[\\s,&+/\\-\\u2013\\u2014]+' + DAY_TOK + ')*$', 'i');
+
+function excelRow(raw){
+  let c = raw.split('\t').map(x => x.replace(/\u00a0/g,' ').trim());
+  c = c.filter(x => !CELL_BULLET.test(x));
+  while(c.length && c[c.length-1] === '') c.pop();
+  while(c.length && c[0] === '') c.shift();
+  if(c.length <= 1) return c[0] || '';
+  // strip a bullet that rode along on the front of the task instead of sitting
+  // in a column of its own
+  const rest = c.slice(1).map(x => x.replace(/^[\u25cf\u25cb\u25aa\u2022\u00b7]\s*/,''));
+  return DAYS_CELL.test(rest[0])
+    ? c[0] + ' | ' + rest[0] + ' | ' + rest.slice(1).join(' ')
+    : c[0] + ' |  | ' + rest.join(' ');
+}
+
+/* Some paste paths flatten the tabs into runs of spaces. Only treated as
+   columns when a Days cell falls out of it, so ordinary double-spaced prose in
+   a task is left alone. */
+function spacedRow(raw){
+  const c = raw.split(/ {3,}/).map(x => x.trim()).filter(Boolean);
+  if(c.length < 2) return null;
+  const t = c.filter(x => !CELL_BULLET.test(x));
+  if(t.length < 2 || !DAYS_CELL.test(t[1])) return null;
+  return t[0] + ' | ' + t[1] + ' | ' + t.slice(2).join(' ');
+}
+
 /* ---------- the fields the spreadsheet used to carry ---------- */
 function readEntry(){
   const v=id=>document.getElementById(id).value.trim();
@@ -1410,7 +1488,16 @@ function readEntry(){
   const norm = x => String(x).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const known = new Set(WORK_SECTIONS.map(norm));
   v('inPlan').split('\n').forEach(line=>{
-    const t=line.trim(); if(!t) return;
+    const raw = line.replace(/\r/g,'');
+    // a pasted spreadsheet row is folded into the pipe form first, so
+    // everything below sees one grammar
+    const t = raw.indexOf('\t') >= 0 ? excelRow(raw)
+                                     : (spacedRow(raw) || raw.trim());
+    if(!t) return;
+    // the renderer already says so for any section left empty, so a typed-out
+    // "Nothing scheduled" is dropped rather than being read as a section of
+    // its own - which is what it would otherwise look like, having no task on it
+    if(/^(nothing scheduled|none|n\/a|no work)\.?$/i.test(t)) return;
     const parts = t.split(/\s+[-\u2013]\s+/);
     // a line carrying pipes is always an assignment, never a heading - that is
     // what lets "Other Work | | Rail Detector at 8PM" sit inside Extra Work
@@ -2508,39 +2595,68 @@ function renderHeat(){
 
 function renderPlan(){
   const items=DATA.work_plan.reduce((n,g)=>n+g.items.length,0);
-  const vac=DATA.work_plan.reduce((n,g)=>n+g.items.filter(i=>/vacant/i.test(i.who)).length,0);
-  document.getElementById('planCount').textContent = items+' assignments · '+vac+' vacant';
+  const vac=DATA.work_plan.reduce((n,g)=>n+g.items.filter(
+      i=>/vacant/i.test(i.who)||/vacant/i.test(i.task)).length,0);
+  const secs=DATA.work_plan.length;
+  document.getElementById('planCount').textContent =
+    secs+' section'+(secs===1?'':'s')+' · '+items+' assigned'+(vac?' · '+vac+' vacant':'');
   if(!DATA.work_plan.length){
     document.getElementById('plan').innerHTML =
       '<div class="empty">No work plan entered yet for this report.</div>';
     return;
   }
   const DEFAULT_DAYS = 'Mon \u2013 Fri';
-  document.getElementById('plan').innerHTML = DATA.work_plan.map(g=>{
+  // Craft comes off the front of the name as "Inspector - Danny Lopez". The
+  // sheet is typed by hand, so the dash turns up spaced on both sides, on the
+  // left only, or on the right only ("Inspector- Fernando Mercado Jr.").
+  // Demanding a space on at least one side is what keeps a hyphenated name with
+  // no craft in front of it - "Jean-Luc Picard", "Ana Ruiz-Vega" - from being
+  // torn in half at the hyphen, and the short cap on the craft keeps a long
+  // name from being read as one.
+  const ROLE_RE =
+    /^\s*([A-Za-z][A-Za-z.\/ ]{0,16}?)(?:\s+[-\u2013\u2014]\s*|\s*[-\u2013\u2014]\s+)(.+)$/;
+  const isVac = i => /vacant/i.test(i.who) || /vacant/i.test(i.task);
+
+  let body = '';
+  DATA.work_plan.forEach(g=>{
     const n=g.items.length;
-    const open=g.items.filter(i=>/vacant/i.test(i.who)||/vacant/i.test(i.task)).length;
-    const col=sectionColor(g.group);
-    return '<div class="wsec">'
-      + '<div class="wsec-head" style="background:'+col.bg+';color:'+col.fg+'">'
-        + '<span class="wname">'+esc(g.group)+'</span>'
-        + (open?'<span class="wvac">'+open+' vacant</span>':'')
-        + '<span class="wcount">'+(n?n+' assigned':'nothing scheduled')+'</span>'
-      + '</div>'
-      + (n ? '<table class="wtab"><tbody>'
-        + g.items.map(i=>{
-            const vac=/vacant/i.test(i.who)||/vacant/i.test(i.task);
-            const p=String(i.who).split(/\s+[-\u2013]\s+/);
-            const role=p.length>1?p[0]:'', who=p.length>1?p.slice(1).join(' - '):i.who;
-            return '<tr'+(vac?' class="vacant"':'')+'>'
-              +'<td class="wwho">'+(role?'<span class="wrole">'+esc(role)+'</span> ':'')
-                +'<b>'+esc(who)+'</b></td>'
-              +'<td class="wdays">'+esc(i.days==null?DEFAULT_DAYS:i.days)+'</td>'
-              +'<td class="wdot">\u25cf</td>'
-              +'<td class="wtask">'+esc(i.task||'')+'</td></tr>';
-          }).join('')
-        + '</tbody></table>' : '')
-      + '</div>';
-  }).join('');
+    const open=g.items.filter(isVac).length;
+    const c=sectionColor(g.group);
+    const rail='box-shadow:inset 5px 0 0 '+c.rail;
+
+    body += '<tr class="wsec"><td colspan="4" style="background:'+c.bar
+          + ';color:'+c.ink+';'+rail+'">'
+      + '<div class="wbar"><span class="wname">'+esc(g.group)+'</span>'
+      + (open?'<span class="wvac">'+open+' vacant</span>':'')
+      + '<span class="wcount">'+(n?n+(n===1?' assignment':' assignments')
+                                  :'nothing scheduled')+'</span>'
+      + '</div></td></tr>';
+
+    if(!n){
+      body += '<tr class="wnone"><td style="'+rail+'"></td>'
+            + '<td colspan="3">Nothing scheduled</td></tr>';
+      return;
+    }
+    g.items.forEach(i=>{
+      const vac=isVac(i);
+      const m=ROLE_RE.exec(String(i.who||''));
+      const role=m?m[1]:'', who=m?m[2]:String(i.who||'');
+      return body += '<tr'+(vac?' class="vacant"':'')+'>'
+        +'<td class="wrole" style="'+rail+'">'+esc(role)+'</td>'
+        +'<td class="wwho">'+esc(who)+'</td>'
+        +'<td class="wdays">'+esc(i.days==null?DEFAULT_DAYS:i.days)+'</td>'
+        +'<td class="wtask">'+(vac?'<i>Position open</i>':esc(i.task||''))+'</td></tr>';
+    });
+  });
+
+  // One table for the whole plan rather than one per section, so every craft,
+  // name and day column stays on the same vertical line the full way down.
+  document.getElementById('plan').innerHTML =
+    '<div class="wwrap"><table class="wtab">'
+    + '<colgroup><col class="cRole"><col class="cWho"><col class="cDays"><col class="cTask"></colgroup>'
+    + '<thead><tr><th>Craft</th><th>Assigned to</th><th>Days</th>'
+    + '<th>Work for today</th></tr></thead>'
+    + '<tbody>'+body+'</tbody></table></div>';
 }
 
 function renderRisc(){
