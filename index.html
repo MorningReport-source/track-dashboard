@@ -2088,7 +2088,10 @@ function renderCoastal(){
       + (today.dark?' \u00b7 after dark':'')+'</div></div>'
     + '<div class="cc"><div class="k">South swell</div>'
       + '<div class="v">'+(today.swell? today.swell.ft.toFixed(0)+' <small>ft</small>' : '\u2014')+'</div>'
-      + '<div class="s">'+(today.swell? 'at '+today.swell.period+' s period' : 'beyond forecast')+'</div></div>'
+      + '<div class="s">'+(today.swell
+          ? 'at '+today.swell.period+' s period'
+            + (today.swell.src?'<br><span class="dim">'+esc(today.swell.src)+'</span>':'')
+          : 'beyond forecast')+'</div></div>'
     + '<div class="cc"><div class="k">Afternoon low</div>'
       + '<div class="v">'+(today.low? today.low.v.toFixed(1)+' <small>ft</small>' : '\u2014')+'</div>'
       + '<div class="s">'+(today.low? fmtClock(today.low.t)+' \u00b7 inspection window'
@@ -3028,6 +3031,8 @@ function renderFooter(){
     +'(subordinate; astronomical, so no surge or wave setup \u2014 observed water can run about '
     +'0.3 ft higher during events). South swell and advisories from the NWS San Diego coastal '
     +'waters forecast '+esc(COAST.cwfZone)+' and active alerts for '+esc(COAST.zone)+'. '
+    +'Swell comes from two independent sources merged worst-case \u2014 the NWS coastal waters '
+    +'forecast and the Open-Meteo wave model, which reaches further out than the zone text. '
     +'Exposure uses the documented compound trigger for this segment, not a model. '
     +'Forecast conditions only \u2014 not an operating instruction, and no substitute for '
     +'inspection or dispatcher authority.<br>'
@@ -3060,7 +3065,12 @@ async function refresh(){
   }
 
   // south swell, straight out of the NWS coastal waters forecast the crews already read
-  try{ COASTAL.swell = await nwsSwell(); }catch(e){ COASTAL.swell = COASTAL.swell || {}; }
+  // both swell sources, merged worst-case; either one failing is survivable
+  let sNws={}, sModel={};
+  try{ sNws   = await nwsSwell();   }catch(e){}
+  try{ sModel = await modelSwell(); }catch(e){}
+  const merged = mergeSwell(sNws, sModel);
+  COASTAL.swell = Object.keys(merged).length ? merged : (COASTAL.swell || {});
   try{ COASTAL.alerts = await nwsAlerts(); }catch(e){ COASTAL.alerts = COASTAL.alerts || []; }
   renderCoastal();
 
@@ -3127,6 +3137,39 @@ async function nwsSwell(){
   });
   return out;
 }
+/* ---- Open-Meteo marine: a second opinion on swell -------------------------
+   The NWS zone text runs about five days and is one forecaster's call. This
+   adds an independent wave model out to eight, so the horizon reaches the
+   spring tides. The two are merged worst-case, because under-calling this
+   segment is the failure that matters.
+--------------------------------------------------------------------------- */
+async function modelSwell(){
+  const j = await fetch('https://marine-api.open-meteo.com/v1/marine'
+    +'?latitude=33.42&longitude=-117.62'
+    +'&hourly=swell_wave_height,swell_wave_period,swell_wave_direction'
+    +'&length_unit=imperial&timezone=America%2FLos_Angeles&forecast_days=8')
+    .then(r=>r.json());
+  const h=j.hourly||{}; const out={};
+  (h.time||[]).forEach((t,i)=>{
+    const dir=h.swell_wave_direction[i], ft=h.swell_wave_height[i], per=h.swell_wave_period[i];
+    if(dir==null||ft==null) return;
+    if(dir<COAST.southArc[0]||dir>COAST.southArc[1]) return;      // south swell only
+    const d=t.slice(0,10), prev=out[d];
+    if(!prev || ft>prev.ft)
+      out[d]={ft, period:Math.round(per), dir:Math.round(dir), src:'Open-Meteo wave model'};
+  });
+  return out;
+}
+function mergeSwell(a, b){
+  const out={};
+  [a,b].forEach(src=>Object.keys(src||{}).forEach(d=>{
+    const v=src[d], prev=out[d];
+    // the worse of the two governs; on a tie the longer period wins
+    if(!prev || v.ft>prev.ft || (v.ft===prev.ft && v.period>prev.period)) out[d]=v;
+  }));
+  return out;
+}
+
 async function nwsAlerts(){
   const j = await fetch('https://api.weather.gov/alerts/active?zone='+COAST.zone,
     {headers:{'User-Agent':'HerzogTrackDashboard'}}).then(r=>r.json());
