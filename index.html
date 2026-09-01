@@ -689,6 +689,13 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
       <div id="coastOutlook"></div>
       <h5 class="csub">How to read this</h5>
       <div class="cread">
+        <p><b>Field correction, MP 206.7.</b> Track degradation and riprap loss were observed
+        there on a governing high of about 5.35 ft with a 3 ft south swell &mdash; a combination the
+        original compound trigger scored as LOW. Two changes followed. A governing high within
+        0.3 ft of the trigger now counts as qualifying, because NOAA predictions are astronomical
+        and observed water runs higher with surge and setup. And a qualifying south swell never
+        reads LOW on its own, whatever the tide is doing. Treat the levels below as the floor of
+        what to expect, not the ceiling.</p>
         <p><b>Why these two numbers.</b> 67 days of event-recorder data at MP 206 show coastal
         impacts happen when a high tide of 5.5 ft or more coincides with a south swell of 3 ft or
         more. Either one alone does essentially nothing &mdash; the record&rsquo;s highest tide,
@@ -1966,11 +1973,18 @@ const esc = s => String(s==null?'':s).replace(/[&<>"]/g,
   ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 
 const SEG = { sub:'Orange', mpFrom:206.0, mpTo:207.7,
-              label:'Int 206 (Calafia, MP 206.00) \u2192 CP Songs' };
+              label:'Int 206 (Calafia, MP 206.00) \u2192 CP Songs',
+              // observed damage point - riprap loss and track degradation
+              watchMp: 206.7 };
 
 const COAST = {
   tideTrigger : 5.5,        // ft MLLW, governing daily high
+  // NOAA predictions are astronomical - no surge, no wave setup. Observed water
+  // routinely runs this much higher during an event, so a governing high within
+  // this margin of the trigger is treated as qualifying.
+  tideMargin  : 0.3,
   swellTrigger: 3.0,        // ft, south swell
+  longPeriodS : 14,         // s - long-period swell carries far more energy ashore
   tideHigh    : 6.3,        // ft, the upper band on the 35-day chart
   southArc    : [150, 230], // degrees, what counts as a south swell
   afterDark   : '19:30',    // a governing high later than this falls after dark
@@ -2007,24 +2021,37 @@ function coastalDays(C){
     const gh = day.highs.reduce((a,b)=> b.v>a.v ? b : a, {v:-99, t:''});
     // the daytime low before the governing high — that is the inspection window
     const sw   = swell[d] || null;
-    const tideQualifies = gh.v >= COAST.tideTrigger;
-    // the inspection window only means something on a day that qualifies on tide
+    // a governing high inside the setup margin still qualifies - see COAST.tideMargin
+    const tideQualifies = gh.v >= (COAST.tideTrigger - COAST.tideMargin);
+    const tideNear      = tideQualifies && gh.v < COAST.tideTrigger;
+    const swellQualifies = !!sw && sw.ft >= COAST.swellTrigger;
+    const longPeriod     = !!sw && sw.period >= COAST.longPeriodS;
+
     const lows = tideQualifies ? day.lows.filter(l=>l.t>'06:00' && l.t<gh.t) : [];
     const low  = lows.length ? lows.reduce((a,b)=> b.v<a.v ? b : a) : null;
+
+    const swTxt = sw ? sw.ft.toFixed(0)+' ft @ '+sw.period+' s' : '';
     let level, note;
-    if(!tideQualifies){
-      level='LOW';
-      note = (COAST.tideTrigger - gh.v) < 0.05
-        ? 'tide '+gh.v.toFixed(2)+' ft \u2014 just under the '+COAST.tideTrigger+' ft trigger'
-        : 'tide below '+COAST.tideTrigger+' ft';
-    } else if(!sw){
+    if(tideQualifies && swellQualifies){
+      level='HIGH';
+      note='tide '+gh.v.toFixed(2)+' ft'+(tideNear?' (within setup margin)':'')
+         + ' + S swell '+swTxt;
+    } else if(swellQualifies){
+      // swell alone has done damage at MP 206.7, so it never reads LOW
+      level='GUARDED';
+      note='S swell '+swTxt+' qualifies; tide '+gh.v.toFixed(2)+' ft is under the trigger';
+    } else if(tideQualifies && !sw){
       level='GUARDED'; note='tide qualifies; swell beyond forecast horizon \u2014 verify';
-    } else if(sw.ft >= COAST.swellTrigger){
-      level='HIGH'; note='tide '+gh.v.toFixed(1)+' ft + S swell '+sw.ft.toFixed(0)+' ft';
+    } else if(tideQualifies){
+      level='GUARDED';
+      note='tide '+gh.v.toFixed(2)+' ft qualifies; swell '+swTxt+' is under '
+         + COAST.swellTrigger+' ft';
     } else {
-      level='GUARDED'; note='tide qualifies; swell below '+COAST.swellTrigger+' ft';
+      level='LOW';
+      note='tide '+gh.v.toFixed(2)+' ft and swell '+(sw?swTxt:'\u2014')+' both under trigger';
     }
-    return {date:d, high:gh, low, swell:sw, level, note,
+    if(longPeriod && level!=='LOW') note += ' \u00b7 long period, more run-up than the height suggests';
+    return {date:d, high:gh, low, swell:sw, level, note, longPeriod,
             dark: tideQualifies && afterDark(gh.t)};
   });
 }
@@ -2046,7 +2073,8 @@ function renderCoastal(){
   const E = EXPO[today.level];
 
   box('coastCount').innerHTML = esc(SEG.label)+'<br>Orange Sub MP '
-    + SEG.mpFrom.toFixed(1)+'\u2013'+SEG.mpTo.toFixed(1);
+    + SEG.mpFrom.toFixed(1)+'\u2013'+SEG.mpTo.toFixed(1)
+    + (SEG.watchMp?'<br>known damage point MP '+SEG.watchMp.toFixed(1):'');
 
   /* today */
   box('coastToday').innerHTML =
@@ -3072,7 +3100,9 @@ async function nwsSwell(){
   const DAYS=['SUN','MON','TUE','WED','THU','FRI','SAT'];
   const out={}; const base=new Date(DATA.report_date+'T12:00:00');
   names.forEach((nm,i)=>{
-    if(/NIGHT/.test(nm)) return;                       // the daytime period governs
+    // Night periods count. The governing high falls after dark on the biggest
+    // tides of the month, so skipping them hid exactly the swell that mattered.
+    const isNight = /NIGHT/.test(nm);
     NWS_SWELL.lastIndex=0;
     let m, best=null;
     while((m = NWS_SWELL.exec(bodies[i]||''))){
@@ -3080,8 +3110,9 @@ async function nwsSwell(){
       if(!best || ft>best.ft) best={dir:m[1], ft, period:parseInt(m[3])};
     }
     if(!best) return;
+    best.night = isNight;
     let date;
-    if(/TODAY|REST OF TODAY|THIS AFTERNOON/.test(nm)) date=new Date(base);
+    if(/TODAY|REST OF TODAY|THIS AFTERNOON|TONIGHT/.test(nm)) date=new Date(base);
     else {
       const k=DAYS.indexOf(nm.trim().slice(0,3));
       if(k<0) return;
@@ -3089,7 +3120,10 @@ async function nwsSwell(){
       while(date.getDay()!==k) date.setDate(date.getDate()+1);
     }
     const key=date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate());
-    if(!out[key] || best.ft>out[key].ft) out[key]=Object.assign({src:'NWS '+COAST.cwfZone}, best);
+    // the worst swell of the day governs, whatever hour it arrives in
+    const prev=out[key];
+    if(!prev || best.ft>prev.ft || (best.ft===prev.ft && best.period>prev.period))
+      out[key]=Object.assign({src:'NWS '+COAST.cwfZone}, best);
   });
   return out;
 }
