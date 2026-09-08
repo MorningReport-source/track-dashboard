@@ -308,6 +308,13 @@ p.readout{margin:0 0 4px;font-size:14px;line-height:1.6;color:var(--ink)}
 .corow:last-child{border-bottom:none}
 .corow:hover{background:#F4F5F2}
 .corow.sev{background:#FCF3F2}
+.coday{display:flex;align-items:baseline;gap:10px;padding:6px 14px;background:var(--paper);
+  border-bottom:1px solid var(--rule);font-family:var(--disp);text-transform:uppercase;
+  letter-spacing:.1em;font-weight:700;font-size:12.5px}
+.coday span{margin-left:auto;font-family:var(--mono);font-size:10.5px;font-weight:500;
+  letter-spacing:0;text-transform:none;color:var(--steel)}
+.colist + .colist{margin-top:10px}
+.cotime{font-family:var(--mono);font-size:11.5px;color:var(--steel)}
 .ctype{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;font-weight:700;
   font-size:11px;color:#fff;background:var(--stop);padding:3px 0;text-align:center;
   border-radius:2px;margin-top:2px}
@@ -592,7 +599,8 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
         <div class="dh">Drop the PDF here, or click to choose</div>
       </div>
       <input type="file" id="riscFile" accept="application/pdf" hidden>
-      <div class="drop-status" id="riscStatus">No RISC report loaded. Yesterday's tickets come from this file.</div>
+      <div class="drop-status" id="riscStatus">No RISC report loaded. Drop one per day \u2014 on a
+      Monday that is Friday, Saturday and Sunday. They accumulate.</div>
     </div>
   </div>
 
@@ -657,8 +665,9 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
 
 <section id="risc">
   <div class="sec-head"><h2>Trouble Tickets · RISC</h2><div class="count" id="riscCount"></div></div>
-  <p class="sec-note">Files dropped in the <b>RISC Tickets</b> folder. Delay minutes found here are
-  checked against the Track Caused Delays figure on the workbook.</p>
+  <p class="sec-note">Every ticket type from the RISC report, not just Track. Drop more than one
+  report and they accumulate \u2014 on a Monday, load Friday, Saturday and Sunday and the call outs
+  above group by day.</p>
   <div id="riscList"></div>
 </section>
 
@@ -1312,9 +1321,25 @@ function ticketSentence(c){
   return {asset, subUpper: String(c.sub||'').toUpperCase(), who, body};
 }
 
+// "2026-09-04" -> "Fri Sep 4"
+function dayLabel(iso){
+  if(!iso) return '';
+  const d=new Date(String(iso)+'T12:00:00');
+  if(isNaN(d)) return String(iso);
+  return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' '
+       + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]
+       + ' ' + d.getDate();
+}
+// the ticket's own occurred date beats the report header - a ticket opened
+// late Friday can appear on Saturday's report
+function ticketDate(t, fallback){
+  const m=/^(\d{2})\/(\d{2})\/(\d{2})/.exec(String(t.occurred||''));
+  return m ? '20'+m[3]+'-'+m[1]+'-'+m[2] : (fallback||null);
+}
+
 function calloutsFromRisc(risc, reportDate){
   return (risc.tickets||[]).filter(t=>t.type==='TRACK').map(t=>({
-    date: risc.reported_for || reportDate,
+    date: ticketDate(t, risc.reported_for || reportDate),
     age_days: 1, overnight: true,
     sub: SUB_TITLE(t.sub),
     responder: t.maintainer || t.opened_by || '\u2014',
@@ -1405,15 +1430,28 @@ async function handleRisc(file){
     const r = parseRiscPdf(await pdfPages(doc));
     if(!r.tickets.length) throw new Error('no ticket rows found \u2014 is this the Daily RISC Incident Report?');
     r.file = file.name;
-    DATA.risc = r;
-    DATA.call_outs = calloutsFromRisc(r, DATA.report_date);
-    const trk = r.tickets.filter(t=>t.type==='TRACK');
+
+    // Drop more than one and they accumulate, so a Monday report can carry
+    // Friday, Saturday and Sunday. Re-dropping the same day replaces it.
+    const days = (DATA.risc && DATA.risc.days) ? DATA.risc.days.slice() : [];
+    const at = days.findIndex(d=>d.reported_for===r.reported_for);
+    if(at>=0) days[at]=r; else days.push(r);
+    days.sort((a,b)=>String(a.reported_for).localeCompare(String(b.reported_for)));
+
+    const tickets = days.reduce((all,d)=>all.concat(d.tickets),[]);
+    DATA.risc = {days, tickets,
+                 reported_for: days.map(d=>d.reported_for).join(', '),
+                 file: days.map(d=>d.file).join(', ')};
+    DATA.call_outs = calloutsFromRisc(DATA.risc, DATA.report_date);
+    const trk = tickets.filter(t=>t.type==='TRACK');
     const mins = trk.reduce((n,t)=>n+t.mins,0);
     DATA.safety.track_caused_delays = String(mins);
-    const open = r.tickets.filter(t=>t.status==='OPEN').length;
-    setStatus('riscStatus','ok','<b>'+esc(r.file)+'</b> \u2014 tickets reported on <b>'
-      + esc(r.reported_for||'\u2014')+'</b>: '+r.tickets.length+' total, <b>'+trk.length
-      +' Track</b>, '+open+' still open. Track caused delays '+mins+' min.');
+    const open = tickets.filter(t=>t.status==='OPEN').length;
+    setStatus('riscStatus','ok','<b>'+days.length+' RISC report'+(days.length>1?'s':'')+'</b> loaded \u2014 '
+      + days.map(d=>esc(dayLabel(d.reported_for))).join(', ')
+      + ': '+tickets.length+' tickets, <b>'+trk.length+' Track</b>, '+open+' still open. '
+      + 'Track caused delays '+mins+' min.'
+      + (days.length===1?'<br>Drop another day to add it \u2014 they accumulate.':''));
     renderAll();
   }catch(e){ setStatus('riscStatus','bad','Could not read that file: '+esc(e.message)); }
 }
@@ -2389,18 +2427,35 @@ function renderMast(){
 function renderCallouts(){
   const on=DATA.call_outs.filter(c=>c.overnight), old=DATA.call_outs.filter(c=>!c.overnight);
   const severe=/strike|fatal|derail|fire|collision/i;
-  document.getElementById('coCount').textContent = on.length+' in last 24 hours';
+  // group by the day the ticket was opened, so a Monday report reads Fri, Sat, Sun
+  const byDay={};
+  on.forEach(c=>{ const k=c.date||'\u2014'; (byDay[k]=byDay[k]||[]).push(c); });
+  const days=Object.keys(byDay).sort();
+  document.getElementById('coCount').innerHTML = on.length
+    ? on.length+' call out'+(on.length===1?'':'s')
+      + (days.length>1 ? '<br>across '+days.length+' days, '
+          +esc(dayLabel(days[0]))+' to '+esc(dayLabel(days[days.length-1])) : '')
+    : 'none';
+
+  const row = c => {
+    const t = ticketSentence(c);
+    return '<div class="corow'+(severe.test(c.cause||'')?' sev':'')+'">'
+      +'<span class="ctype">Track</span>'
+      +'<div class="ctext"><b>'+esc(t.asset||t.subUpper)+'</b>'
+        +(t.asset?' on the <span class="cosub">'+esc(t.subUpper)+'</span>':'')
+        +(c.status==='OPEN'?' <span class="copen">open</span>':'')
+        +' \u2014 '+(c.occurred?'<span class="cotime">'+esc(String(c.occurred).slice(9))
+            +(c.closed?'\u2013'+esc(String(c.closed).slice(9)):'')+'</span> ':'')
+        +(t.who ? esc(t.who)+' responded to ' : '')
+        + esc(t.body)+'</div></div>';
+  };
+
   document.getElementById('callouts').innerHTML = on.length
-    ? '<div class="colist">' + on.map(c=>{
-        const t = ticketSentence(c);
-        return '<div class="corow'+(severe.test(c.cause||'')?' sev':'')+'">'
-          +'<span class="ctype">Track</span>'
-          +'<div class="ctext"><b>'+esc(t.asset||t.subUpper)+'</b>'
-            +(t.asset?' on the <span class="cosub">'+esc(t.subUpper)+'</span>':'')
-            +(c.status==='OPEN'?' <span class="copen">open</span>':'')
-            +' \u2014 '+(t.who ? esc(t.who)+' responded to ' : '')
-            + esc(t.body)+'</div></div>';
-      }).join('') + '</div>'
+    ? days.map(k=>'<div class="colist">'
+        +'<div class="coday">'+esc(dayLabel(k))
+          +'<span>'+byDay[k].length+' call out'+(byDay[k].length===1?'':'s')+'</span></div>'
+        + byDay[k].map(row).join('')
+      +'</div>').join('')
     : '<div class="colist"><div class="corow"><div class="ctext">No track call outs in the '
       +'last 24 hours.</div></div></div>';
 
