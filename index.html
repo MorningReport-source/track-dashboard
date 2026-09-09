@@ -1433,7 +1433,17 @@ async function handleRisc(file){
 
     // Drop more than one and they accumulate, so a Monday report can carry
     // Friday, Saturday and Sunday. Re-dropping the same day replaces it.
-    const days = (DATA.risc && DATA.risc.days) ? DATA.risc.days.slice() : [];
+    //
+    // But the page opens showing the LAST PUBLISHED report, and its tickets
+    // come with it. Starting today's report must not inherit Monday's call
+    // outs, so anything loaded from the store is cleared on the first drop.
+    // Re-opening today's own published report and adding another day still
+    // accumulates, because that report is for the day being built.
+    const carried = (DATA.risc && DATA.risc.days) ? DATA.risc.days.slice() : [];
+    const fromStore = !SESSION_RISC;
+    const startingNew = fromStore && carried.length > 0;
+    const days = startingNew ? [] : carried;
+    SESSION_RISC = true;
     const at = days.findIndex(d=>d.reported_for===r.reported_for);
     if(at>=0) days[at]=r; else days.push(r);
     days.sort((a,b)=>String(a.reported_for).localeCompare(String(b.reported_for)));
@@ -1451,7 +1461,10 @@ async function handleRisc(file){
       + days.map(d=>esc(dayLabel(d.reported_for))).join(', ')
       + ': '+tickets.length+' tickets, <b>'+trk.length+' Track</b>, '+open+' still open. '
       + 'Track caused delays '+mins+' min.'
-      + (days.length===1?'<br>Drop another day to add it \u2014 they accumulate.':''));
+      + (startingNew
+          ? '<br>Cleared the tickets carried over from the last published report \u2014 '
+            +'this is a new report.'
+          : (days.length===1?'<br>Drop another day to add it \u2014 they accumulate.':'')));
     renderAll();
   }catch(e){ setStatus('riscStatus','bad','Could not read that file: '+esc(e.message)); }
 }
@@ -1619,6 +1632,9 @@ function readEntry(){
    ============================================================ */
 let PREV = null;      // {date, formA:Set, formB:Set}
 let ARCHIVE = null;   // the report_date being viewed, when it is not the newest one
+// false while the RISC tickets on screen came from the store rather than from a
+// file dropped in this session - the first drop then starts a clean list
+let SESSION_RISC = false;
 
 async function loadPrevious(forDate){
   if(!storeOn()) return null;
@@ -1831,6 +1847,7 @@ async function showReport(date, rows){
   if(!row || !row.payload) return;
   DATA = withConfig(Object.assign(emptyData(), row.payload));
   DATA.work_plan = repairPlan(DATA.work_plan);
+  SESSION_RISC = false;   // these tickets came from the store
   WEATHER = DATA.weather || null;
   COASTAL = DATA.coastal || null;
   delete DATA.weather; delete DATA.coastal;
@@ -1955,6 +1972,7 @@ async function boot(){
     if(row && row.payload){
       DATA = withConfig(Object.assign(emptyData(), row.payload));
       DATA.work_plan = repairPlan(DATA.work_plan);
+      SESSION_RISC = false;   // these tickets came from the store
       if(DATA.weather && weatherIsToday(DATA.weather)) WEATHER = DATA.weather;
       delete DATA.weather;
       PUBLISHED = {published_by:row.published_by, published_at:row.published_at};
