@@ -556,6 +556,10 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
   .tag{font-size:7.4pt;padding:1px 4px}
   .bnote{max-width:none}
 }
+.csumm{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--tide);
+  padding:12px 16px;margin-bottom:12px;font-size:14px;line-height:1.65;max-width:92ch}
+.csumm b{font-weight:600}
+.csumm b.lvn{color:var(--clear)} .csumm b.lva{color:var(--approach)} .csumm b.lvx{color:var(--stop)}
 </style>
 </head>
 <body>
@@ -2062,6 +2066,36 @@ function fmtClock(hhmm){
 }
 function afterDark(hhmm){ return hhmm > COAST.afterDark; }
 
+/* Score any one high-water event against the trigger. Used for the governing
+   high and, in the day summary, for each high tide in turn. */
+function classify(v, sw){
+  const tideQualifies  = v >= (COAST.tideTrigger - COAST.tideMargin);
+  const tideNear       = tideQualifies && v < COAST.tideTrigger;
+  const swellQualifies = !!sw && sw.ft >= COAST.swellTrigger;
+  const longPeriod     = !!sw && sw.period >= COAST.longPeriodS;
+  const swTxt = sw ? sw.ft.toFixed(0)+' ft @ '+sw.period+' s' : '';
+  let level, note;
+  if(tideQualifies && swellQualifies){
+    level='HIGH';
+    note='tide '+v.toFixed(2)+' ft'+(tideNear?' (within setup margin)':'')+' + S swell '+swTxt;
+  } else if(swellQualifies){
+    // swell alone has done damage at MP 206.7, so it never reads LOW
+    level='GUARDED';
+    note='S swell '+swTxt+' qualifies; tide '+v.toFixed(2)+' ft is under the trigger';
+  } else if(tideQualifies && !sw){
+    level='GUARDED'; note='tide qualifies; swell beyond forecast horizon \u2014 verify';
+  } else if(tideQualifies){
+    level='GUARDED';
+    note='tide '+v.toFixed(2)+' ft qualifies; swell '+swTxt+' is under '+COAST.swellTrigger+' ft';
+  } else {
+    level='LOW';
+    note='tide '+v.toFixed(2)+' ft and swell '+(sw?swTxt:'\u2014')+' both under trigger';
+  }
+  if(longPeriod && level!=='LOW')
+    note += ' \u00b7 long period, more run-up than the height suggests';
+  return {level, note, tideQualifies, swellQualifies, longPeriod, swTxt};
+}
+
 /* ---- shape the raw feeds into one row per day ---- */
 function coastalDays(C){
   if(!C || !C.tide || !C.tide.predictions) return [];
@@ -2076,40 +2110,74 @@ function coastalDays(C){
     const day = byDay[d];
     const gh = day.highs.reduce((a,b)=> b.v>a.v ? b : a, {v:-99, t:''});
     // the daytime low before the governing high — that is the inspection window
-    const sw   = swell[d] || null;
-    // a governing high inside the setup margin still qualifies - see COAST.tideMargin
-    const tideQualifies = gh.v >= (COAST.tideTrigger - COAST.tideMargin);
-    const tideNear      = tideQualifies && gh.v < COAST.tideTrigger;
-    const swellQualifies = !!sw && sw.ft >= COAST.swellTrigger;
-    const longPeriod     = !!sw && sw.period >= COAST.longPeriodS;
+    const sw = swell[d] || null;
+    const c  = classify(gh.v, sw);
 
-    const lows = tideQualifies ? day.lows.filter(l=>l.t>'06:00' && l.t<gh.t) : [];
+    const lows = c.tideQualifies ? day.lows.filter(l=>l.t>'06:00' && l.t<gh.t) : [];
     const low  = lows.length ? lows.reduce((a,b)=> b.v<a.v ? b : a) : null;
 
-    const swTxt = sw ? sw.ft.toFixed(0)+' ft @ '+sw.period+' s' : '';
-    let level, note;
-    if(tideQualifies && swellQualifies){
-      level='HIGH';
-      note='tide '+gh.v.toFixed(2)+' ft'+(tideNear?' (within setup margin)':'')
-         + ' + S swell '+swTxt;
-    } else if(swellQualifies){
-      // swell alone has done damage at MP 206.7, so it never reads LOW
-      level='GUARDED';
-      note='S swell '+swTxt+' qualifies; tide '+gh.v.toFixed(2)+' ft is under the trigger';
-    } else if(tideQualifies && !sw){
-      level='GUARDED'; note='tide qualifies; swell beyond forecast horizon \u2014 verify';
-    } else if(tideQualifies){
-      level='GUARDED';
-      note='tide '+gh.v.toFixed(2)+' ft qualifies; swell '+swTxt+' is under '
-         + COAST.swellTrigger+' ft';
-    } else {
-      level='LOW';
-      note='tide '+gh.v.toFixed(2)+' ft and swell '+(sw?swTxt:'\u2014')+' both under trigger';
-    }
-    if(longPeriod && level!=='LOW') note += ' \u00b7 long period, more run-up than the height suggests';
-    return {date:d, high:gh, low, swell:sw, level, note, longPeriod,
-            dark: tideQualifies && afterDark(gh.t)};
+    // every high of the day, scored in its own right - there are usually two,
+    // and one can be well under the trigger while the other is well over
+    const highs = day.highs.slice().sort((a,b)=>a.t.localeCompare(b.t))
+      .map(h=>Object.assign({}, h, classify(h.v, sw), {dark: afterDark(h.t)}));
+    const allLows = day.lows.slice().sort((a,b)=>a.t.localeCompare(b.t));
+
+    return {date:d, high:gh, low, highs, lows:allLows, swell:sw,
+            level:c.level, note:c.note, longPeriod:c.longPeriod,
+            dark: c.tideQualifies && afterDark(gh.t)};
   });
+}
+
+/* ---- the day in plain language ----------------------------------------------
+   Two high tides most days, and they are rarely alike - one can sit well under
+   the trigger while the other is well over. This says what to expect at each,
+   in the order they arrive.
+--------------------------------------------------------------------------- */
+function partOfDay(hhmm){
+  const h=+hhmm.slice(0,2);
+  if(h<5)  return 'Overnight';
+  if(h<12) return 'Morning';
+  if(h<17) return 'Afternoon';
+  if(h<21) return 'Evening';
+  return 'Late evening';
+}
+function daySummary(day){
+  if(!day || !day.highs || !day.highs.length) return '';
+  const sw = day.swell;
+  const swPhrase = sw
+    ? 'a '+sw.ft.toFixed(0)+' ft south swell at '+sw.period+' s'
+    : 'no swell forecast this far out';
+
+  const sentences = day.highs.map(h=>{
+    const lvl = EXPO[h.level].label.toLowerCase();
+    return esc(partOfDay(h.t))+' high at <b>'+esc(fmtClock(h.t))+'</b> reaches <b>'
+      + h.v.toFixed(2)+' ft</b>'
+      + (h.dark ? ', after dark,' : '')
+      + ' with '+esc(swPhrase)+' \u2014 exposure is expected to be <b class="lv'
+      + EXPO[h.level].cls+'">'+esc(lvl)+'</b>.';
+  });
+
+  // the lowest water of the daylight hours is the window to get work done
+  const dayLows = day.lows.filter(l=>l.t>'06:00' && l.t<'19:00');
+  const best = dayLows.length ? dayLows.reduce((a,b)=> b.v<a.v ? b : a) : null;
+  const window = best
+    ? ' Lowest daylight water is <b>'+best.v.toFixed(1)+' ft at '+esc(fmtClock(best.t))
+      + '</b> \u2014 the best window for work on the revetment.'
+    : '';
+
+  const worst = day.highs.reduce((a,b)=>
+    (['LOW','GUARDED','HIGH'].indexOf(b.level) > ['LOW','GUARDED','HIGH'].indexOf(a.level)) ? b : a);
+  // only claim they differ when they actually do
+  const levels = new Set(day.highs.map(h=>h.level));
+  const lead = day.highs.length>1
+    ? (levels.size>1 ? 'Two high tides today, and they are not alike. '
+                     : 'Two high tides today. ')
+    : 'One high tide today. ';
+
+  return '<div class="csumm">'+lead+sentences.join(' ')+window
+    + (worst.level!=='LOW' && SEG.watchMp
+        ? ' <span class="dim">Watch MP '+SEG.watchMp.toFixed(1)+'.</span>' : '')
+    + '</div>';
 }
 
 /* ---- render ---- */
@@ -2134,7 +2202,8 @@ function renderCoastal(){
 
   /* today */
   box('coastToday').innerHTML =
-    '<div class="ctoday">'
+    daySummary(today)
+    + '<div class="ctoday">'
     + '<div class="cc"><div class="k">Exposure today</div>'
       + '<div class="chip '+E.cls+'">'+E.label.toUpperCase()+'</div>'
       + '<div class="s">'+esc(today.note)+'</div></div>'
