@@ -287,6 +287,33 @@ td.t95{color:var(--heat);font-weight:700;background:#FBF0EC}
 #heatDetail table{margin-top:8px}
 td.t88{color:var(--approach);font-weight:600}
 
+/* ---------- wind, Rule 6.21.6 ---------- */
+.wrow{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--approach);
+  padding:10px 14px;margin-bottom:7px;display:grid;grid-template-columns:110px 1fr auto;gap:14px;align-items:start}
+.wrow.l2{border-left-color:var(--heat)} .wrow.l3{border-left-color:var(--stop)}
+.wrow .lv{font-family:var(--disp);text-transform:uppercase;letter-spacing:.08em;font-weight:700;
+  font-size:14px;line-height:1.25;color:var(--approach)}
+.wrow.l2 .lv{color:var(--heat)} .wrow.l3 .lv{color:var(--stop)}
+.wrow .lm{font-size:13.5px} .wrow .lm b{font-weight:600}
+.wrow .hr{font-family:var(--mono);font-size:12px;color:var(--ink-2);white-space:nowrap;text-align:right}
+.wrow .wmsg{margin-top:6px;font-family:var(--mono);font-size:11.5px;color:var(--ink);
+  background:var(--paper);border:1px dashed var(--rule);padding:6px 9px}
+.wrow .wact{margin-top:6px;font-size:12.5px;color:var(--ink-2)}
+.walert{background:#FCF0EF;border:1px solid var(--stop);border-left:5px solid var(--stop);
+  padding:10px 14px;margin-bottom:10px;font-size:13.5px}
+.walert b{font-weight:600}
+#windDetail{margin-top:10px}
+#windDetail summary,.wrule summary{font-family:var(--disp);text-transform:uppercase;letter-spacing:.09em;
+  font-size:12px;color:var(--steel);cursor:pointer;font-weight:600}
+#windDetail table{margin-top:8px}
+.wrule{margin-top:12px}
+.wrule div{font-size:13px;color:var(--ink-2);max-width:78ch;line-height:1.6;margin-top:8px}
+h5.wday{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;font-size:13px;
+  color:var(--steel);margin:14px 0 6px;font-weight:600}
+@media (max-width:600px){
+  .wrow{grid-template-columns:1fr;gap:4px} .wrow .hr{text-align:left;white-space:normal}
+}
+
 /* ---------- general track bulletin ---------- */
 .gtb{border:2px solid var(--ink);background:var(--card);margin-bottom:14px}
 .gtb-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;padding:11px 15px;
@@ -519,7 +546,7 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
   .sec-head{break-after:avoid;page-break-after:avoid}
 
   /* keep the small blocks whole, let the long tables run on */
-  .expo,.quake-state,.heat-state,.hcond,.corow,.ctoday,.cc,.stat,
+  .expo,.quake-state,.heat-state,.hcond,.wrow,.walert,.corow,.ctoday,.cc,.stat,
   .grp-head,.risc-strip,.cread{break-inside:avoid;page-break-inside:avoid}
   tr,.pgrp .grp,.risc-open{break-inside:avoid;page-break-inside:avoid}
   thead{display:table-header-group}
@@ -532,7 +559,7 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
   /* the detail toggles hold real content, so print them open */
   details{display:block}
   details>summary{display:none}
-  #heatDetail{display:none}          /* the summary table above already covers it */
+  #heatDetail,#windDetail{display:none}   /* the summary tables above already cover them */
 
   .wwrap{overflow-x:visible}
   .wtab{min-width:0;font-size:11.5px}
@@ -556,10 +583,6 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
   .tag{font-size:7.4pt;padding:1px 4px}
   .bnote{max-width:none}
 }
-.csumm{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--tide);
-  padding:12px 16px;margin-bottom:12px;font-size:14px;line-height:1.65;max-width:92ch}
-.csumm b{font-weight:600}
-.csumm b.lvn{color:var(--clear)} .csumm b.lva{color:var(--approach)} .csumm b.lvx{color:var(--stop)}
 </style>
 </head>
 <body>
@@ -687,6 +710,31 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
   <p class="sec-note" id="heatNote"></p>
   <div class="tbl-scroll"><table id="heatTbl"></table></div>
   <div id="heatDetail"></div>
+</section>
+
+<section id="wind">
+  <div class="sec-head"><h2>Wind &middot; Rule 6.21.6</h2><div class="count" id="windCount"></div></div>
+  <div class="heat-state" id="windState"></div>
+  <div id="windAlerts"></div>
+  <div id="windStretches"></div>
+  <p class="sec-note" id="windNote"></p>
+  <div class="tbl-scroll"><table id="windTbl"></table></div>
+  <div id="windDetail"></div>
+  <details class="wrule"><summary>Rule 6.21.6 &mdash; High wind speed restrictions</summary><div>
+    <p>When the Train Dispatcher advises trains of high steady-state wind velocities, trains operate
+    on curves at <b>5 MPH less than passenger speed</b> with &lsquo;#&rsquo; next to it in the
+    Maximum Authorized Speed table of the subdivision. &lsquo;#&rsquo; speeds apply only to trains
+    of Metrolink locomotives and cars (including Rotem and Bombardier) and Amtrak passenger cars.</p>
+    <p><b>A. Above 50 MPH sustained.</b> The dispatcher immediately notifies trains authorized into
+    or within the affected limits: &ldquo;(CONTROL CAB OR ENGINE #), HIGH WIND CONDITIONS EXIST
+    BETWEEN (LOCATION) AND (LOCATION). BE GOVERNED BY RULE 6.21.6&rdquo;</p>
+    <p><b>B. Above 60 MPH sustained.</b> The dispatcher complies with 6.21.6A for all trains
+    authorized into or already within the limits, and identifies staging locations for freight
+    trains that minimize or avoid impact to passenger service, instructing freight trains to hold
+    there until wind conditions subside.</p>
+    <p>The rule applies when the dispatcher is notified of a sustained steady-state wind. This section is a
+    forecast heads-up for track, not that notification.</p>
+  </div></details>
 </section>
 
 <section id="coastal">
@@ -934,6 +982,21 @@ const FORECAST_PTS = {
 };
 const HEAT_ALERT_F = 100, HEAT_WATCH_F = 95, HEAT_DAYS = 5;
 
+/* Wind, Rule 6.21.6. The rule works on sustained steady-state wind: above 50 mph
+   is 6.21.6A, above 60 mph is 6.21.6B. The watch line is this page's own early
+   warning, not part of the rule - a model that shows 40 sustained or 55 in gusts
+   is close enough to the rule that the canyons may already be over it. Wind is
+   sampled much tighter than temperature (about every 3 mileposts, straight off
+   ROUTE) because it changes over a mile or two through Soledad, Santa Clarita
+   and the passes in a way temperature does not. */
+const WIND_A_MPH = 50, WIND_B_MPH = 60;
+const WIND_WATCH_MPH = 40, WIND_WATCH_GUST = 55;
+const WIND_DAYS = 3;
+const WIND_PTS = (()=>{ const out={};
+  Object.entries(ROUTE).forEach(([sub,pts])=>{
+    out[sub] = pts.filter((p,i)=> i%3===0 || i===pts.length-1); });
+  return out; })();
+
 /* The department's standing work-plan sections. Typing any of these on its own
    line starts a new section, with or without a trailing colon. Anything else on
    its own line is treated as a section too, so the list does not have to be
@@ -1020,7 +1083,7 @@ function withoutConfig(d){
   return out;
 }
 let DATA = emptyData();
-let COASTAL = null, WEATHER = null, BUILT_AT = '';
+let COASTAL = null, WEATHER = null, WIND = null, BUILT_AT = '';
 let PUBLISHED = null;              // metadata for whatever is currently on screen
 
 /* ============================================================
@@ -1389,6 +1452,65 @@ async function fetchWeather(){
    snapshot is missing or from a previous day. */
 function weatherIsToday(W){
   return !!(W && W._meta && W._meta.fetched === todayISO());
+}
+
+/* Hourly sustained wind and gusts at every wind point, one request. Speeds are
+   rounded to whole mph so the snapshot that travels with the report stays small. */
+async function fetchWind(){
+  const flat=[];
+  Object.entries(WIND_PTS).forEach(([sub,pts])=>
+    pts.forEach(p=>flat.push({sub, mp:p[0], lat:p[1], lon:p[2]})));
+  const j = await fetch('https://api.open-meteo.com/v1/forecast'
+    +'?latitude='+flat.map(p=>p.lat).join(',')
+    +'&longitude='+flat.map(p=>p.lon).join(',')
+    +'&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=mph'
+    +'&timezone=America%2FLos_Angeles&forecast_days='+WIND_DAYS).then(r=>r.json());
+  const rows = Array.isArray(j) ? j : [j];
+  if(!rows.length || !rows[0] || !rows[0].hourly)
+    throw new Error((rows[0] && rows[0].reason) || 'the weather service returned no wind forecast');
+  const r0 = v => v==null ? 0 : Math.round(v);
+  const points = flat.map((p,i)=>{
+    const h = rows[i] && rows[i].hourly; if(!h) return null;
+    return {sub:p.sub, mp:p.mp, spd:h.wind_speed_10m.map(r0), gust:h.wind_gusts_10m.map(r0),
+            dir:h.wind_direction_10m.map(r0)};
+  }).filter(Boolean);
+  let alerts = null;
+  try{ alerts = await windAlerts(); }catch(e){ /* NWS down - the forecast still stands */ }
+  return {times:rows[0].hourly.time, points, alerts,
+          _meta:{source:'Open-Meteo', fetched:todayISO(), live:true, points:points.length}};
+}
+function windIsToday(W){
+  return !!(W && W._meta && W._meta.fetched === todayISO());
+}
+
+/* NWS wind products (High Wind Warning / Watch, Wind Advisory) that touch the
+   railroad. One statewide request first; only when LA/Oxnard or San Diego has
+   something out does it check which forecast points actually sit inside it. */
+async function windAlerts(){
+  const H={headers:{Accept:'application/geo+json'}};
+  const all = await fetch('https://api.weather.gov/alerts/active?area=CA',H).then(r=>r.json());
+  const ours = (all.features||[]).filter(f=>{ const p=f.properties||{};
+    return /wind/i.test(p.event||'') && !/chill/i.test(p.event||'')
+        && /Los Angeles|San Diego/i.test(p.senderName||''); });
+  if(!ours.length) return [];
+  const ids = new Set(ours.map(f=>f.properties.id));
+  const flat=[];
+  Object.entries(FORECAST_PTS).forEach(([sub,pts])=>
+    pts.forEach(p=>flat.push({sub, mp:p[0], lat:p[1], lon:p[2]})));
+  const hits={};
+  await Promise.all(flat.map(async p=>{
+    try{
+      const r = await fetch('https://api.weather.gov/alerts/active?point='
+        +p.lat.toFixed(4)+','+p.lon.toFixed(4),H).then(x=>x.json());
+      (r.features||[]).forEach(f=>{ const pr=f.properties||{};
+        if(!ids.has(pr.id)) return;
+        const a = hits[pr.id] || (hits[pr.id]={event:pr.event, headline:pr.headline||'',
+          onset:pr.onset||pr.effective, ends:pr.ends||pr.expires, subs:{}});
+        (a.subs[p.sub]=a.subs[p.sub]||[]).push(p.mp);
+      });
+    }catch(e){}
+  }));
+  return Object.values(hits);
 }
 
 /* ============================================================
@@ -1797,7 +1919,7 @@ async function publish(){
                'Content-Type':'application/json', Prefer:'resolution=merge-duplicates'},
       body: JSON.stringify({report_date:DATA.report_date,
                             payload:Object.assign(withoutConfig(DATA),
-                                                  {weather:WEATHER, coastal:COASTAL}),
+                                                  {weather:WEATHER, wind:WIND, coastal:COASTAL}),
                             published_by:who})});
     if(!r.ok) throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120));
     PUBLISHED={published_by:who, published_at:new Date().toISOString()};
@@ -1853,8 +1975,9 @@ async function showReport(date, rows){
   DATA.work_plan = repairPlan(DATA.work_plan);
   SESSION_RISC = false;   // these tickets came from the store
   WEATHER = DATA.weather || null;
+  WIND    = DATA.wind || null;
   COASTAL = DATA.coastal || null;
-  delete DATA.weather; delete DATA.coastal;
+  delete DATA.weather; delete DATA.wind; delete DATA.coastal;
   PUBLISHED = {published_by:row.published_by, published_at:row.published_at};
   ARCHIVE = (date !== newest) ? date : null;
   await refreshChanges();
@@ -1907,7 +2030,7 @@ function applyMode(){
     } else {
       b.className='mode-banner none';
       b.innerHTML='<b>Nothing published yet today.</b> Whoever is on rotation needs to run the '
-        +'report. What follows is live tide, swell, earthquake and temperature data only.';
+        +'report. What follows is live tide, swell, earthquake, temperature and wind data only.';
     }
   }
 }
@@ -1917,7 +2040,7 @@ function renderAll(){
   BUILT_AT = new Date().toLocaleString('en-US',
     {month:'short', day:'2-digit', year:'numeric', hour:'numeric', minute:'2-digit'});
   renderCounters();
-  renderMast(); renderCallouts(); renderFormA(); renderFormB(); renderHeat();
+  renderMast(); renderCallouts(); renderFormA(); renderFormB(); renderHeat(); renderWind();
   renderPlan(); renderRisc(); renderBulletins(); renderChecks(); renderFooter();
   renderCoastal();
   renderSeismic(COASTAL && COASTAL.quakes);
@@ -1965,7 +2088,8 @@ async function boot(){
   if(want && idx.some(r=>r.report_date===want)){
     await showReport(want, idx);
     if(!weatherIsToday(WEATHER) && !ARCHIVE){ try{ WEATHER=await fetchWeather(); }catch(e){} }
-    renderHeat(); renderMast();
+    if(!windIsToday(WIND) && !ARCHIVE){ try{ WIND=await fetchWind(); }catch(e){} }
+    renderHeat(); renderWind(); renderMast();
     if(!ARCHIVE) await refresh();
     return;
   }
@@ -1978,7 +2102,8 @@ async function boot(){
       DATA.work_plan = repairPlan(DATA.work_plan);
       SESSION_RISC = false;   // these tickets came from the store
       if(DATA.weather && weatherIsToday(DATA.weather)) WEATHER = DATA.weather;
-      delete DATA.weather;
+      if(DATA.wind && windIsToday(DATA.wind)) WIND = DATA.wind;
+      delete DATA.weather; delete DATA.wind;
       PUBLISHED = {published_by:row.published_by, published_at:row.published_at};
       const mgr = r => (DATA.managers.find(m=>m.role===r)||{}).name || '';
       document.getElementById('inOnDuty').value  = mgr('On duty');
@@ -2007,7 +2132,13 @@ async function boot(){
   } else if(WEATHER && WEATHER._meta){
     WEATHER._meta.live = false;
   }
-  renderHeat(); renderMast();
+  if(!windIsToday(WIND)){
+    try{ WIND = await fetchWind(); }
+    catch(e){ WIND = null; window.__windError = e.message || String(e); }
+  } else if(WIND && WIND._meta){
+    WIND._meta.live = false;
+  }
+  renderHeat(); renderWind(); renderMast();
   await refresh();                      // tide, swell, sun, earthquakes
 }
 
@@ -2066,36 +2197,6 @@ function fmtClock(hhmm){
 }
 function afterDark(hhmm){ return hhmm > COAST.afterDark; }
 
-/* Score any one high-water event against the trigger. Used for the governing
-   high and, in the day summary, for each high tide in turn. */
-function classify(v, sw){
-  const tideQualifies  = v >= (COAST.tideTrigger - COAST.tideMargin);
-  const tideNear       = tideQualifies && v < COAST.tideTrigger;
-  const swellQualifies = !!sw && sw.ft >= COAST.swellTrigger;
-  const longPeriod     = !!sw && sw.period >= COAST.longPeriodS;
-  const swTxt = sw ? sw.ft.toFixed(0)+' ft @ '+sw.period+' s' : '';
-  let level, note;
-  if(tideQualifies && swellQualifies){
-    level='HIGH';
-    note='tide '+v.toFixed(2)+' ft'+(tideNear?' (within setup margin)':'')+' + S swell '+swTxt;
-  } else if(swellQualifies){
-    // swell alone has done damage at MP 206.7, so it never reads LOW
-    level='GUARDED';
-    note='S swell '+swTxt+' qualifies; tide '+v.toFixed(2)+' ft is under the trigger';
-  } else if(tideQualifies && !sw){
-    level='GUARDED'; note='tide qualifies; swell beyond forecast horizon \u2014 verify';
-  } else if(tideQualifies){
-    level='GUARDED';
-    note='tide '+v.toFixed(2)+' ft qualifies; swell '+swTxt+' is under '+COAST.swellTrigger+' ft';
-  } else {
-    level='LOW';
-    note='tide '+v.toFixed(2)+' ft and swell '+(sw?swTxt:'\u2014')+' both under trigger';
-  }
-  if(longPeriod && level!=='LOW')
-    note += ' \u00b7 long period, more run-up than the height suggests';
-  return {level, note, tideQualifies, swellQualifies, longPeriod, swTxt};
-}
-
 /* ---- shape the raw feeds into one row per day ---- */
 function coastalDays(C){
   if(!C || !C.tide || !C.tide.predictions) return [];
@@ -2110,74 +2211,40 @@ function coastalDays(C){
     const day = byDay[d];
     const gh = day.highs.reduce((a,b)=> b.v>a.v ? b : a, {v:-99, t:''});
     // the daytime low before the governing high — that is the inspection window
-    const sw = swell[d] || null;
-    const c  = classify(gh.v, sw);
+    const sw   = swell[d] || null;
+    // a governing high inside the setup margin still qualifies - see COAST.tideMargin
+    const tideQualifies = gh.v >= (COAST.tideTrigger - COAST.tideMargin);
+    const tideNear      = tideQualifies && gh.v < COAST.tideTrigger;
+    const swellQualifies = !!sw && sw.ft >= COAST.swellTrigger;
+    const longPeriod     = !!sw && sw.period >= COAST.longPeriodS;
 
-    const lows = c.tideQualifies ? day.lows.filter(l=>l.t>'06:00' && l.t<gh.t) : [];
+    const lows = tideQualifies ? day.lows.filter(l=>l.t>'06:00' && l.t<gh.t) : [];
     const low  = lows.length ? lows.reduce((a,b)=> b.v<a.v ? b : a) : null;
 
-    // every high of the day, scored in its own right - there are usually two,
-    // and one can be well under the trigger while the other is well over
-    const highs = day.highs.slice().sort((a,b)=>a.t.localeCompare(b.t))
-      .map(h=>Object.assign({}, h, classify(h.v, sw), {dark: afterDark(h.t)}));
-    const allLows = day.lows.slice().sort((a,b)=>a.t.localeCompare(b.t));
-
-    return {date:d, high:gh, low, highs, lows:allLows, swell:sw,
-            level:c.level, note:c.note, longPeriod:c.longPeriod,
-            dark: c.tideQualifies && afterDark(gh.t)};
+    const swTxt = sw ? sw.ft.toFixed(0)+' ft @ '+sw.period+' s' : '';
+    let level, note;
+    if(tideQualifies && swellQualifies){
+      level='HIGH';
+      note='tide '+gh.v.toFixed(2)+' ft'+(tideNear?' (within setup margin)':'')
+         + ' + S swell '+swTxt;
+    } else if(swellQualifies){
+      // swell alone has done damage at MP 206.7, so it never reads LOW
+      level='GUARDED';
+      note='S swell '+swTxt+' qualifies; tide '+gh.v.toFixed(2)+' ft is under the trigger';
+    } else if(tideQualifies && !sw){
+      level='GUARDED'; note='tide qualifies; swell beyond forecast horizon \u2014 verify';
+    } else if(tideQualifies){
+      level='GUARDED';
+      note='tide '+gh.v.toFixed(2)+' ft qualifies; swell '+swTxt+' is under '
+         + COAST.swellTrigger+' ft';
+    } else {
+      level='LOW';
+      note='tide '+gh.v.toFixed(2)+' ft and swell '+(sw?swTxt:'\u2014')+' both under trigger';
+    }
+    if(longPeriod && level!=='LOW') note += ' \u00b7 long period, more run-up than the height suggests';
+    return {date:d, high:gh, low, swell:sw, level, note, longPeriod,
+            dark: tideQualifies && afterDark(gh.t)};
   });
-}
-
-/* ---- the day in plain language ----------------------------------------------
-   Two high tides most days, and they are rarely alike - one can sit well under
-   the trigger while the other is well over. This says what to expect at each,
-   in the order they arrive.
---------------------------------------------------------------------------- */
-function partOfDay(hhmm){
-  const h=+hhmm.slice(0,2);
-  if(h<5)  return 'Overnight';
-  if(h<12) return 'Morning';
-  if(h<17) return 'Afternoon';
-  if(h<21) return 'Evening';
-  return 'Late evening';
-}
-function daySummary(day){
-  if(!day || !day.highs || !day.highs.length) return '';
-  const sw = day.swell;
-  const swPhrase = sw
-    ? 'a '+sw.ft.toFixed(0)+' ft south swell at '+sw.period+' s'
-    : 'no swell forecast this far out';
-
-  const sentences = day.highs.map(h=>{
-    const lvl = EXPO[h.level].label.toLowerCase();
-    return esc(partOfDay(h.t))+' high at <b>'+esc(fmtClock(h.t))+'</b> reaches <b>'
-      + h.v.toFixed(2)+' ft</b>'
-      + (h.dark ? ', after dark,' : '')
-      + ' with '+esc(swPhrase)+' \u2014 exposure is expected to be <b class="lv'
-      + EXPO[h.level].cls+'">'+esc(lvl)+'</b>.';
-  });
-
-  // the lowest water of the daylight hours is the window to get work done
-  const dayLows = day.lows.filter(l=>l.t>'06:00' && l.t<'19:00');
-  const best = dayLows.length ? dayLows.reduce((a,b)=> b.v<a.v ? b : a) : null;
-  const window = best
-    ? ' Lowest daylight water is <b>'+best.v.toFixed(1)+' ft at '+esc(fmtClock(best.t))
-      + '</b> \u2014 the best window for work on the revetment.'
-    : '';
-
-  const worst = day.highs.reduce((a,b)=>
-    (['LOW','GUARDED','HIGH'].indexOf(b.level) > ['LOW','GUARDED','HIGH'].indexOf(a.level)) ? b : a);
-  // only claim they differ when they actually do
-  const levels = new Set(day.highs.map(h=>h.level));
-  const lead = day.highs.length>1
-    ? (levels.size>1 ? 'Two high tides today, and they are not alike. '
-                     : 'Two high tides today. ')
-    : 'One high tide today. ';
-
-  return '<div class="csumm">'+lead+sentences.join(' ')+window
-    + (worst.level!=='LOW' && SEG.watchMp
-        ? ' <span class="dim">Watch MP '+SEG.watchMp.toFixed(1)+'.</span>' : '')
-    + '</div>';
 }
 
 /* ---- render ---- */
@@ -2202,8 +2269,7 @@ function renderCoastal(){
 
   /* today */
   box('coastToday').innerHTML =
-    daySummary(today)
-    + '<div class="ctoday">'
+    '<div class="ctoday">'
     + '<div class="cc"><div class="k">Exposure today</div>'
       + '<div class="chip '+E.cls+'">'+E.label.toUpperCase()+'</div>'
       + '<div class="s">'+esc(today.note)+'</div></div>'
@@ -2486,6 +2552,16 @@ function renderMast(){
       return ['Peak temp today', Math.round(pk.t)+'\u00b0',
               pk.sub+' MP '+pk.mp.toFixed(0),
               pk.t>=m.alert_f?'bad': pk.t>=m.watch_f?'warn':''];
+    })(),
+    (()=>{ const W=WIND;
+      if(!W || !W.points || !W.points.length || !W.times) return ['Peak wind today','—','',''];
+      const days=windDays(W), d=days.includes(DATA.report_date) ? DATA.report_date : days[0];
+      let pk={s:-1, g:0, sub:'', mp:0};
+      W.points.forEach(p=>windHours(W,d).forEach(i=>{
+        if(p.spd[i]>pk.s) pk={s:p.spd[i], g:p.gust[i], sub:p.sub, mp:p.mp}; }));
+      const l=windLevel(pk.s, pk.g);
+      return ['Peak wind today', pk.s+' mph', pk.sub+' MP '+pk.mp.toFixed(0)+' · gust '+pk.g,
+              l>=2?'bad': l===1?'warn':''];
     })(),
     ['Call outs', overnight, 'last 24 hours', overnight>2?'warn':''],
     (()=>{ const a=DATA.form_a.filter(f=>f.active);
@@ -2805,6 +2881,220 @@ function renderHeat(){
     + subOrder.map(sb=>bySub[sb].slice().sort((a,b)=>a.mp-b.mp)
         .map(r=>'<tr><td class="dim">'+esc(sb)+'</td><td class="num dim">'+r.mp.toFixed(0)+'</td>'
           + r.tmax.map(cell).join('')+'</tr>').join('')).join('')
+    + '</tbody></table></div></details>';
+}
+
+/* ============================================================
+   WIND — Rule 6.21.6 high wind speed restrictions
+   ------------------------------------------------------------
+   Every wind point is graded hour by hour against the rule, then neighbouring
+   points on the same subdivision that are both flagged on the same day are run
+   together into one stretch - that is the "between (location) and (location)"
+   the dispatcher's message needs. The limits offered for the message reach out
+   to the next unflagged point either side, because the wind does not stop at
+   the last sampled milepost.
+   ============================================================ */
+function windLevel(s, g){
+  return s>=WIND_B_MPH ? 3 : s>=WIND_A_MPH ? 2 : (s>=WIND_WATCH_MPH || g>=WIND_WATCH_GUST) ? 1 : 0;
+}
+const WIND_LEVEL = [
+  {cls:'n', label:'Normal'},
+  {cls:'w', label:'Wind watch'},
+  {cls:'a', label:'6.21.6 A · 50+ mph'},
+  {cls:'x', label:'6.21.6 B · 60+ mph'}
+];
+function compass(deg){
+  if(deg==null) return '';
+  return ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW']
+    [Math.round(((deg%360)+360)%360/22.5)%16];
+}
+function windDays(W){ return [...new Set(W.times.map(t=>t.slice(0,10)))]; }
+function windHours(W, day){ return W.times.map((t,i)=>t.slice(0,10)===day?i:-1).filter(i=>i>=0); }
+
+function windStretches(W){
+  const bySub={};
+  W.points.forEach(p=>(bySub[p.sub]=bySub[p.sub]||[]).push(p));
+  const out=[];
+  windDays(W).forEach((day,di)=>{
+    const hrs = windHours(W, day);
+    Object.entries(bySub).forEach(([sub,raw])=>{
+      const pts = raw.slice().sort((a,b)=>a.mp-b.mp);
+      let run=null;
+      const close = next=>{ if(run){
+        run.lim1 = (next && next.mp-run.mp1<=8) ? next.mp : run.mp1; out.push(run); run=null; } };
+      pts.forEach((p,k)=>{
+        let lv=0, s=-1, g=0, dir=null, h0=null, h1=null;
+        hrs.forEach(i=>{
+          const l=windLevel(p.spd[i], p.gust[i]);
+          if(l>0){ if(h0==null) h0=i; h1=i; }
+          if(l>lv) lv=l;
+          if(p.spd[i]>s){ s=p.spd[i]; dir=p.dir[i]; }
+          if(p.gust[i]>g) g=p.gust[i];
+        });
+        if(!lv){ close(p); return; }
+        // a long jump in milepost is a different piece of railroad, not one stretch
+        if(run && p.mp-run.mp1>8) close(null);
+        if(!run){
+          const prev = k ? pts[k-1] : null;
+          run={day, di, sub, mp0:p.mp, mp1:p.mp, lim0:(prev && p.mp-prev.mp<=8) ? prev.mp : p.mp,
+               level:0, spd:-1, gust:0, dir:null, peakMp:p.mp, h0, h1};
+        }
+        run.mp1=p.mp; run.level=Math.max(run.level, lv);
+        if(s>run.spd){ run.spd=s; run.dir=dir; run.peakMp=p.mp; }
+        run.gust=Math.max(run.gust, g);
+        run.h0=Math.min(run.h0, h0); run.h1=Math.max(run.h1, h1);
+      });
+      close(null);
+    });
+  });
+  return out.sort((a,b)=>a.di-b.di || b.level-a.level || b.spd-a.spd);
+}
+
+function renderWind(){
+  const W = WIND;
+  const st = document.getElementById('windState'), cnt = document.getElementById('windCount');
+  const clear = ()=>['windAlerts','windStretches','windTbl','windDetail'].forEach(id=>
+    document.getElementById(id).innerHTML='');
+  if(!W || !W.points || !W.points.length || !W.times){
+    clear();
+    cnt.textContent='waiting on the forecast';
+    st.className='heat-state n';
+    st.innerHTML = window.__windError
+      ? '<div class="hs">Forecast unavailable</div><div class="hd">The weather service did not '
+        +'answer: <b>'+esc(window.__windError)+'</b>. Everything else on this page still works.</div>'
+      : '<div class="hs">Loading</div><div class="hd">Fetching hourly wind for every wind point on '
+        +'the system.</div>';
+    document.getElementById('windNote').textContent='';
+    return;
+  }
+  const days = windDays(W);
+  const ti = Math.max(0, days.indexOf(DATA.report_date));
+  const dayName = d => { const x=new Date(d+'T12:00:00');
+    return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][x.getDay()]+' '+(x.getMonth()+1)+'/'+x.getDate(); };
+  const clock = i => fmtClock(W.times[i].slice(11,16));
+  const span  = s => s.h0===s.h1 ? 'around '+clock(s.h0) : clock(s.h0)+'–'+clock(s.h1);
+  const mps   = s => 'MP '+s.mp0.toFixed(0)+(s.mp1!==s.mp0 ? '–'+s.mp1.toFixed(0) : '');
+  // an NWS High Wind Warning on the route outranks a quiet model
+  const A = W.alerts;
+  const warn = (A||[]).filter(a=>/warning/i.test(a.event));
+  const S = windStretches(W).filter(s=>s.di>=ti);
+  const todayS = S.filter(s=>s.di===ti), laterS = S.filter(s=>s.di>ti);
+  const top = todayS.reduce((a,s)=>Math.max(a,s.level), 0);
+
+  // the strongest sustained wind anywhere on the railroad today
+  let pk={s:-1, g:0, sub:'', mp:0, dir:null, i:0};
+  W.points.forEach(p=>windHours(W, days[ti]).forEach(i=>{
+    if(p.spd[i]>pk.s) pk={s:p.spd[i], g:p.gust[i], sub:p.sub, mp:p.mp, dir:p.dir[i], i}; }));
+
+  const nwsTop = top<2 && warn.length;
+  st.className='heat-state '+(nwsTop ? 'a' : WIND_LEVEL[top].cls);
+  const warnLine = warn.length
+    ? '<b>NWS '+esc(warn[0].event)+'</b> in effect on the '
+      + [...new Set(warn.flatMap(a=>Object.keys(a.subs)))].map(esc).join(', ')
+      + (top<2 ? ' — the model reads lower than that; canyons and passes are where it under-reads.' : '')
+      + '<br>' : '';
+  const stretchLine = s => '<b>'+esc(s.sub)+'</b> '+mps(s)
+    + ' — <b>'+s.spd+' mph</b> '+compass(s.dir)+', gusts '+s.gust+', '+span(s);
+  if(todayS.length){
+    st.innerHTML='<div class="hs">'+(nwsTop ? 'High Wind Warning' : WIND_LEVEL[top].label)
+      +'</div><div class="hd">'+warnLine
+      + todayS.filter(s=>s.level>=Math.min(top,2)).map(stretchLine).join('<br>')
+      + (top<2 ? '' : todayS.some(s=>s.level<2)
+          ? '<br><span class="dim">Plus '+todayS.filter(s=>s.level<2).length+' watch stretch'
+            +(todayS.filter(s=>s.level<2).length>1?'es':'')+' below the rule, listed below.</span>' : '')
+      + '</div>';
+  } else {
+    const nx = laterS.find(s=>s.level>=2) || laterS[0];
+    st.innerHTML='<div class="hs">'+(nwsTop ? 'High Wind Warning' : 'Normal')+'</div><div class="hd">'
+      +warnLine+'Strongest sustained wind on the '
+      +'railroad today is <b>'+pk.s+' mph</b> '+compass(pk.dir)+' on the <b>'+esc(pk.sub)
+      +'</b> Sub at MP '+pk.mp.toFixed(0)+' (gusts '+pk.g+') around '+clock(pk.i)+'. '
+      +(nx ? 'Next flagged: <b>'+esc(nx.sub)+'</b> '+mps(nx)+', '+dayName(nx.day)
+             +' — '+nx.spd+' mph, gusts '+nx.gust+' ('+WIND_LEVEL[nx.level].label+').'
+           : 'Nothing reaches the watch line in the next '+(days.length-ti)+' days.')
+      +'</div>';
+  }
+
+  const nRule = s => s.filter(x=>x.level>=2).length;
+  cnt.innerHTML = nRule(todayS)+' stretch'+(nRule(todayS)===1?'':'es')+' at 50+ mph today<br>'
+    + nRule(laterS)+' more in the next '+(days.length-ti-1)+' days';
+
+  // NWS products, when any touch the route - warnings ahead of advisories
+  document.getElementById('windAlerts').innerHTML = (A && A.length)
+    ? A.slice().sort((a,b)=>(/warning/i.test(b.event)?1:0)-(/warning/i.test(a.event)?1:0)).map(a=>'<div class="walert"><b>'+esc(a.event)+'</b>'
+        + (a.ends ? ' until '+esc(new Date(a.ends).toLocaleString('en-US',
+            {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})) : '')
+        + '<br>'+Object.entries(a.subs).map(([sb,m])=>'<b>'+esc(sb)+'</b> near MP '
+            + m.sort((x,y)=>x-y).map(v=>v.toFixed(0)).join(', ')).join(' · ')
+        + (/ by (NWS .*)$/.test(a.headline||'')
+            ? '<br><span class="dim" style="font-size:12px">'+esc(a.headline.match(/ by (NWS .*)$/)[1])+'</span>' : '')
+        + '</div>').join('')
+    : '';
+
+  // every flagged stretch, today first, with the 6.21.6A message drafted
+  const action = s => s.level===3
+    ? 'Rule 6.21.6B: 6.21.6A to all trains in the limits, plus freight staged and held clear of passenger service.'
+    : s.level===2
+    ? 'Rule 6.21.6A: dispatcher notifies trains in the limits; curves at 5 MPH under the # passenger speed.'
+    : 'Below the rule on the model. Canyon wind often runs above the forecast — confirm in the field.';
+  document.getElementById('windStretches').innerHTML = S.length
+    ? days.slice(ti).map((d,k)=>{
+        const rows = S.filter(s=>s.di===ti+k); if(!rows.length) return '';
+        return '<h5 class="wday">'+(k===0?'Today · ':'')+dayName(d)+'</h5>'
+          + rows.map(s=>'<div class="wrow l'+s.level+'">'
+            + '<div class="lv">'+WIND_LEVEL[s.level].label+'</div>'
+            + '<div class="lm"><b>'+esc(s.sub)+'</b> '+mps(s)
+              + ' · peak <b>'+s.spd+' mph</b> sustained '+compass(s.dir)+' at MP '+s.peakMp.toFixed(0)
+              + ', gusts to <b>'+s.gust+'</b>'
+              + '<div class="wact">'+action(s)+'</div>'
+              + (s.level>=2 ? '<div class="wmsg">HIGH WIND CONDITIONS EXIST '
+                  + (s.lim0===s.lim1 ? 'AT MP '+s.lim0.toFixed(0)
+                      : 'BETWEEN MP '+s.lim0.toFixed(0)+' AND MP '+s.lim1.toFixed(0))
+                  + ' '+esc(s.sub.toUpperCase())+' SUB. BE GOVERNED BY RULE 6.21.6</div>' : '')
+            + '</div>'
+            + '<div class="hr">'+span(s)+'</div></div>').join('');
+      }).join('')
+    : '';
+
+  const M = W._meta || {};
+  document.getElementById('windNote').innerHTML =
+    'Hourly sustained wind and gusts at 10 m from <b>'+esc(M.source||'Open-Meteo')+'</b> at <b>'
+    + (M.points||W.points.length)+'</b> points, about every 3 mileposts, using the PTC KML milepost '
+    + 'coordinates' + (M.live===false ? ', fetched when this report was published' : ', fetched just now')
+    + '. Rule lines are sustained wind: <b>'+WIND_A_MPH+' mph</b> (6.21.6A) and <b>'+WIND_B_MPH
+    + ' mph</b> (6.21.6B). The watch line ('+WIND_WATCH_MPH+' sustained or '+WIND_WATCH_GUST
+    + ' in gusts) is this page’s own heads-up. Forecast models smooth out canyon and pass '
+    + 'winds, so treat these numbers as a floor. The rule is triggered by the dispatcher being '
+    + 'notified of a sustained wind, not by this forecast. '
+    + (A==null ? 'NWS wind warnings could not be checked.' : A.length ? '' : 'No NWS wind warnings or advisories on the route.');
+
+  // subdivision by day: peak sustained / peak gust
+  const bySub={};
+  W.points.forEach(p=>(bySub[p.sub]=bySub[p.sub]||[]).push(p));
+  const showDays = days.slice(ti);
+  const hrsOf = showDays.map(d=>windHours(W,d));
+  const peak = (pts, hrs) => { let s=-1, g=0, at=null;
+    pts.forEach(p=>hrs.forEach(i=>{ if(p.spd[i]>s){ s=p.spd[i]; at=p; } if(p.gust[i]>g) g=p.gust[i]; }));
+    return {s, g, at}; };
+  const cell = pk => { const l=windLevel(pk.s, pk.g);
+    return '<td class="num '+['','t88','t95','t100'][l]+'">'+pk.s+' / '+pk.g+'</td>'; };
+  const subOrder = Object.keys(bySub).sort((a,b)=>peak(bySub[b],hrsOf[0]).s - peak(bySub[a],hrsOf[0]).s);
+  document.getElementById('windTbl').innerHTML =
+    '<thead><tr><th>Subdivision</th><th>Windiest spot today</th>'
+    + showDays.map(d=>'<th>'+dayName(d)+'<br><span class="dim">mph sust / gust</span></th>').join('')
+    + '</tr></thead><tbody>'
+    + subOrder.map(sb=>{ const t=peak(bySub[sb], hrsOf[0]);
+        return '<tr><td><b>'+esc(sb)+'</b></td><td class="num">MP '+t.at.mp.toFixed(0)+'</td>'
+          + hrsOf.map(h=>cell(peak(bySub[sb], h))).join('')+'</tr>'; }).join('')
+    + '</tbody>';
+
+  document.getElementById('windDetail').innerHTML =
+    '<details><summary>Every wind point, milepost by milepost</summary>'
+    + '<div class="tbl-scroll"><table><thead><tr><th>Subdivision</th><th>MP</th>'
+    + showDays.map(d=>'<th>'+dayName(d)+'</th>').join('')+'</tr></thead><tbody>'
+    + subOrder.map(sb=>bySub[sb].slice().sort((a,b)=>a.mp-b.mp)
+        .map(p=>'<tr><td class="dim">'+esc(sb)+'</td><td class="num dim">'+p.mp.toFixed(0)+'</td>'
+          + hrsOf.map(h=>cell(peak([p], h))).join('')+'</tr>').join('')).join('')
     + '</tbody></table></div></details>';
 }
 
@@ -3169,6 +3459,10 @@ function renderFooter(){
     +'<b>Seismic</b> — USGS FDSN event feed, refreshed live on each page load, filtered to the '
     +'system area. Distance to track and milepost are computed against route anchor points and are '
     +'approximate; response levels are provisional until SCRRA\u2019s earthquake instruction replaces them.<br>'
+    +'<b>Wind</b> — Open-Meteo hourly sustained wind and gusts at 10 m, about every 3 mileposts, '
+    +'graded against Rule 6.21.6 (50 mph sustained for A, 60 for B); NWS wind warnings and '
+    +'advisories from api.weather.gov. A forecast heads-up only — the rule is applied by the '
+    +'dispatcher on notification of a sustained wind.<br>'
     +'<b>Coastal</b> — tide predictions from NOAA CO-OPS station TWC0419 San Clemente '
     +'(subordinate; astronomical, so no surge or wave setup \u2014 observed water can run about '
     +'0.3 ft higher during events). South swell and advisories from the NWS San Diego coastal '
