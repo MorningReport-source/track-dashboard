@@ -287,6 +287,27 @@ td.t95{color:var(--heat);font-weight:700;background:#FBF0EC}
 #heatDetail table{margin-top:8px}
 td.t88{color:var(--approach);font-weight:600}
 
+/* ---------- 5-day outlook ---------- */
+.fc-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.fc-day{background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--clear);padding:10px 12px}
+.fc-day.wet{border-top-color:var(--tide)} .fc-day.storm{border-top-color:var(--stop)}
+.fc-day .dn{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;font-weight:700;
+  font-size:14px;color:var(--steel)}
+.fc-day .dc{font-family:var(--disp);text-transform:uppercase;letter-spacing:.06em;font-weight:700;
+  font-size:19px;line-height:1.1;margin:4px 0 2px}
+.fc-day.wet .dc{color:var(--tide)} .fc-day.storm .dc{color:var(--stop)}
+.fc-day .dt{font-family:var(--mono);font-size:13px}
+.fc-day .dx{font-size:12px;color:var(--ink-2);margin-top:4px;line-height:1.45}
+.fc-tbl{table-layout:fixed;min-width:920px} .fc-tbl th:first-child{width:110px}
+.fc-tbl td.fc{font-size:12.5px;white-space:nowrap;line-height:1.35}
+.fc-tbl td.fc .c{font-weight:600}
+.fc-tbl td.fc .t{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+.fc-tbl td.fc.wet{background:var(--tide-wash)} .fc-tbl td.fc.wet .c{color:var(--tide)}
+.fc-tbl td.fc.storm{background:#FCF0EF} .fc-tbl td.fc.storm .c{color:var(--stop)}
+@media (max-width:760px){ .fc-days{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media print{ .fc-day{break-inside:avoid;page-break-inside:avoid}
+  .fc-day,.fc-tbl td.fc{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
+
 /* ---------- wind, Rule 6.21.6 ---------- */
 .wrow{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--approach);
   padding:10px 14px;margin-bottom:7px;display:grid;grid-template-columns:110px 1fr auto;gap:14px;align-items:start}
@@ -701,6 +722,13 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule)}
 <section id="assignments">
   <div class="sec-head"><h2>Daily Work Plan</h2><div class="count" id="planCount"></div></div>
   <div class="plan" id="plan"></div>
+</section>
+
+<section id="forecast">
+  <div class="sec-head"><h2>Weather &middot; 5-day outlook</h2><div class="count" id="fcCount"></div></div>
+  <div class="fc-days" id="fcDays"></div>
+  <p class="sec-note" id="fcNote"></p>
+  <div class="tbl-scroll"><table id="fcTbl" class="fc-tbl"></table></div>
 </section>
 
 <section id="heat">
@@ -1430,7 +1458,9 @@ async function fetchWeather(){
   const j = await fetch('https://api.open-meteo.com/v1/forecast'
     +'?latitude='+flat.map(p=>p.lat).join(',')
     +'&longitude='+flat.map(p=>p.lon).join(',')
-    +'&daily=temperature_2m_max&temperature_unit=fahrenheit'
+    +'&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,'
+    +'precipitation_sum,wind_gusts_10m_max'
+    +'&temperature_unit=fahrenheit&precipitation_unit=inch&wind_speed_unit=mph'
     +'&timezone=America%2FLos_Angeles&forecast_days='+HEAT_DAYS).then(r=>r.json());
   const rows = Array.isArray(j) ? j : [j];
   if(!rows.length || !rows[0] || !rows[0].daily)
@@ -1438,20 +1468,26 @@ async function fetchWeather(){
   const out={};
   flat.forEach((p,i)=>{
     const r=rows[i]; if(!r || !r.daily) return;
-    out[p.sub+' MP '+p.mp] = {sub:p.sub, mp:p.mp, days:r.daily.time,
-      tmax:r.daily.temperature_2m_max};
+    // everything but tmax is rounded so the snapshot that travels with the report stays small
+    const d=r.daily, r0=v=>v==null?null:Math.round(v);
+    out[p.sub+' MP '+p.mp] = {sub:p.sub, mp:p.mp, days:d.time,
+      tmax:d.temperature_2m_max, tmin:d.temperature_2m_min.map(r0), code:d.weather_code,
+      pop:d.precipitation_probability_max.map(r0),
+      rain:d.precipitation_sum.map(v=>v==null?null:Math.round(v*100)/100),
+      gust:d.wind_gusts_10m_max.map(r0)};
   });
   out._meta={source:'Open-Meteo', alert_f:HEAT_ALERT_F, watch_f:HEAT_WATCH_F,
-             points:flat.length, fetched:todayISO(), live:true};
+             points:flat.length, fetched:todayISO(), live:true, v:2};
   return out;
 }
 
 /* The forecast covers 35 points, which is a real load on the weather service if
    every viewer triggers it. So the person publishing fetches it once and it
    travels with the report; viewers only go to the network if the published
-   snapshot is missing or from a previous day. */
+   snapshot is missing or from a previous day. A snapshot from before the 5-day
+   outlook (no _meta.v) only has highs, so it is fetched again too. */
 function weatherIsToday(W){
-  return !!(W && W._meta && W._meta.fetched === todayISO());
+  return !!(W && W._meta && W._meta.fetched === todayISO() && W._meta.v >= 2);
 }
 
 /* Hourly sustained wind and gusts at every wind point, one request. Speeds are
@@ -2040,7 +2076,7 @@ function renderAll(){
   BUILT_AT = new Date().toLocaleString('en-US',
     {month:'short', day:'2-digit', year:'numeric', hour:'numeric', minute:'2-digit'});
   renderCounters();
-  renderMast(); renderCallouts(); renderFormA(); renderFormB(); renderHeat(); renderWind();
+  renderMast(); renderCallouts(); renderFormA(); renderFormB(); renderForecast(); renderHeat(); renderWind();
   renderPlan(); renderRisc(); renderBulletins(); renderChecks(); renderFooter();
   renderCoastal();
   renderSeismic(COASTAL && COASTAL.quakes);
@@ -2089,7 +2125,7 @@ async function boot(){
     await showReport(want, idx);
     if(!weatherIsToday(WEATHER) && !ARCHIVE){ try{ WEATHER=await fetchWeather(); }catch(e){} }
     if(!windIsToday(WIND) && !ARCHIVE){ try{ WIND=await fetchWind(); }catch(e){} }
-    renderHeat(); renderWind(); renderMast();
+    renderForecast(); renderHeat(); renderWind(); renderMast();
     if(!ARCHIVE) await refresh();
     return;
   }
@@ -2138,7 +2174,7 @@ async function boot(){
   } else if(WIND && WIND._meta){
     WIND._meta.live = false;
   }
-  renderHeat(); renderWind(); renderMast();
+  renderForecast(); renderHeat(); renderWind(); renderMast();
   await refresh();                      // tide, swell, sun, earthquakes
 }
 
@@ -2758,6 +2794,98 @@ function renderFormB(){
             +esc(f.comment||'')+'</td></tr>').join('')
       +'</tbody></table></div></div>';
   }).join('');
+}
+
+/* ============================================================
+   5-DAY OUTLOOK
+   ------------------------------------------------------------
+   Built off the same forecast points as heat (one request, travels with the
+   report). Each subdivision shows the worst of its points for the day - the
+   wettest sky, the highest high, the lowest low - since that is what track
+   has to plan around, not the average.
+   ============================================================ */
+// snow codes with a low well above freezing are a model quirk on the valley floor - call it rain
+const WX_CODE = (c, lo) => c==null ? ['—','']
+  : lo>=38 && c>=85 && c<95 ? ['Showers','wet'] : lo>=38 && c>=71 && c<80 ? ['Rain','wet']
+  : c>=95 ? ['T-storms','storm'] : c>=85 ? ['Snow showers','wet'] : c>=80 ? ['Showers','wet']
+  : c>=71 ? ['Snow','wet'] : c>=61 ? ['Rain','wet'] : c>=51 ? ['Drizzle','wet']
+  : c>=45 ? ['Fog',''] : c===3 ? ['Overcast',''] : c===2 ? ['Partly cloudy','']
+  : c===1 ? ['Mostly sunny',''] : ['Sunny',''];
+function renderForecast(){
+  const W = WEATHER || {};
+  const names = Object.keys(W).filter(k=>k!=='_meta' && W[k].code);
+  const sec = document.getElementById('forecast');
+  if(!names.length){
+    // an archived day published before this section existed has nothing to show
+    const old = !!(WEATHER && ARCHIVE);
+    sec.style.display = old ? 'none' : '';
+    document.getElementById('fcCount').textContent =
+      window.__weatherError ? 'unavailable' : 'waiting on the forecast';
+    document.getElementById('fcDays').innerHTML = '';
+    document.getElementById('fcTbl').innerHTML = '';
+    document.getElementById('fcNote').textContent = window.__weatherError
+      ? 'The weather service did not answer — see Heat below for the error.'
+      : 'Fetching the forecast for every milepost point on the system.';
+    return;
+  }
+  sec.style.display = '';
+  const days = W[names[0]].days;
+  const ti = Math.max(0, days.indexOf(DATA.report_date));
+  const show = days.slice(ti, ti+5).map((d,k)=>ti+k);
+  const dayName = d => { const x=new Date(d+'T12:00:00');
+    return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][x.getDay()]+' '+(x.getMonth()+1)+'/'+x.getDate(); };
+  const colName = i => i===ti && DATA.report_date===todayISO() ? 'Today' : dayName(days[i]);
+  const max = a => Math.max(...a.filter(v=>v!=null)), min = a => Math.min(...a.filter(v=>v!=null));
+  const agg = (rows, i) => ({
+    code: max(rows.map(r=>r.code[i])), hi: Math.round(max(rows.map(r=>r.tmax[i]))),
+    hiLow: Math.round(min(rows.map(r=>r.tmax[i]))), lo: min(rows.map(r=>r.tmin[i])),
+    pop: max(rows.map(r=>r.pop[i])), rain: max(rows.map(r=>r.rain[i])),
+    gust: max(rows.map(r=>r.gust[i])) });
+  const wetDay = a => a.code>=51 || a.pop>=50;
+
+  const bySub = {};
+  names.forEach(n=>{ const v=W[n]; (bySub[v.sub]=bySub[v.sub]||[]).push(v); });
+  const subs = Object.keys(FORECAST_PTS).filter(s=>bySub[s])
+    .concat(Object.keys(bySub).filter(s=>!(s in FORECAST_PTS)));
+  const all = names.map(n=>W[n]);
+
+  // one card per day for the whole system
+  let wetCount = 0;
+  document.getElementById('fcDays').innerHTML = show.map(i=>{
+    const a = agg(all, i), [label, cls] = WX_CODE(a.code, a.lo);
+    const wetSubs = subs.filter(s=>wetDay(agg(bySub[s], i)));
+    if(wetSubs.length) wetCount++;
+    return '<div class="fc-day '+(cls || (wetSubs.length?'wet':''))+'"><div class="dn">'+colName(i)+'</div>'
+      + '<div class="dc">'+label+'</div>'
+      + '<div class="dt">'+(a.hiLow===a.hi ? a.hi : a.hiLow+'–'+a.hi)+'° / '+a.lo+'°</div>'
+      + '<div class="dx">Rain chance '+a.pop+'%'
+        + (a.rain>=0.01 ? ' · up to '+a.rain.toFixed(2)+' in' : '')
+        + '<br>Gusts to '+a.gust+' mph'
+        + (wetSubs.length ? '<br><b>Wet:</b> '+wetSubs.map(esc).join(', ') : '') + '</div></div>';
+  }).join('');
+
+  document.getElementById('fcCount').innerHTML = wetCount
+    ? wetCount+' of '+show.length+' days with rain likely somewhere'
+    : 'dry all '+show.length+' days';
+
+  const meta = W._meta || {};
+  document.getElementById('fcNote').innerHTML =
+    'Each card covers the whole system: the worst sky anywhere, the range of highs, the coldest low, '
+    + 'and the subdivisions where rain is likely (50% chance or better, or rain in the forecast). '
+    + 'The table gives each subdivision the worst of its forecast points. From <b>'
+    + esc(meta.source||'Open-Meteo')+'</b>'
+    + (meta.live===false ? ', fetched when this report was published.' : ', fetched just now.');
+
+  document.getElementById('fcTbl').innerHTML =
+    '<thead><tr><th>Subdivision</th>'+show.map(i=>'<th>'+colName(i)+'</th>').join('')
+    + '</tr></thead><tbody>'
+    + subs.map(sb=>'<tr><td><b>'+esc(sb)+'</b></td>' + show.map(i=>{
+        const a = agg(bySub[sb], i), [label, cls] = WX_CODE(a.code, a.lo);
+        return '<td class="fc '+(cls || (wetDay(a)?'wet':''))+'"><div class="c">'+label+'</div>'
+          + '<div class="t">'+a.hi+'°/'+a.lo+'° · '+a.pop+'%'
+          + (a.rain>=0.05 ? ' · '+a.rain.toFixed(2)+'"' : '')+'</div></td>';
+      }).join('') + '</tr>').join('')
+    + '</tbody>';
 }
 
 function renderHeat(){
