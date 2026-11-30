@@ -2836,11 +2836,29 @@ function renderForecast(){
     return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][x.getDay()]+' '+(x.getMonth()+1)+'/'+x.getDate(); };
   const colName = i => i===ti && DATA.report_date===todayISO() ? 'Today' : dayName(days[i]);
   const max = a => Math.max(...a.filter(v=>v!=null)), min = a => Math.min(...a.filter(v=>v!=null));
+  // Every figure on a card is the worst value ANYWHERE on the system, and each
+  // can come from a different milepost - so the card is a screening summary, not
+  // a forecast for any one place. Rain especially: a single model grid cell in
+  // the mountains can run several times the rest of the railroad, so the typical
+  // figure is carried alongside the peak and the peak is named.
+  const median = a => { const v=a.filter(x=>x!=null).sort((x,y)=>x-y);
+    return v.length ? v[Math.floor(v.length/2)] : null; };
+  const worstAt = (rows, i, key) => {
+    let best=null;
+    rows.forEach(r=>{ const v=r[key][i];
+      if(v!=null && (!best || v>best.v)) best={v, sub:r.sub, mp:r.mp}; });
+    return best;
+  };
   const agg = (rows, i) => ({
     code: max(rows.map(r=>r.code[i])), hi: Math.round(max(rows.map(r=>r.tmax[i]))),
     hiLow: Math.round(min(rows.map(r=>r.tmax[i]))), lo: min(rows.map(r=>r.tmin[i])),
     pop: max(rows.map(r=>r.pop[i])), rain: max(rows.map(r=>r.rain[i])),
+    rainTyp: median(rows.map(r=>r.rain[i])),
+    rainHot: (()=>{ const m=median(rows.map(r=>r.rain[i]));
+      return m>0 ? rows.filter(r=>r.rain[i]!=null && r.rain[i] >= m*2).length : 0; })(),
+    rainAt: worstAt(rows, i, 'rain'), gustAt: worstAt(rows, i, 'gust'),
     gust: max(rows.map(r=>r.gust[i])) });
+  const whereTxt = w => w ? ' <span class="dim">'+esc(w.sub)+' MP '+w.mp+'</span>' : '';
   const wetDay = a => a.code>=51 || a.pop>=50;
 
   const bySub = {};
@@ -2859,8 +2877,16 @@ function renderForecast(){
       + '<div class="dc">'+label+'</div>'
       + '<div class="dt">'+(a.hiLow===a.hi ? a.hi : a.hiLow+'–'+a.hi)+'° / '+a.lo+'°</div>'
       + '<div class="dx">Rain chance '+a.pop+'%'
-        + (a.rain>=0.01 ? ' · up to '+a.rain.toFixed(2)+' in' : '')
-        + '<br>Gusts to '+a.gust+' mph'
+        + (a.rain>=0.01
+            ? '<br>Rain '+(a.rainTyp!=null?a.rainTyp.toFixed(2)+' in typical, ':'')
+              + 'peak '+a.rain.toFixed(2)+' in'+whereTxt(a.rainAt)
+              // a long upper tail on one model is usually model spread, not a
+              // real local total - checked against a second source before acting
+              + (a.rainTyp>0 && a.rain >= a.rainTyp*3
+                  ? ' <span class="dim">\u2014 '+a.rainHot+' point'+(a.rainHot===1?'':'s')
+                    + ' run high, verify against a second source</span>' : '')
+            : '')
+        + '<br>Gusts to '+a.gust+' mph'+whereTxt(a.gustAt)
         + (wetSubs.length ? '<br><b>Wet:</b> '+wetSubs.map(esc).join(', ') : '') + '</div></div>';
   }).join('');
 
